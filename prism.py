@@ -282,4 +282,3 @@ if __name__=="__main__":
     stats["buildSeconds"]=round(time.perf_counter()-start,3)
     write_json(DATA/"events.json",{"updated":snapshot["updated"],"events":events,"sourceStatus":snapshot["sourceStatus"],"engine":stats})
     print(json.dumps({"articles":len(snapshot["articles"]),"events":len(events),"sources":snapshot["sourceStatus"],"tiers":dict(Counter(e["tier"] for e in events)),"engine":stats},ensure_ascii=True))
-

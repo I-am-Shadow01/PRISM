@@ -46,4 +46,3 @@ https://www.thairath.co.th/terms-condition .
 Other primary candidates: https://data.go.th/en/pages/dga-open-government-license
 and https://portal.api.bot.or.th/portal/catalogue-products .
 TMD documents open RSS at https://tmd.go.th/service/rss .
-

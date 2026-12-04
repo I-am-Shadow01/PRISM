@@ -85,4 +85,3 @@ if __name__=="__main__":
                     logging.exception("Refresh failed; previous event snapshot remains")
         threading.Thread(target=refresh_loop,daemon=True,name="prism-refresh").start()
     ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
-

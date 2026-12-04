@@ -48,4 +48,3 @@ class Tests(unittest.TestCase):
             self.assertEqual(e["sources"][0]["alert"]["state"],expected)
             self.assertEqual(e["fresh"],expected=="active")
 if __name__=="__main__": unittest.main()
-

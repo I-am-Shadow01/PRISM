@@ -42,4 +42,3 @@ if data/baseline-events.json is available (intentionally not committed).
 `python browser_test.py`. Run it with the local server stopped.
 See docs/validation.md and docs/competition.md for results, limitations,
 rubric mapping and handoff.
-
