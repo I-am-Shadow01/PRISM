@@ -1,0 +1,56 @@
+[
+  {
+    "id": "matichon",
+    "publisher": "มติชน",
+    "type": "media",
+    "url": "https://www.matichon.co.th/feed",
+    "usage": "Metadata-only private prototype; reuse terms pending review",
+    "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "khaosod",
+    "publisher": "ข่าวสด",
+    "type": "media",
+    "url": "https://www.khaosod.co.th/feed",
+    "usage": "Metadata-only private prototype; reuse terms pending review",
+    "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "prachatai",
+    "publisher": "ประชาไท",
+    "type": "media",
+    "url": "https://prachatai.com/rss.xml",
+    "usage": "Metadata-only private prototype; reuse terms pending review",
+    "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "thailand",
+    "publisher": "Thailand.go.th",
+    "type": "government",
+    "url": "https://www.thailand.go.th/useful-rss",
+    "usage": "Metadata-only private prototype; reuse terms pending review",
+    "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "isra",
+    "publisher": "สำนักข่าวอิศรา",
+    "type": "media",
+    "url": "https://www.isranews.org/index.php?format=feed&type=rss",
+    "usage": "Metadata-only private prototype; reuse terms pending review",
+    "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "tmd-cap",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://www.tmd.go.th/api/xml/CAP",
+    "usage": "Official open RSS; metadata-only; https://tmd.go.th/service/rss",
+    "method": "RSS",
+    "parserVersion": 1
+  }
+]
