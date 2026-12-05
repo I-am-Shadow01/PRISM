@@ -1,20 +1,49 @@
-# Development evidence — 2026-12-04
+# Development evidence — updated 2026-12-05
 
-Real local ingestion at 23:18 ICT: 120 article metadata records, 112 clusters,
-69 A / 37 B / 6 C. Five feeds yield usable items; Thailand.go.th is stale
-(last published 8 Sep); Isra returns no items. Four feeds are recent.
-RSS success is not source reliability or reuse authorization.
-Latest build 4.406 seconds with 148 cached embeddings, one new embedding.
-Earlier cold build: 9.565 s for 148 embeddings; repeat: 1.254 s with 148 hits.
-Timing is wall time, not a percentile benchmark.
+This file records what was actually measured locally. It is not a human study,
+not an independent held-out benchmark and not a claim of production accuracy.
+Older figures that cannot be reproduced from a stored artifact are marked as
+historical rather than repeated as current evidence.
 
-## Diagnostic, not independent benchmark
+## Live local run (2026-12-05 22:16 ICT)
 
-Frozen 104 initial event titles, AI-assisted labels: A48, B46, C10.
-SHA-256 of local data/baseline-events.json:
-cdf5eab26a17ba9282a2416147ebdb865ca81b22ea500647a80271717b00ce20.
-The snapshot is excluded from Git pending publisher reuse review.
-Results saved locally to data/diagnostic-report.json and diagnostic-labels.json.
+`python prism.py ingest` against the configured feeds produced:
+
+- 347 retained metadata records from 8 configured sources; 6 sources connected.
+- 303 semantic events: A 191 / B 103 / C 9; 39 events contain more than one source.
+- 5 source families have at least one retained article: Matichon, Khaosod,
+  Prachatai, TMD CAP (private research only) and TMD open-data daily forecast.
+- Isra returned an empty RSS channel; Thailand.go.th returned only stale
+  September items and none survived the 7-day working window.
+- TMD open-data warning API connected successfully but had no active warning
+  records at capture time. This is a valid empty result, not a fetch failure.
+- 0 retained records had a missing publication date.
+- Warm semantic build: 3.578 s median / 3.618 s p95 in the latest batch
+  (3.974 / 4.310 s in the earlier batch); lexical: 3.643 s median.
+  A 5-minute brief computed in 0.016 s. See `docs/benchmark-2026-12-05.md`.
+- RSS success is not source reliability and is not a reuse licence. The TMD
+  open-data API is the only release-cleared source in the registry; the media
+  feeds and TMD CAP RSS are not release-cleared. See
+  `docs/source-verification-2026-12-05.md`.
+
+## Tests and browser checks
+
+- `python -m unittest` — 24 tests, OK. This includes the six previously red
+  security/reliability regressions, the randomized knapsack comparison against
+  exhaustive search, CAP identity/reference cases and TMD open-data adapter cases.
+- `python browser_test.py` — Playwright with installed Chrome passed desktop
+  1440×900 and mobile 390×844 against 303 real events: API health, four budgets,
+  C/all/delta tabs, evidence links, search, read-to-delta, consent and two study
+  rounds. No page errors and no horizontal overflow.
+- Screenshots and `data/evidence/browser-test.json` are local, private artifacts.
+  Automated study interactions are not participant data.
+
+## AI-assisted diagnostic (not human gold, in-sample)
+
+Frozen `data/baseline-events.json` (104 event representatives) with labels from
+one AI assistant: A 48 / B 46 / C 10. Thresholds were selected on these same
+examples. The stored baseline is a legacy lexical generation, not current-engine
+output.
 
 | Method | Macro-F1 | A recall | C recall | A wrongly C |
 |---|---:|---:|---:|---:|
@@ -22,41 +51,31 @@ Results saved locally to data/diagnostic-report.json and diagnostic-labels.json.
 | E5 raw | 0.5739 | 75% | 90% | 6/48 |
 | E5 margin 0.035 | 0.6486 | 81.25% | 40% | 0/48 |
 
-The margin was selected on these same data. C precision 4/4 is an unstable
-estimate. Never report these results as human-annotated, held-out, production
-accuracy, 80% noise reduction, or zero real-world risk. Pair diagnostic:
-7 of 11 known likely equivalent title pairs exceed .92 similarity; zero other
-pairs detected, but negatives were not independently exhaustively annotated.
-Not event-clustering precision/recall/F1.
+C precision 4/4 is an unstable estimate. Never report these as human-annotated,
+held-out, production accuracy, 80% noise reduction, or zero real-world risk.
+The pair spot-check (7 of 11 hand-picked likely-equivalent pairs detected, zero
+other pairs detected) is not clustering precision/recall/F1 because the other
+pairs were never annotated.
 
-## Independent evaluation protocol
+## Corrections to earlier notes
 
-1. Freeze new date-disjoint news samples and stable article IDs before tuning.
-2. Two independent Thai reviewers label A/B/C/uncertain and event identity
-   without seeing model results; adjudicate disagreements and report Cohen's kappa.
-3. Lock thresholds, run all baselines and report confusion matrices,
-   macro-F1, A recall, C precision/recall, A-to-C suppression with sample counts.
-4. Evaluate grouping on event-separated test splits with pairwise precision/recall.
-5. Report ranking NDCG and important information coverage at matched reading cost.
-6. Recruit at least 20 consenting participants if feasible; use equal conditions,
-   counterbalanced packet order, anonymous study files. No personal identifiers.
-   The included study tests headline source-finding time/accuracy only, not overall
-   comprehension. Extend with independently authored comprehension questions
-   and normal browsing baseline; do not treat scripted browser runs as people.
+- The earlier "120 articles / 112 semantic / 117 lexical" figures came from a
+  120-article snapshot that is not stored anywhere in the repository. They are
+  not reproducible today and must not be cited as current evidence.
+- The stored baseline snapshot has 105 articles and 104 stored events; its
+  grouping matches the lexical baseline exactly. Replaying the current semantic
+  engine on it gives 99 events (A 60 / B 33 / C 6).
+- The live `data/snapshot.json` is mutable and is not a citable frozen artifact.
+  A development-union snapshot and a prospective lock were created on 2026-12-05:
+  `data/eval/development-union-2026-12-05.json` and
+  `data/eval/lock-2026-12-05.json` (352 development articles, earliest eligible
+  test date 2026-12-08 ICT).
 
-Human participants: 0. No measured user benefit yet. No public deployment.
+## Not measured
 
-## Actual browser verification
-
-At 23:23 ICT: 120 records, 112 clusters, 5 usable feeds; 148 embedding
-cache hits / 1 miss, 2.809 s build. 9 unit tests passed, including 50
-random knapsack comparisons against exhaustive search and expiry handling.
-Playwright / installed Chrome passed desktop 1440x900 and mobile 390x844:
-API health, unique IDs, all four budgets, C and all tabs, evidence links,
-search, read-to-delta, consent and two study rounds. No page errors or
-horizontal overflow. Screenshots were reviewed and hero height reduced;
-retested successfully. Evidence files in data/evidence/ are private local
-artifacts. Automated study interactions were not saved as participant results.
-
-CAP notices use original sent/expiry/area fields and explicit reference
-chains, not generic alert titles as identity. No independent signature validation.
+No human gold labels, held-out human evaluation, reviewer agreement, pairwise
+clustering F1, human-judged NDCG, comprehension/time/cognitive-load study, real
+participants (0), full-text claim accuracy, or public deployment. CAP notices
+use original sent/expiry/area fields and explicit reference chains, but there is
+no independent CAP signature validation. Do not rely on this prototype for
+safety decisions.

@@ -10,6 +10,7 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: python -m unittest -v
-      - run: python -m compileall -q prism.py engine.py semantic.py serve.py diagnostic.py
+      - run: python -m compileall -q prism.py engine.py semantic.py serve.py diagnostic.py benchmark.py research_study_test.py
       - run: node --check web/app.js
       - run: node --check web/study.js
+      - run: node --check web/research-study.js

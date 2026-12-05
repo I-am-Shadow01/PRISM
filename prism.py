@@ -7,7 +7,9 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
+import tempfile
 import time
 import unicodedata
 import urllib.request
@@ -19,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 UTC = dt.timezone.utc
+TMD_OPEN_HOST = "data.tmd.go.th"
+TMD_OPEN_PATHS = {"/api/WeatherWarningNews/v2/", "/api/DailyForecast/v2/"}
 
 def now():
     return dt.datetime.now(UTC).isoformat()
@@ -39,16 +43,18 @@ def canonical(s):
     return urllib.parse.urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/") or "/", q, ""))
 
 def parse_date(s):
+    # Some feeds use a colon in the numeric offset, which email.utils rejects.
+    s = re.sub(r"([+-]\d{2}):(\d{2})$", r"\1\2", (s or "").strip())
     for parser in (email.utils.parsedate_to_datetime, dt.datetime.fromisoformat):
         try:
             d = parser(s)
             if d.tzinfo is None:
-                return None
+                continue
             return d.astimezone(UTC).isoformat()
         except (ValueError, TypeError, OverflowError):
             pass
     # Thai publisher date formats use local Bangkok time and sometimes Buddhist years.
-    for fmt in ("%d/%m/%Y %H:%M:%S","%d/%m/%Y %H:%M"):
+    for fmt in ("%Y-%m-%d %H:%M:%S","%Y-%m-%d %H:%M","%d/%m/%Y %H:%M:%S","%d/%m/%Y %H:%M"):
         try:
             d=dt.datetime.strptime(s,fmt)
             if d.year>=2400: d=d.replace(year=d.year-543)
@@ -69,6 +75,37 @@ def xml_get(url,limit=4_000_000):
         raise ValueError("Unsafe or oversized XML")
     return ET.fromstring(raw)
 
+def json_get(url,limit=4_000_000):
+    """Bounded JSON read restricted to the release-cleared TMD open-data host."""
+    p=urllib.parse.urlsplit(url)
+    if p.scheme!="https" or p.netloc!=TMD_OPEN_HOST or p.path not in TMD_OPEN_PATHS:
+        raise ValueError("Unexpected open-data URL")
+    opener=urllib.request.build_opener(NoRedirect)
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PRISM-private-research/0.1","Accept":"application/json"}),timeout=12) as r:
+        raw=r.read(limit+1)
+    if len(raw)>limit or b"\x00" in raw:
+        raise ValueError("Unsafe or oversized JSON")
+    return json.loads(raw.decode("utf-8-sig"))
+
+CAP_NAMESPACE = re.compile(r"^\{urn:oasis:names:tc:emergency:cap:1\.[12]\}alert$")
+
+def cap_key(sender, identifier, sent):
+    """Stable CAP identity. An identifier alone is not globally unique."""
+    sender, identifier, sent = clean(sender), clean(identifier), parse_date(sent or "")
+    if not sender or not identifier or not sent:
+        return None
+    return (sender, identifier, sent)
+
+def alert_key(alert):
+    if not isinstance(alert, dict):
+        return None
+    return cap_key(alert.get("sender"), alert.get("identifier"), alert.get("sent"))
+
+def reference_key(reference):
+    """CAP references use sender,identifier,sent; reject malformed references."""
+    parts = (reference or "").split(",")
+    return cap_key(*parts) if len(parts) == 3 else None
+
 def cap_alert(url,when=None):
     """Read CAP XML only under the explicit official TMD CAP path."""
     p=urllib.parse.urlsplit(url)
@@ -76,35 +113,130 @@ def cap_alert(url,when=None):
         return {"state":"unknown","error":"Unexpected CAP URL"}
     try:
         root=xml_get(url,1_000_000)
+        if not CAP_NAMESPACE.match(root.tag):
+            return {"state":"unknown","error":"Not a CAP 1.1/1.2 alert"}
         def name(x): return x.tag.rsplit("}",1)[-1]
         def field(x,k): return next((e.text for e in x if name(e)==k),None)
         info=[e for e in root if name(e)=="info"]
-        if not info: return {"state":"unknown","error":"No CAP info"}
-        thai=next((i for i in info if (field(i,"language") or "").lower().startswith("th")),info[0])
-        expires=parse_date(field(thai,"expires") or "")
-        effective=parse_date(field(thai,"effective") or field(root,"sent") or "")
-        status=field(root,"status")
-        msg=field(root,"msgType")
-        areas=[clean(field(e,"areaDesc")) for e in thai if name(e)=="area" and field(e,"areaDesc")]
-        result={"state":"unknown","expires":expires,"effective":effective,"sent":parse_date(field(root,"sent") or ""),"status":status,"messageType":msg,"severity":field(thai,"severity"),"certainty":field(thai,"certainty"),"identifier":field(root,"identifier"),"references":field(root,"references"),"headline":clean(field(thai,"headline")),"areas":areas,"checked":now()}
+        thai=next((i for i in info if (field(i,"language") or "").lower().startswith("th")),info[0] if info else None)
+        expires=parse_date(field(thai,"expires") or "") if thai is not None else None
+        effective=parse_date(field(thai,"effective") or "") if thai is not None else None
+        status=clean(field(root,"status"))
+        msg=clean(field(root,"msgType"))
+        sender=clean(field(root,"sender"))
+        identifier=clean(field(root,"identifier"))
+        sent=parse_date(field(root,"sent") or "")
+        areas=[clean(field(e,"areaDesc")) for e in thai if name(e)=="area" and field(e,"areaDesc")] if thai is not None else []
+        result={"state":"unknown","expires":expires,"effective":effective,"sent":sent,"status":status,"messageType":msg,"sender":sender,"severity":field(thai,"severity") if thai is not None else None,"certainty":field(thai,"certainty") if thai is not None else None,"identifier":identifier,"references":field(root,"references"),"headline":clean(field(thai,"headline")) if thai is not None else "","areas":areas,"checked":now()}
         current=when or dt.datetime.now(UTC)
-        if status!="Actual" or msg not in ("Alert","Update"):
+        if status!="Actual" or msg not in ("Alert","Update","Cancel"):
             result["state"]="inactive"
-        elif expires and dt.datetime.fromisoformat(expires)<=current:
+            return result
+        if not (sender and identifier and sent):
+            result["error"]="Incomplete CAP identity"
+            return result
+        if msg=="Cancel":
+            # A cancellation is valid without an optional <info> block.
+            result["state"]="inactive"
+            return result
+        if thai is None:
+            result["error"]="No CAP info"
+            return result
+        if not expires:
+            result["error"]="Missing CAP expiry"
+            return result
+        if effective and dt.datetime.fromisoformat(expires)<=dt.datetime.fromisoformat(effective):
+            result["error"]="CAP expiry is not after effective time"
+            return result
+        if dt.datetime.fromisoformat(expires)<=current:
             result["state"]="expired"
-        elif expires and effective:
+        elif effective:
             result["state"]="active" if dt.datetime.fromisoformat(effective)<=current else "scheduled"
+        else:
+            result["error"]="Missing CAP effective time"
         return result
     except Exception as e:
         return {"state":"unknown","error":str(e)[:200]}
 
+def tmd_rows(value):
+    if isinstance(value,list):
+        return value
+    if isinstance(value,dict):
+        return [value] if value else []
+    return []
+
+def fetch_tmd_open(source):
+    """Release-cleared TMD open-data adapter (Open Data Common, G0)."""
+    start=time.monotonic()
+    checked=now()
+    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,"releaseCleared":True}
+    articles=[]
+    try:
+        data=json_get(source["url"])
+        dataset=source.get("dataset")
+        header=data.get("header") or {}
+        built=parse_date(header.get("lastBuildDate") or "")
+        if dataset=="WeatherWarningNews":
+            warnings=data.get("Warnings") or {}
+            rows=tmd_rows(warnings.get("Warning") if isinstance(warnings,dict) else warnings)
+            for row in rows[:50]:
+                title=clean(row.get("HeadlineThai") or row.get("TitleThai"))
+                if not title:
+                    continue
+                effective=parse_date(row.get("EffectStartDate") or "")
+                expires=parse_date(row.get("EffectEndDate") or "")
+                published=parse_date(row.get("AnnounceDate") or "") or effective or built
+                web=clean(row.get("WebUrlThai") or "")
+                url=canonical(web) if safe_url(web) else source["url"]
+                issue=clean(row.get("IssueNo") or "")
+                identity=web or "|".join((issue,title,published or ""))
+                alert={"state":"unknown","status":"Actual","messageType":"Alert","sender":"TMD",
+                       "identifier":issue or hashlib.sha256(identity.encode()).hexdigest()[:20],
+                       "sent":published,"effective":effective,"expires":expires,
+                       "headline":title,"areas":[],"checked":checked,
+                       "provider":"data.tmd.go.th"}
+                if effective and expires:
+                    if expires<=checked:
+                        alert["state"]="expired"
+                    elif effective<=checked:
+                        alert["state"]="active"
+                    else:
+                        alert["state"]="scheduled"
+                else:
+                    alert["error"]="Missing effect window"
+                articles.append({"id":hashlib.sha256(identity.encode()).hexdigest()[:20],"title":title,"url":url,
+                                 "published":published,"publisher":source["publisher"],"sourceId":source["id"],
+                                 "sourceType":source["type"],"alert":alert})
+        elif dataset=="DailyForecast":
+            doc=data.get("DailyForecast") or {}
+            title=clean("พยากรณ์อากาศ"+(doc.get("Date") or "ประจำวัน"))
+            published=built
+            identity=source["url"]+"|"+(published or "")
+            articles.append({"id":hashlib.sha256(identity.encode()).hexdigest()[:20],"title":title,"url":source["url"],
+                             "published":published,"publisher":source["publisher"],"sourceId":source["id"],
+                             "sourceType":source["type"]})
+        else:
+            raise ValueError("Unknown TMD open-data dataset")
+        status.update(ok=True,count=len(articles),lastSuccess=now(),
+                      lastPublished=max((a["published"] for a in articles if a["published"]),default=None),
+                      missingDates=sum(not a["published"] for a in articles))
+        if not articles:
+            status["empty"]=True
+    except Exception as e:
+        status.update(ok=False,error=str(e)[:300])
+    status["latencyMs"]=round((time.monotonic()-start)*1000)
+    return articles,status
+
 def fetch(source):
+    if source.get("method")=="TMD-OPEN-DATA":
+        return fetch_tmd_open(source)
     start = time.monotonic()
-    status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0}
+    status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0,"releaseCleared":bool(source.get("releaseCleared"))}
     articles = []
     try:
         # Only operator-configured endpoints; never fetch user-provided article URLs.
         root=xml_get(source["url"])
+        cap_start=time.monotonic()
         for item in root.findall("./channel/item")[:100]:
             title = clean(item.findtext("title"))
             url = clean(item.findtext("link"))
@@ -113,6 +245,9 @@ def fetch(source):
             url = canonical(url)
             a={"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"published":parse_date(item.findtext("pubDate") or ""), "publisher":source["publisher"],"sourceId":source["id"],"sourceType":source["type"]}
             if source["id"]=="tmd-cap":
+                # Bound the serial CAP child requests within one fetch.
+                if time.monotonic()-cap_start>25:
+                    break
                 a["alert"]=cap_alert(url)
                 if a["alert"].get("sent"):
                     a["rssPublished"]=a["published"]
@@ -130,10 +265,28 @@ def fetch(source):
     return articles,status
 
 def write_json(path, obj):
-    DATA.mkdir(exist_ok=True)
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(obj, ensure_ascii=False, indent=2),encoding="utf-8")
-    temp.replace(path)
+    # Unique temporary file per writer, flushed before the atomic replace.
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            json.dump(obj, out, ensure_ascii=False, indent=2)
+            out.write("\n")
+            out.flush()
+            os.fsync(out.fileno())
+        # Windows can briefly deny a concurrent replace of the same target.
+        for attempt in range(20):
+            try:
+                os.replace(temp, path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.01)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
 
 def ingest():
     sources = json.loads((ROOT/"sources.json").read_text(encoding="utf-8"))
@@ -167,28 +320,50 @@ def ingest():
         s=statuses_by_id.get(a["sourceId"])
         if not s: continue
         a["sourceFresh"]=bool(s["ok"])
+        observed=bool(a.get("lastSeen")) and a["lastSeen"]>=s["checked"]
         if a.get("alert"):
             alert=a["alert"]
-            if not s["ok"] or not a.get("lastSeen") or a["lastSeen"]<s["checked"]:
+            terminal=alert.get("messageType")=="Cancel" and alert.get("state")=="inactive"
+            if (not s["ok"] or not observed) and not terminal:
                 alert["state"]="unknown"
             if alert.get("expires") and dt.datetime.fromisoformat(alert["expires"])<=dt.datetime.now(UTC):
                 alert["state"]="expired"
-        if a["published"] and dt.datetime.fromisoformat(a["published"])<cutoff and a.get("lastSeen", "")<s["checked"]:
+        # Ordinary items older than the working window leave even if a feed repeats them.
+        if not a.get("alert") and a["published"] and dt.datetime.fromisoformat(a["published"])<cutoff:
+            continue
+        if not a.get("alert") and not a["published"] and not observed:
             continue
         retained.append(a)
+    # Bound ordinary items per source; official alerts are retained for lifecycle.
+    by_source={}
+    for a in retained:
+        by_source.setdefault(a["sourceId"],[]).append(a)
+    bounded=[]
+    for sid,items in by_source.items():
+        alerts=[a for a in items if a.get("alert")]
+        ordinary=[a for a in items if not a.get("alert")]
+        ordinary.sort(key=lambda a:(a.get("published") or "",a.get("lastSeen") or ""),reverse=True)
+        bounded.extend(alerts+ordinary[:200])
+    retained=bounded
     # CAP references identify notices superseded by an update or cancellation.
+    # Match sender, identifier and sent time so one sender cannot cancel another.
     superseded=set()
     for a in retained:
         alert=a.get("alert",{})
         if alert.get("status")=="Actual" and alert.get("messageType") in ("Update","Cancel"):
             for ref in (alert.get("references") or "").split():
-                parts=ref.split(",")
-                if len(parts)==3:superseded.add(parts[1])
+                key=reference_key(ref)
+                if key:superseded.add(key)
     for a in retained:
         alert=a.get("alert",{})
-        if alert.get("identifier") in superseded and alert.get("state") not in ("expired","inactive"):
+        if alert_key(alert) in superseded and alert.get("state") not in ("expired","inactive"):
             alert["state"]="inactive"
     result={"updated":now(),"articles":retained,"sourceStatus":statuses}
+    # Report how many records remain in the working set, not only how many were fetched.
+    retained_counts=Counter(a["sourceId"] for a in retained)
+    for s in statuses:
+        s["fetchedCount"]=s.get("count",0)
+        s["count"]=retained_counts.get(s["id"],0)
     write_json(DATA/"snapshot.json",result)
     return result
 

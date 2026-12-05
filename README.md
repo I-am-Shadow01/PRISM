@@ -12,7 +12,7 @@ python serve.py
 ```
 
 Open http://127.0.0.1:8769/. Snapshot and generated events are ignored by Git.
-RSS metadata only: no full article storage, no automatic fact-checking or
+RSS/open-data metadata only: no full article storage, no automatic fact-checking or
 generated summaries. Reading costs are provisional estimates (30–75 seconds
 per card); they exclude reading linked articles. A/B/C uses similarity to
 synthetic examples with a conservative margin before suppressing C. C is
@@ -20,25 +20,60 @@ hidden only in briefing and is always available in the full interface.
 Event clustering combines multilingual embeddings and character n-grams
 with complete-link and a 48-hour gate. Related suggestions are distinct
 from merged events. Neither classification nor clustering verifies facts.
-The source registry includes government CAP notices with expiry, source
-freshness, and update/cancel checks. Do not rely on this prototype for safety decisions.
+
+Source status separates connectivity, check age and content age. CAP notices use
+sender/identifier/sent identity, effective/expiry checks and explicit reference
+chains; a stale or unverified notice fails closed. The TMD open-data adapter
+(`data.tmd.go.th`, Open Data Common G0) is the only release-cleared source path.
+Media RSS feeds and TMD CAP RSS are **not** release-cleared, so a public demo is
+blocked until their terms are resolved. See `docs/source-verification-2026-12-05.md`.
+Do not rely on this prototype for safety decisions.
+
 Optional refresh: `python serve.py --refresh-minutes 15`.
 Study harness: http://127.0.0.1:8769/study.html (voluntary; local export only).
-No public deployment until source reuse terms and competition requirements are checked.
-
-## Next
-- Annotate real Thai headlines with independent human reviewers; evaluate
-  false suppression and clustering precision/recall on held-out events.
-- Improve model using context beyond titles, compare keyword/chronological baselines.
-- Review source licenses, add primary sources and freshness/correction tracking.
-- Run a consented user study and blinded held-out evaluation.
-- Check official Discord deliverables and prepare pitch, video, and submission.
+Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.html
+(requires a reviewed packet; no packet is committed).
 
 ## Validation
 
-`python diagnostic.py` reproduces the local frozen development diagnostic
-if data/baseline-events.json is available (intentionally not committed).
-`python -m pip install playwright` and installed Chrome are needed for
-`python browser_test.py`. Run it with the local server stopped.
-See docs/validation.md and docs/competition.md for results, limitations,
-rubric mapping and handoff.
+```
+python -m unittest -v                 # 24 tests
+python browser_test.py                # live desktop + mobile E2E (Playwright/Chrome)
+python research_study_test.py         # 4 sequences / 8 rounds on synthetic fixture
+python benchmark.py --runs 3          # latency + ranking-proxy output
+python diagnostic.py                  # AI-assisted development diagnostic
+```
+
+Current measured state (2026-12-05): 347 retained records, 8 configured sources,
+303 semantic events (A 191 / B 103 / C 9), warm build 3.58–3.97 s median across
+two 3-run batches, 5-minute brief 0.016 s, 24/24 tests, desktop/mobile browser checks pass. These are
+software measurements, not human evidence. See `docs/validation.md` and
+`docs/benchmark-2026-12-05.md`.
+
+The earlier 120-article / 112-semantic / 117-lexical figures are not reproducible
+from a stored artifact and must not be cited as current evidence.
+
+## Human evidence status
+
+**0 human participants.** The protocol and harness exist
+(`docs/user-study.md`), but no real-user, comprehension, time-saving or
+cognitive-load result has been collected. Never present synthetic browser runs
+or AI-assisted labels as human evidence.
+
+A prospective evaluation lock was created on 2026-12-05 from a 352-article
+development union; the earliest eligible held-out date is 2026-12-08 ICT.
+Two independent Thai-speaking reviewers and an adjudicator are still required.
+
+## Next
+
+- Confirm the paid competition seat and Aether element (login-walled).
+- Recruit ≥3 non-team target users; record date/place/action/words and a
+  concrete before → after change; obtain consent before filming.
+- Resolve media source reuse terms or restrict the public demo to release-cleared
+  sources; obtain explicit authorization before public deployment.
+- Capture a held-out snapshot on/after 2026-12-08 and run the blind protocol.
+- Record the ≤3 min video and complete the hand-in only with authorization.
+
+See `docs/competition.md`, `docs/competition-verified-2026-12-05.md`,
+`docs/submission-checklist.md`, `docs/pitch-video-qa.md`, `docs/security-audit.md`,
+`docs/evaluation-results-2026-12-05.md` and `docs/evaluation-protocol.md`.

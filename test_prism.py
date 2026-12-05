@@ -2,9 +2,10 @@ import unittest
 import itertools
 import random
 import datetime as dt
+from unittest.mock import patch
 from serve import current_data
 from engine import tier_from_scores
-from prism import canonical,parse_date,grams,cosine,cluster,brief,classify,safe_url
+from prism import canonical,parse_date,grams,cosine,cluster,brief,classify,safe_url,fetch_tmd_open
 class Tests(unittest.TestCase):
     def test_url(self):
         self.assertEqual(canonical("https://x.test/a/?utm_source=abc&id=1#x"),"https://x.test/a?id=1")
@@ -43,8 +44,36 @@ class Tests(unittest.TestCase):
     def test_alert_expiry_at_serve(self):
         now=dt.datetime(2026,12,4,16,tzinfo=dt.timezone.utc)
         for expiry,checked,expected in [("2026-12-04T15:59:00+00:00","2026-12-04T15:58:00+00:00","expired"),("2026-12-05T00:00:00+00:00","2026-12-04T15:00:00+00:00","unknown"),("2026-12-05T00:00:00+00:00","2026-12-04T15:59:00+00:00","active")]:
-            data={"sourceStatus":[{"id":"tmd","ok":True,"lastPublished":now.isoformat()}],"events":[{"score":90,"published":now.isoformat(),"sources":[{"sourceId":"tmd","published":now.isoformat(),"alert":{"state":"active","expires":expiry,"checked":checked}}]}]}
+            data={"sourceStatus":[{"id":"tmd","ok":True,"lastPublished":now.isoformat()}],"events":[{"score":90,"published":now.isoformat(),"sources":[{"sourceId":"tmd","published":now.isoformat(),"alert":{"state":"active","status":"Actual","messageType":"Alert","effective":"2026-12-04T14:00:00+00:00","expires":expiry,"checked":checked}}]}]}
             e=current_data(data,now)["events"][0]
             self.assertEqual(e["sources"][0]["alert"]["state"],expected)
             self.assertEqual(e["fresh"],expected=="active")
+    def test_date_colon_offset(self):
+        self.assertEqual(parse_date("Sat, 05 Dec 2026 16:30:52 +07:00"),"2026-12-05T09:30:52+00:00")
+        self.assertEqual(parse_date("2026-12-05 22:13:56"),"2026-12-05T15:13:56+00:00")
+    def test_tmd_open_warning_adapter(self):
+        source={"id":"tmd-open-warning","publisher":"TMD","type":"government",
+                "url":"https://data.tmd.go.th/api/WeatherWarningNews/v2/?uid=demo&ukey=demokey&format=json",
+                "method":"TMD-OPEN-DATA","dataset":"WeatherWarningNews"}
+        payload={"header":{"lastBuildDate":"2026-12-05 22:00:00"},
+                 "Warnings":{"Warning":[{"IssueNo":"W1","EffectStartDate":"2026-12-05T20:00:00+07:00",
+                    "EffectEndDate":"2026-12-06T06:00:00+07:00","AnnounceDate":"2026-12-05T19:00:00+07:00",
+                    "HeadlineThai":"เตือนภัยฝนตกหนัก","WebUrlThai":"https://www.tmd.go.th/warning/1"}]}}
+        with patch("prism.json_get",return_value=payload):
+            articles,status=fetch_tmd_open(source)
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["releaseCleared"])
+        self.assertEqual(len(articles),1)
+        self.assertEqual(articles[0]["title"],"เตือนภัยฝนตกหนัก")
+        self.assertIn(articles[0]["alert"]["state"],("active","scheduled","expired"))
+        self.assertEqual(articles[0]["alert"]["identifier"],"W1")
+    def test_tmd_open_empty_warning_is_ok(self):
+        source={"id":"tmd-open-warning","publisher":"TMD","type":"government",
+                "url":"https://data.tmd.go.th/api/WeatherWarningNews/v2/?uid=demo&ukey=demokey&format=json",
+                "method":"TMD-OPEN-DATA","dataset":"WeatherWarningNews"}
+        with patch("prism.json_get",return_value={"header":{"lastBuildDate":"2026-12-05 22:00:00"},"Warnings":{}}):
+            articles,status=fetch_tmd_open(source)
+        self.assertEqual(articles,[])
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["empty"])
 if __name__=="__main__": unittest.main()

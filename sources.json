@@ -49,8 +49,30 @@
     "publisher": "กรมอุตุนิยมวิทยา",
     "type": "government",
     "url": "https://www.tmd.go.th/api/xml/CAP",
-    "usage": "Official open RSS; metadata-only; https://tmd.go.th/service/rss",
+    "usage": "Private research only; TMD website policy does not grant redistribution. Not release-cleared.",
     "method": "RSS",
+    "parserVersion": 1
+  },
+  {
+    "id": "tmd-open-warning",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/WeatherWarningNews/v2/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; metadata-only; attribution shown for trust.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "WeatherWarningNews",
+    "releaseCleared": true,
+    "parserVersion": 1
+  },
+  {
+    "id": "tmd-open-daily",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/DailyForecast/v2/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; metadata-only; attribution shown for trust.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "DailyForecast",
+    "releaseCleared": true,
     "parserVersion": 1
   }
 ]

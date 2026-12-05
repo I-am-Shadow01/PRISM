@@ -5,7 +5,7 @@ import datetime as dt
 import math
 from collections import Counter
 import numpy as np
-from prism import DATA, PROTOTYPES, grams, cosine, parse_date, classify
+from prism import DATA, PROTOTYPES, grams, cosine, parse_date, classify, alert_key, reference_key
 from semantic import Encoder, REV
 
 MODEL = "multilingual-e5-small-q8:" + REV
@@ -35,6 +35,20 @@ class CachedEncoder:
         self.hits=0
         self.misses=0
 
+    @staticmethod
+    def decode(blob):
+        # Reject truncated, non-finite or implausible cached vectors as misses.
+        if not isinstance(blob,(bytes,bytearray,memoryview)) or len(blob)!=384*4:
+            return None
+        try:
+            vector=np.frombuffer(blob,dtype="<f4")
+        except (TypeError,ValueError):
+            return None
+        if vector.shape!=(384,) or not np.isfinite(vector).all():
+            return None
+        norm=float(np.linalg.norm(vector))
+        return vector if 0.5<=norm<=1.5 else None
+
     def encode(self,texts):
         keys=[hashlib.sha256((MODEL+"\0"+t).encode()).hexdigest() for t in texts]
         found={}
@@ -43,12 +57,11 @@ class CachedEncoder:
             if key in found or key in missing:
                 continue
             row=self.db.execute("SELECT vector FROM embeddings WHERE key=?",(key,)).fetchone()
-            if row is not None:
-                vector=np.frombuffer(row[0],dtype="<f4")
-                if vector.shape==(384,) and np.isfinite(vector).all():
-                    found[key]=vector
-                    self.hits+=1
-                    continue
+            vector=self.decode(row[0]) if row is not None else None
+            if vector is not None:
+                found[key]=vector
+                self.hits+=1
+                continue
             missing[key]=t
         if missing:
             if self.encoder is None:
@@ -59,6 +72,9 @@ class CachedEncoder:
                 for key,v in zip(missing,vectors):
                     found[key]=v
                     self.db.execute("INSERT OR REPLACE INTO embeddings VALUES (?,?)",(key,v.astype("<f4").tobytes()))
+                count=self.db.execute("SELECT COUNT(*) FROM embeddings").fetchone()[0]
+                if count>50000:
+                    self.db.execute("DELETE FROM embeddings WHERE rowid IN (SELECT rowid FROM embeddings ORDER BY rowid LIMIT ?)",(count-50000,))
         return np.stack([found[key] for key in keys]) if keys else np.empty((0,384),dtype=np.float32)
 
     def close(self):
@@ -113,16 +129,16 @@ def build(articles):
         return x
     for a in rows:
         alert=a.get("alert",{})
-        ident=alert.get("identifier")
+        ident=alert_key(alert)
         if not ident:continue
         for ref in (alert.get("references") or "").split():
-            parts=ref.split(",")
-            if len(parts)==3:parents[root(ident)]=root(parts[1])
+            key=reference_key(ref)
+            if key:parents[root(ident)]=root(key)
     def compatible(i,j):
         a,b=rows[i],rows[j]
         if a.get("alert") or b.get("alert"):
-            ai=a.get("alert",{}).get("identifier")
-            bi=b.get("alert",{}).get("identifier")
+            ai=alert_key(a.get("alert",{}))
+            bi=alert_key(b.get("alert",{}))
             return bool(ai and bi and root(ai)==root(bi))
         # Never merge an unknown-time item with a different title.
         if not a["published"] or not b["published"]:
