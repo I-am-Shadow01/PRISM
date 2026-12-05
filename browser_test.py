@@ -5,6 +5,22 @@ from playwright.sync_api import sync_playwright, expect
 from prism import ROOT,DATA
 BASE="http://127.0.0.1:8769"
 def get(path): return json.loads(urllib.request.urlopen(BASE+path,timeout=3).read())
+def audit(page):
+    return page.evaluate("""() => {
+      const issues=[];
+      if(document.documentElement.lang!=='th')issues.push('document language is not Thai');
+      const h1=document.querySelectorAll('h1');
+      if(h1.length!==1)issues.push('expected one h1, found '+h1.length);
+      const name=el=>(el.getAttribute('aria-label')||el.textContent||'').trim().length>0;
+      document.querySelectorAll('button').forEach((b,i)=>{if(!name(b))issues.push('button '+i+' has no accessible name');});
+      document.querySelectorAll('a').forEach((a,i)=>{if(!name(a))issues.push('link '+i+' has no accessible name');});
+      document.querySelectorAll('input,select,textarea').forEach((f,i)=>{
+        if(!((f.labels&&f.labels.length)||f.getAttribute('aria-label')||f.getAttribute('aria-labelledby')))
+          issues.push('field '+i+' has no label');
+      });
+      document.querySelectorAll('img').forEach((img,i)=>{if(!img.hasAttribute('alt'))issues.push('image '+i+' has no alt');});
+      return issues;
+    }""")
 def main():
     out=DATA/"evidence"
     out.mkdir(exist_ok=True)
@@ -33,6 +49,10 @@ def main():
                     page.on("pageerror",lambda err:errors.append(str(err)))
                     page.goto(BASE)
                     page.locator(".event").first.wait_for()
+                    a11y=audit(page)
+                    page.locator("[data-min='10']").focus()
+                    page.keyboard.press("Enter")
+                    expect(page.locator("[data-min='10']")).to_have_class(re.compile("active"))
                     page.locator("[data-min='3']").click()
                     expect(page.locator('#reading-cost')).to_have_text(re.compile(r'[123] นาที'),timeout=10000)
                     page.screenshot(path=str(out/(name+".png")))
@@ -60,7 +80,8 @@ def main():
                         page.locator("form button").click()
                     assert "จบการทดลอง" in page.locator("#study h2").inner_text()
                     assert not errors,errors
-                    checks[name]={"viewport":viewport,"passed":True,"pageErrors":errors}
+                    assert not a11y,a11y
+                    checks[name]={"viewport":viewport,"passed":True,"pageErrors":errors,"accessibility":a11y,"keyboardBudget":True}
                     page.close()
                 browser.close()
             result={"health":get("/api/health"),"checks":checks,"note":"Automated browser interaction, not human participant data"}

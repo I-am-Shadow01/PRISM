@@ -9,13 +9,13 @@ This is not a comprehensive penetration test or certification.
 ## Fix status — 2026-12-05
 
 All six reproduced defects are fixed and their regression tests now pass
-(`python -m unittest -v test_security`: 6/6 OK; full suite 24/24 OK). Verified fixes:
+(`python -m unittest -v test_security`: 6/6 OK; full suite 25/25 OK). Verified fixes:
 
 | Defect | Fix |
 |---|---|
 | CAP Cancel without `info` returned unknown | Envelope fields (sender, identifier, sent, status, msgType, references) are parsed before `info`; a valid Actual Cancel is terminal even without `info`. |
 | Identifier-only CAP identity | Identity is `(sender, identifier, sent)` with normalized time; ingestion and clustering share `cap_key`/`alert_key`/`reference_key`. A different sender cannot cancel another sender's notice. |
-| Scheduled notice never activated at serve | `current_data` derives active/scheduled/expired from validated status, effective/expiry and a fresh check; verified scheduled notices activate, stale ones fail closed to unknown. |
+| Scheduled notice never activated at serve | `current_data` derives active/scheduled/expired from validated status, effective/expiry and a fresh check; verified scheduled notices activate, stale ones fail closed to unknown, and a verified upcoming notice is treated as fresh and kept in the brief. |
 | 48 h-old check marked recent | Source status separates connectivity, check age (30 min), content age (72 h) and availability: `recent`, `stale`, `unverified`, `unavailable`. |
 | Shared `.tmp` path for concurrent writes | `write_json` uses a unique `mkstemp` file in the target directory, flush/fsync, atomic replace, cleanup and a bounded Windows sharing-violation retry. |
 | Corrupt cache BLOB crashed encoding | Cached vectors are length/type/finite/norm validated; invalid rows are treated as misses and replaced. The cache is bounded to 50,000 rows. |

@@ -18,9 +18,9 @@ historical rather than repeated as current evidence.
 - TMD open-data warning API connected successfully but had no active warning
   records at capture time. This is a valid empty result, not a fetch failure.
 - 0 retained records had a missing publication date.
-- Warm semantic build: 3.578 s median / 3.618 s p95 in the latest batch
-  (3.974 / 4.310 s in the earlier batch); lexical: 3.643 s median.
-  A 5-minute brief computed in 0.016 s. See `docs/benchmark-2026-12-05.md`.
+- Warm semantic build: 3.330 s median / 3.490 s p95 in the latest batch
+  (3.33–3.97 s median across three batches); lexical: 3.332 s median.
+  A 5-minute brief computed in 0.011–0.016 s. See `docs/benchmark-2026-12-05.md`.
 - RSS success is not source reliability and is not a reuse licence. The TMD
   open-data API is the only release-cleared source in the registry; the media
   feeds and TMD CAP RSS are not release-cleared. See
@@ -28,13 +28,17 @@ historical rather than repeated as current evidence.
 
 ## Tests and browser checks
 
-- `python -m unittest` — 24 tests, OK. This includes the six previously red
+- `python -m unittest` — 25 tests, OK. This includes the six previously red
   security/reliability regressions, the randomized knapsack comparison against
-  exhaustive search, CAP identity/reference cases and TMD open-data adapter cases.
+  exhaustive search, CAP identity/reference cases, TMD open-data adapter cases
+  and the verified-scheduled-alert briefing case.
 - `python browser_test.py` — Playwright with installed Chrome passed desktop
   1440×900 and mobile 390×844 against 303 real events: API health, four budgets,
   C/all/delta tabs, evidence links, search, read-to-delta, consent and two study
-  rounds. No page errors and no horizontal overflow.
+  rounds. Accessibility assertions also pass: Thai document language, one `h1`,
+  accessible names on buttons/links, labels on fields, `alt` on images, no page
+  errors and no horizontal overflow. Keyboard focus + Enter changes the budget.
+  This is a smoke check, not a screen-reader or WCAG audit.
 - Screenshots and `data/evidence/browser-test.json` are local, private artifacts.
   Automated study interactions are not participant data.
 
@@ -66,10 +70,17 @@ pairs were never annotated.
   grouping matches the lexical baseline exactly. Replaying the current semantic
   engine on it gives 99 events (A 60 / B 33 / C 6).
 - The live `data/snapshot.json` is mutable and is not a citable frozen artifact.
-  A development-union snapshot and a prospective lock were created on 2026-12-05:
-  `data/eval/development-union-2026-12-05.json` and
-  `data/eval/lock-2026-12-05.json` (352 development articles, earliest eligible
-  test date 2026-12-08 ICT).
+  A development-union snapshot was created on 2026-12-05:
+  `data/eval/development-union-2026-12-05.json`. The prospective lock was
+  regenerated on 2026-12-06 after the final code change:
+  `data/eval/lock-2026-12-06.json` (352 development articles, earliest eligible
+  test date **2026-12-09 ICT**). The earlier `lock-2026-12-05.json` is
+  superseded because its code fingerprint no longer matches. Changing the
+  covered source files again requires another lock.
+- Because the freeze is dated 2026-12-06, a date-disjoint held-out cohort cannot
+  exist before 2026-12-09, one day before hand-in. A completed human evaluation
+  is therefore **not expected before submission**; the lock exists for honest
+  post-deadline work, and no held-out result is claimed.
 
 ## Not measured
 

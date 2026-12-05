@@ -50,6 +50,15 @@ python evaluation.py evaluate data/eval/run-frozen.json data/eval/run-prediction
 python -m unittest -v test_evaluation
 ```
 
+## Operational caution after the lock
+
+Once the lock exists, do not browse or develop against newer snapshots. When the
+eligible date arrives, run the normal authorized ingestion, copy
+`data/snapshot.json` to `data/eval/candidate-<date>.json` without opening the
+titles, then run `freeze` and `predict` before exporting reviewer files. If you
+inspect a newer snapshot during development, add it to the development union and
+create a new lock; otherwise the held-out set is contaminated.
+
 ## Annotation rubric
 
 * A: clear public consequence, actionable information, civic accountability,
@@ -101,22 +110,25 @@ python -m unittest -v test_evaluation
 
 On 5 Dec 2026, a development-union snapshot was built from the stored 105-article
 baseline and the then-current 347-article live snapshot, deduplicated by ID and
-canonical URL: 352 articles. A prospective lock was created at
-`data/eval/lock-2026-12-05.json`; its earliest eligible test date is
-**2026-12-08 ICT** and its code fingerprint covers `prism.py`, `engine.py`,
-`semantic.py`, `evaluation.py` and `requirements.txt`. Changing those files
-requires a new lock.
+canonical URL: 352 articles. After the final code change, the prospective lock was
+regenerated on 6 Dec 2026 at `data/eval/lock-2026-12-06.json`. Its earliest
+eligible test date is **2026-12-09 ICT**, and its code fingerprint covers
+`prism.py`, `engine.py`, `semantic.py`, `evaluation.py` and `requirements.txt`.
+Changing those files requires a new lock. The earlier 5 Dec lock is superseded
+because its code fingerprint no longer matches.
 
 A freeze dry run against the live snapshot before that lock was rejected because
 the candidate snapshot predated the lock. No eligible held-out cohort can exist
-before 2026-12-08 ICT. The earlier 120-article snapshot that produced the
-"112 semantic / 117 lexical" smoke figures is not stored anywhere in the repo;
-those figures are not reproducible and must not be cited as current evidence.
+before 2026-12-09 ICT, one day before hand-in. The earlier 120-article snapshot
+that produced the "112 semantic / 117 lexical" smoke figures is not stored
+anywhere in the repo; those figures are not reproducible and must not be cited as
+current evidence.
 
 **No independent human annotations or held-out performance metrics are available
 yet.** Unit-test fixtures are only software checks and must never be included as
-study evidence. To complete the protocol: capture a snapshot on or after
-2026-12-08, retain the whole eligible cohort, run `freeze` and `predict`, then
-recruit two independent Thai-speaking reviewers plus an adjudicator. The
-`evaluate` command correctly refuses to produce a report without three distinct
-human attestations.
+study evidence. A completed human evaluation is **not expected before
+submission**. To complete the protocol later: capture a snapshot on or after
+2026-12-09, retain the whole eligible cohort without inspecting titles, run
+`freeze` and `predict`, then recruit two independent Thai-speaking reviewers plus
+an adjudicator. The `evaluate` command correctly refuses to produce a report
+without three distinct human attestations.

@@ -26,11 +26,13 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 - [ ] A judge can open a link and complete the core task unaided. Local loopback
       is not judge-accessible; a public link needs explicit authorization and
       lawful sources. **Blocked on both.**
-- [ ] Four-week plan written (`docs/competition-verified-2026-12-05.md` §5).
+- [ ] Four-week plan written (`docs/four-week-plan.md`: who, what, when,
+      decision gates). Required by the 25% criterion.
 - [ ] ≥3 non-team target users actually try the product, with date, place, action,
       exact words and a concrete before → after change. **Currently 0.**
 - [ ] ≥1 user operates the product on camera with recorded consent. **Currently 0.**
-- [ ] Real-user evidence separated from AI-assisted labels and software tests.
+- [ ] Real-user evidence separated from AI-assisted labels and software tests
+      (`docs/claim-ledger.md`).
 - [ ] Source licensing decision recorded for everything the judge-accessible demo
       serves. Only TMD open data is release-cleared; media RSS and TMD CAP RSS are
       not. **Blocked for a public demo.**
@@ -50,8 +52,9 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 ## Reproducibility and honesty
 
 - [ ] Private repo committed, tests green, no secrets.
-- [ ] `python -m unittest` → 24/24 OK.
-- [ ] `python browser_test.py` → desktop and mobile pass on current data.
+- [ ] `python -m unittest` → 25/25 OK.
+- [ ] `python browser_test.py` → desktop and mobile pass on current data,
+      including accessibility labels and keyboard budget selection.
 - [ ] `python research_study_test.py` → 4 sequences / 8 rounds on the synthetic
       fixture (software check only, not participants).
 - [ ] `python benchmark.py` → reproducible latency/ranking-proxy output.
@@ -68,4 +71,5 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
    for full product marks.
 3. Media feed reuse terms unresolved; only TMD open data is release-cleared.
 4. 0 real users tested; the 30% and 10% rubric evidence is not yet earned.
-5. No held-out human evaluation; earliest eligible cohort is 2026-12-08 ICT.
+5. No held-out human evaluation; earliest eligible cohort is 2026-12-09 ICT,
+   one day before hand-in, so it is not expected before submission.

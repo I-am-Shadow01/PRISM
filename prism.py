@@ -433,7 +433,7 @@ def brief(events,minutes):
     dp=[(0,[]) for _ in range(budget+1)]
     for e in events:
         if e["tier"]=="C" or not e.get("fresh",True): continue
-        cost=max(1,int(e.get("costSeconds",e["minutes"]*60)))
+        cost=max(1,int(e.get("costSeconds") or e.get("minutes",1)*60))
         for b in range(budget,cost-1,-1):
             score,selected=dp[b-cost]
             candidate=(score+e["score"],selected+[e])

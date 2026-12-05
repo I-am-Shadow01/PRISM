@@ -1,8 +1,10 @@
-# Latency and ranking-proxy benchmark — 2026-12-05
+# Latency and ranking-proxy benchmark — updated 2026-12-06
 
 Reproduced with `python benchmark.py --runs 3` on the local Windows machine after
 `python prism.py ingest`. Raw output: `data/benchmark.json` (gitignored). This is
-software measurement, not a human-relevance benchmark.
+software measurement, not a human-relevance benchmark. Three warm 3-run batches
+have been recorded (2026-12-05 ×2, 2026-12-06 ×1); the latest is shown, with the
+observed range across batches.
 
 ## Snapshot
 
@@ -15,9 +17,9 @@ software measurement, not a human-relevance benchmark.
 
 | Measurement | Median | p95 | Notes |
 |---|---:|---:|---|
-| Semantic build (warm embedding cache) | 3.578 s | 3.618 s | latest of two 3-run batches; earlier batch 3.974 / 4.310 s |
-| Lexical build | 3.643 s | 3.708 s | latest batch; earlier 3.888 / 3.893 s |
-| 5-minute brief after serving checks | 0.016 s | — | in-process, same generation |
+| Semantic build (warm embedding cache) | 3.330 s | 3.490 s | latest batch; 3.33–3.97 s median across three 3-run batches |
+| Lexical build | 3.332 s | 3.706 s | latest batch; 3.33–3.89 s median across batches |
+| 5-minute brief after serving checks | 0.011 s | — | in-process, same generation; 0.011–0.016 s across batches |
 | Semantic Python peak | — | — | 11.9 MB `tracemalloc` peak |
 | Lexical Python peak | — | — | 8.0 MB `tracemalloc` peak |
 

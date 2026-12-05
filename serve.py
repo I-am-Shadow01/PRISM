@@ -64,7 +64,9 @@ def current_data(data, current=None):
             event["score"]=max(0,event.get("score",0)-18)
             event["reason"]="ประกาศเตือนภัยจากหน่วยงานต้นทาง โปรดตรวจสอบเวลาหมดอายุและประกาศล่าสุด"
         ordinary=[a for a in event["sources"] if not a.get("alert")]
-        event["fresh"]=active or any(-3600<=age(a["published"])<=content_limit for a in ordinary)
+        scheduled=any(a.get("alert",{}).get("state")=="scheduled" for a in event["sources"])
+        # A verified upcoming warning is current information, not stale noise.
+        event["fresh"]=active or scheduled or any(-3600<=age(a["published"])<=content_limit for a in ordinary)
     data["events"].sort(key=lambda e:(e["score"],e["published"] or ""),reverse=True)
     return data
 

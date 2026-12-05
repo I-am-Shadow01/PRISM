@@ -48,6 +48,19 @@ class Tests(unittest.TestCase):
             e=current_data(data,now)["events"][0]
             self.assertEqual(e["sources"][0]["alert"]["state"],expected)
             self.assertEqual(e["fresh"],expected=="active")
+    def test_scheduled_alert_is_fresh_and_briefed(self):
+        now=dt.datetime(2026,12,6,3,tzinfo=dt.timezone.utc)
+        iso=lambda h:(now+dt.timedelta(hours=h)).isoformat()
+        alert={"state":"scheduled","effective":iso(2),"expires":iso(6),"checked":iso(0),
+               "status":"Actual","messageType":"Alert","identifier":"W2","sender":"TMD",
+               "sent":iso(0)}
+        data={"sourceStatus":[{"id":"tmd-open-warning","ok":True,"checked":iso(0),"lastPublished":iso(0)}],
+              "events":[{"id":"e1","tier":"A","score":120,"published":iso(0),"costSeconds":60,
+                         "sources":[{"sourceId":"tmd-open-warning","published":iso(0),"alert":alert}]}]}
+        event=current_data(data,now)["events"][0]
+        self.assertEqual(event["sources"][0]["alert"]["state"],"scheduled")
+        self.assertTrue(event["fresh"])
+        self.assertEqual([e["id"] for e in brief(data["events"],5)],["e1"])
     def test_date_colon_offset(self):
         self.assertEqual(parse_date("Sat, 05 Dec 2026 16:30:52 +07:00"),"2026-12-05T09:30:52+00:00")
         self.assertEqual(parse_date("2026-12-05 22:13:56"),"2026-12-05T15:13:56+00:00")

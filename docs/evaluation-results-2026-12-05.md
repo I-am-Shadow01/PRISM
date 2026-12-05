@@ -28,6 +28,10 @@ evidence and is not counted anywhere below. The real snapshots cannot currently 
 held-out cohort: every one of the 354 live articles is either a development identity (105) or older
 than the 2026-12-08 ICT test window (249).
 
+> The 2026-12-05 smoke lock in the table above is historical. After the final code change it was
+> superseded by `data/eval/lock-2026-12-06.json`; that current lock's earliest eligible date is
+> **2026-12-09 ICT**, one day before hand-in. No held-out human result is expected before submission.
+
 ## 2. AI-assisted development diagnostic (not human gold, in-sample)
 
 Provenance: `data/baseline-events.json` (sha256 `cdf5eab2…`, 104 events) is the label source;
@@ -99,10 +103,11 @@ The unit-test fixtures and the synthetic CLI chain are software checks only.
 ## 6. What a real held-out human evaluation still needs
 
 1. Final code freeze and a development snapshot that is the union of *every* examined snapshot
-   (the 105-article baseline alone is insufficient; the current 354-article live state must be
-   captured to a stable file first).
-2. A candidate capture on/after 2026-12-08 ICT (two complete intervening Bangkok days), retained
-   whole — the live snapshot must stop being overwritten, or eligible articles are lost.
+   (the 105-article baseline alone is insufficient; the live state must be captured to a stable
+   file first). The current lock is `data/eval/lock-2026-12-06.json`.
+2. A candidate capture on/after 2026-12-09 ICT (two complete intervening Bangkok days after the
+   6 Dec lock), retained whole — the live snapshot must stop being overwritten, or eligible
+   articles are lost. Do not inspect titles before `freeze`/`predict`.
 3. Two independent Thai-speaking reviewers plus a separate adjudicator, blind to model output and
    to each other, `human: true`, 100 % row coverage, `U`/`null` for unresolved items.
 4. Adjudication of same-event overlap with development headlines, excluding whole leaked events.

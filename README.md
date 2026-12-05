@@ -37,7 +37,7 @@ Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.
 ## Validation
 
 ```
-python -m unittest -v                 # 24 tests
+python -m unittest -v                 # 25 tests
 python browser_test.py                # live desktop + mobile E2E (Playwright/Chrome)
 python research_study_test.py         # 4 sequences / 8 rounds on synthetic fixture
 python benchmark.py --runs 3          # latency + ranking-proxy output
@@ -45,8 +45,9 @@ python diagnostic.py                  # AI-assisted development diagnostic
 ```
 
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
-303 semantic events (A 191 / B 103 / C 9), warm build 3.58–3.97 s median across
-two 3-run batches, 5-minute brief 0.016 s, 24/24 tests, desktop/mobile browser checks pass. These are
+303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
+three 3-run batches, 5-minute brief 0.011–0.016 s, 25/25 tests, desktop/mobile
+browser checks pass. These are
 software measurements, not human evidence. See `docs/validation.md` and
 `docs/benchmark-2026-12-05.md`.
 
@@ -60,9 +61,11 @@ from a stored artifact and must not be cited as current evidence.
 cognitive-load result has been collected. Never present synthetic browser runs
 or AI-assisted labels as human evidence.
 
-A prospective evaluation lock was created on 2026-12-05 from a 352-article
-development union; the earliest eligible held-out date is 2026-12-08 ICT.
-Two independent Thai-speaking reviewers and an adjudicator are still required.
+A development-union snapshot (352 articles) was created on 2026-12-05; the
+prospective lock was regenerated on 2026-12-06 after the final code change. The
+earliest eligible held-out date is **2026-12-09 ICT**, so a completed human
+evaluation is not expected before hand-in. Two independent Thai-speaking
+reviewers and an adjudicator are still required.
 
 ## Next
 
@@ -71,9 +74,11 @@ Two independent Thai-speaking reviewers and an adjudicator are still required.
   concrete before → after change; obtain consent before filming.
 - Resolve media source reuse terms or restrict the public demo to release-cleared
   sources; obtain explicit authorization before public deployment.
-- Capture a held-out snapshot on/after 2026-12-08 and run the blind protocol.
+- Capture a held-out snapshot on/after 2026-12-09 and run the blind protocol
+  post-deadline; do not claim a held-out result before it exists.
 - Record the ≤3 min video and complete the hand-in only with authorization.
 
 See `docs/competition.md`, `docs/competition-verified-2026-12-05.md`,
-`docs/submission-checklist.md`, `docs/pitch-video-qa.md`, `docs/security-audit.md`,
+`docs/submission-checklist.md`, `docs/four-week-plan.md`, `docs/claim-ledger.md`,
+`docs/pitch-video-qa.md`, `docs/security-audit.md`,
 `docs/evaluation-results-2026-12-05.md` and `docs/evaluation-protocol.md`.

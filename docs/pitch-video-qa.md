@@ -46,7 +46,9 @@ minors without guardian consent.
 
 ## Demo checklist (judge can complete the core task unaided)
 
-1. Start `python serve.py`, open `http://127.0.0.1:8769/`.
+1. Run `python prism.py ingest` immediately before the demo (the brief only shows
+   items checked within 72 h), then start `python serve.py` (or
+   `python serve.py --refresh-minutes 15`) and open `http://127.0.0.1:8769/`.
 2. Set a 3-minute budget and confirm the reading-cost label.
 3. Open one card's evidence panel, click an original source link, read the ranking
    reason and uncertainty note.
@@ -72,7 +74,8 @@ We report software latency, not user time savings.
 Only an in-sample, AI-assisted diagnostic exists: macro-F1 0.6486 on 104
 development titles, thresholds tuned on the same data. It is not human gold and
 not held-out. A prospective lock was created on 2026-12-05; the earliest eligible
-test date is 2026-12-08.
+test date is 2026-12-09. A held-out human result is **not expected before
+submission**; the lock is for honest post-deadline work.
 
 **What happens to uncertain or important unverified news?**
 It stays visible with an uncertainty note. The classifier abstains to B on weak
@@ -109,8 +112,9 @@ target users doing the core task, with date, place, action, exact words and a
 before → after change. We will not invent that evidence.
 
 **What is the four-week plan?**
-See `docs/competition-verified-2026-12-05.md` §5: user confirmation, source
-legality, blind held-out evaluation, accessibility and reproducible reporting.
+See `docs/four-week-plan.md`: week 1 customer truth, week 2 lawful sources and
+coverage, week 3 blind held-out evaluation, week 4 accessibility and
+reproducibility, each with a decision gate. It contains no results.
 
 ## Claims we must not make
 

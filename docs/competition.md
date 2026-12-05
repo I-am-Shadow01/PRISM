@@ -67,17 +67,19 @@ Full script, shot list and Q&A: `docs/pitch-video-qa.md`.
   minor consent.
 - **7 Dec:** run real user sessions; capture date/place/action/words and
   before → after; revise the one-sentence customer and four-week plan.
-- **8 Dec:** attend Aether Q&A; freeze a held-out candidate snapshot on/after
-  8 Dec if reviewers are available; harden demo.
+- **8 Dec:** attend Aether Q&A; harden the demo. Do not expect a held-out
+  human result before hand-in (earliest eligible cohort is 9 Dec).
 - **9 Dec:** record and rehearse the ≤3 min video; verify a judge-openable link
-  if public deployment is authorized.
+  if public deployment is authorized. Optionally capture the held-out cohort,
+  but only after the submission-critical work is done.
 - **10 Dec:** verify hand-in fields and submit only with explicit authorization.
 
 ## Costs / scaling
 
 Current API inference charge is zero, not zero operating cost. CPU and storage
-are local. Measured warm semantic build: 3.58–3.97 s median / up to 4.31 s p95
-for 347 records on this machine; lexical 3.6–3.9 s; 5-minute brief 0.016 s.
+are local. Measured warm semantic build: 3.3–4.0 s median / up to 4.31 s p95
+across three 3-run batches for 347 records on this machine; lexical 3.3–3.9 s;
+5-minute brief 0.011–0.016 s.
 Pairwise clustering is O(n²) in the working set; do not claim scale to 10,000/day
 without candidate indexing and windowing. See `docs/benchmark-2026-12-05.md`.
 
