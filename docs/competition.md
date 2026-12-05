@@ -62,9 +62,12 @@ Full script, shot list and Q&A: `docs/pitch-video-qa.md`.
 - **5 Dec:** security regressions fixed; sources re-verified; TMD open-data
   adapter added; prospective evaluation lock created; benchmark and browser
   tests run. Done.
-- **6 Dec:** confirm seat/roster; recruit 3–5 target users for the core task;
-  resolve or explicitly restrict source licensing; ask organizer about IP and
-  minor consent.
+- **6 Dec (agent work done):** verified an upcoming official warning now stays
+  in the brief; added accessibility/keyboard checks and a bounded contrast record;
+  wrote the recruitment kit, claim ledger and standalone four-week plan; re-checked
+  the guidebook (no rule change; extra mentor Q&A 9 Dec 17:00–18:00); pushed
+  commits `d8a2c35` and `dd3e86c`. Human-only work remains: confirm seat/roster,
+  recruit 3–5 target users, resolve source licensing, ask about IP/minor consent.
 - **7 Dec:** run real user sessions; capture date/place/action/words and
   before → after; revise the one-sentence customer and four-week plan.
 - **8 Dec:** attend Aether Q&A; harden the demo. Do not expect a held-out

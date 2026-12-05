@@ -37,12 +37,27 @@ replaced or confirmed by real interviews before it is presented as evidence.
 | 1:35–1:55 | Delta tab, mark read, new item appears | "Mark read and the delta view shows what actually changed, so returning users do not re-read the same event." |
 | 1:55–2:15 | Official warning card with expiry and checked time | "Official notices carry their effective time, expiry and last verification. If the source cannot be freshly verified, the state fails closed instead of staying green." |
 | 2:15–2:35 | Real user segment **only if recorded with consent** | "Here is a real target user completing the core task." If no consenting user was recorded, replace with a clearly labelled local demo and say: "We have not yet recorded a non-team user; that evidence is still missing." |
-| 2:35–2:55 | Measured benchmark slide, limitations slide | "On our local snapshot: 347 records, 303 events, 4.0 s warm semantic build, 16 ms brief. These are software measurements, not proof of comprehension or time savings." |
+| 2:35–2:55 | Measured benchmark slide, limitations slide | "On our local snapshot: 347 records, 303 events, a warm semantic build of 3.3–4.0 seconds and a brief in 11–16 milliseconds. These are software measurements, not proof of comprehension or time savings." |
 | 2:55–3:00 | Close | "Next: three real users, a blind held-out evaluation, and lawful source clearance. PRISM: useful understanding per minute, without pretending to know the truth." |
 
 Do not exceed 3:00. Rehearse to under 175 seconds. Host the video at a link that
 works logged out. If a real user appears, obtain recorded consent and do not show
 minors without guardian consent.
+
+### Recording setup
+
+- 1920×1080 or 1440×900, browser zoom 100–110%, Thai font installed, no personal
+  tabs, bookmarks, notifications or chat windows visible.
+- Rehearse once with the screen recorder on; check that Thai text is sharp and the
+  cursor is visible. Do not speed up or cut the live demo in a way that hides a
+  failure.
+- If a feed is down during recording, say so and show the cached snapshot; do not
+  pretend the source is live. Run `python prism.py ingest` before recording and
+  keep the last good `data/events.json`.
+- Show only the three core features: finite budget, evidence/ranking reason,
+  delta/alert freshness. Close other tabs.
+- If no real user was recorded, explicitly say so on camera; replace the segment
+  with a labelled local demo. Do not stage a fake participant.
 
 ## Demo checklist (judge can complete the core task unaided)
 
@@ -58,6 +73,33 @@ minors without guardian consent.
    status. The TMD open-data source is the only one marked release-cleared.
 7. Keep the demo to three visible core features: finite attention budget,
    explainable evidence/ranking, and delta/alert freshness.
+
+## Questions for the mentor / organizer sessions (8–9 Dec)
+
+Ask these in the team voice room or the public Q&A; do not DM mentors.
+
+1. **Judge access:** For the 35% criterion, may the judge link be a temporary
+   tunnel to a locally hosted prototype, or do you require a stable public host?
+   If public hosting is required, is a free tier acceptable?
+2. **Source licensing:** PRISM uses metadata from Thai news RSS and one
+   release-cleared TMD open-data API. Do you require written permission for every
+   feed shown in the demo, or is a metadata-only research demo acceptable?
+3. **Pre-existing code / IP:** We have our own private repo and prior prototype
+   code. What must be disclosed as pre-existing, and who owns the submission?
+4. **Real-user evidence:** If a participant is recorded, what consent wording and
+   data-retention rule do you require? Are minors allowed with guardian consent?
+5. **Video content:** Must the ≤3-minute clip show a real user operating the
+   product, or is that only a 10% rubric descriptor? Can we state limitations and
+   missing evidence on camera?
+6. **Hand-in mechanics:** What exactly is submitted — video link + short
+   description only, or also a repo/demo URL? What happens if the participant
+   page is inaccessible near the deadline?
+7. **Qualifier conflict:** The 8 Dec qualifier is onsite 19:00–21:00 and the Aether
+   Q&A is online 19:00–20:00. If we completed ≥2 mentor talks, are we exempt from
+   the qualifier? How will Demo Day invitations be sent?
+
+Record the answers with date and speaker; update `docs/competition-verified-2026-12-05.md`
+and the submission checklist only from what was actually said.
 
 ## Q&A
 
