@@ -16,6 +16,10 @@ Sources (all HTTP 200 unless noted):
 Status key: **CONFIRMED** = matches our docs; **CHANGED** = our docs are now wrong; **SILENT** =
 official page says nothing; **UNVERIFIABLE** = needs login/Discord/organizer.
 
+Re-checked 2026-12-06: the guidebook still shows the 10 Dec 18:00 hand-in, the
+35/30/25/10 weights and the ≤3-minute video. No rule change was detected. One
+additional mentor Q&A is now listed (row 14b).
+
 ## 1. Core rules
 
 | # | Rule | Status | Src | What the page actually says |
@@ -34,6 +38,7 @@ official page says nothing; **UNVERIFIABLE** = needs login/Discord/organizer.
 | 12 | Team changes | **CHANGED (new info)** | B-PL 2026-12-05 | Teams can still add/leave/rename teammates **until Sun 6 Dec 23:59**. Element can be picked or switched until hand-in 10 Dec 18:00. |
 | 13 | Mentor talks | **CONFIRMED** | G, M | Target "อย่างน้อย 2 ครั้งต่อทีม", 30 min, whole team, **team voice room in Discord only, no private DMs**. Auto-booking is open for **6–9 Dec** and needs the participant login. |
 | 14 | Aether Q&A | **CONFIRMED** | G, M | **Tue 8 Dec 19:00–20:00**, พี่พา, Google Meet, **no booking**, any team can join; guests admitted from a waiting room. M also lists the link as login-only. |
+| 14b | Additional mentor Q&A | **NEW (2026-12-06)** | G | **Tue 9 Dec 17:00–18:00**, รศ.ดร.วราภรณ์ บุญเชียง (คณะสาธารณสุขศาสตร์ มช.), Google Meet, no booking, any team. Optional; the 8 Dec Aether session is the element-specific one. |
 | 15 | Qualifier | **CONFIRMED (venue conflict, see D5)** | G | Tue 8 Dec 19:00–21:00, 10 min/team, 20 teams go to Demo Day. G says **onsite at CSII, Chulalongkorn**; explicitly "ทีมที่ได้คุยกับเมนเตอร์แล้ว ไม่จำเป็นต้องมา" — a completed mentor talk exempts the team. |
 | 16 | Judging / Demo Day | **CONFIRMED** | G | Judging Fri 11 Dec (online, per L); Demo Day Sat 12 Dec 13:00–17:00 at CSII, invited teams only; results announced there. All submitters get a certificate. |
 | 17 | Awards | **CONFIRMED** | G, L | G total value ฿48,000 (includes in-kind). 1st = ฿7,000 cash + ฿3,000 Claude credit + Request for Winners; 2nd ฿3,000 + ฿2,500 credit; 3rd ฿2,000 credit; each element winner ฿500 credit. L headline "รางวัลรวม 20,000 บาท" is cash+credit only. |

@@ -15,6 +15,8 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 - [ ] Book **≥2 mentor talks** for 6–9 Dec (team voice room, no DMs); this also
       makes the 8 Dec qualifier attendance optional.
 - [ ] Attend the **Aether Q&A Tue 8 Dec 19:00–20:00** (Google Meet, no booking).
+- [ ] Optional: additional mentor Q&A **Tue 9 Dec 17:00–18:00** (Google Meet,
+      no booking), confirmed on the guidebook 2026-12-06.
 - [ ] Ask about unpublished IP, pre-existing-code and minor media-consent rules.
 
 ## Product and rubric evidence
@@ -30,6 +32,7 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       decision gates). Required by the 25% criterion.
 - [ ] ≥3 non-team target users actually try the product, with date, place, action,
       exact words and a concrete before → after change. **Currently 0.**
+      Recruitment/consent/logging kit: `docs/recruitment-kit.md`.
 - [ ] ≥1 user operates the product on camera with recorded consent. **Currently 0.**
 - [ ] Real-user evidence separated from AI-assisted labels and software tests
       (`docs/claim-ledger.md`).
@@ -54,7 +57,8 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 - [ ] Private repo committed, tests green, no secrets.
 - [ ] `python -m unittest` → 25/25 OK.
 - [ ] `python browser_test.py` → desktop and mobile pass on current data,
-      including accessibility labels and keyboard budget selection.
+      including accessibility labels and keyboard budget selection. Bounded
+      results: `docs/accessibility-2026-12-06.md`.
 - [ ] `python research_study_test.py` → 4 sequences / 8 rounds on the synthetic
       fixture (software check only, not participants).
 - [ ] `python benchmark.py` → reproducible latency/ranking-proxy output.

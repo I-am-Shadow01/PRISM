@@ -38,7 +38,9 @@ historical rather than repeated as current evidence.
   rounds. Accessibility assertions also pass: Thai document language, one `h1`,
   accessible names on buttons/links, labels on fields, `alt` on images, no page
   errors and no horizontal overflow. Keyboard focus + Enter changes the budget.
-  This is a smoke check, not a screen-reader or WCAG audit.
+  This is a smoke check, not a screen-reader or WCAG audit. The bounded
+  accessibility record is `docs/accessibility-2026-12-06.md`; all declared color
+  pairs pass WCAG AA.
 - Screenshots and `data/evidence/browser-test.json` are local, private artifacts.
   Automated study interactions are not participant data.
 

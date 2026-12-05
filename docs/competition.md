@@ -70,8 +70,9 @@ Full script, shot list and Q&A: `docs/pitch-video-qa.md`.
 - **8 Dec:** attend Aether Q&A; harden the demo. Do not expect a held-out
   human result before hand-in (earliest eligible cohort is 9 Dec).
 - **9 Dec:** record and rehearse the ≤3 min video; verify a judge-openable link
-  if public deployment is authorized. Optionally capture the held-out cohort,
-  but only after the submission-critical work is done.
+  if public deployment is authorized. Optional mentor Q&A 17:00–18:00 (Google
+  Meet, no booking). Optionally capture the held-out cohort, but only after the
+  submission-critical work is done.
 - **10 Dec:** verify hand-in fields and submit only with explicit authorization.
 
 ## Costs / scaling

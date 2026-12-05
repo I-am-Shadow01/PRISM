@@ -25,7 +25,7 @@ status. Status vocabulary:
 | The classifier reduces noise by 80% | NOT MEASURED | No human noise measurement exists; do not claim |
 | PRISM saves 70% of reading time | NOT MEASURED | Harness exists, 0 participants; do not claim |
 | Comprehension is noninferior or better | NOT MEASURED | 0 participants; harness only |
-| The interface is accessible on mobile | MEASURED-SOFTWARE (partial) | 390×844 browser run, no overflow, no page errors, labels/alt/lang present, keyboard budget selection works. Not a screen-reader or WCAG audit |
+| The interface is accessible on mobile | MEASURED-SOFTWARE (partial) | `docs/accessibility-2026-12-06.md`: 390×844 browser run, no overflow, labels/alt/lang, keyboard budget selection, and declared color pairs pass WCAG AA. Not a screen-reader or WCAG audit |
 | The study harness runs all four counterbalanced sequences | MEASURED-SOFTWARE | `research_study_test.py` with a synthetic fixture; not participant data |
 | Real target users want continued use | NOT MEASURED | 0 non-team participants; no quotes or testimonials exist |
 | The product is publicly deployed and judge-openable | BLOCKED | No public deployment; requires authorization and lawful sources |

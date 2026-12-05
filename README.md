@@ -70,7 +70,8 @@ reviewers and an adjudicator are still required.
 ## Next
 
 - Confirm the paid competition seat and Aether element (login-walled).
-- Recruit ≥3 non-team target users; record date/place/action/words and a
+- Recruit ≥3 non-team target users; scripts, consent language and a logging
+  table are in `docs/recruitment-kit.md`; record date/place/action/words and a
   concrete before → after change; obtain consent before filming.
 - Resolve media source reuse terms or restrict the public demo to release-cleared
   sources; obtain explicit authorization before public deployment.
@@ -80,5 +81,6 @@ reviewers and an adjudicator are still required.
 
 See `docs/competition.md`, `docs/competition-verified-2026-12-05.md`,
 `docs/submission-checklist.md`, `docs/four-week-plan.md`, `docs/claim-ledger.md`,
+`docs/recruitment-kit.md`, `docs/accessibility-2026-12-06.md`,
 `docs/pitch-video-qa.md`, `docs/security-audit.md`,
 `docs/evaluation-results-2026-12-05.md` and `docs/evaluation-protocol.md`.

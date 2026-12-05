@@ -15,6 +15,8 @@ Status: protocol and harness, **zero human participants**. No measured benefit y
 - Recruitment target: at least 3 non-team target users for the competition
   evidence minimum (20 for the fuller study if feasible). Record date, place,
   action, exact words and a before → after change; do not invent quotes.
+  Ready-to-use scripts, consent language and a logging table:
+  `docs/recruitment-kit.md`.
 
 
 Open `/research-study.html` on the local server. This alternate harness uses a frozen, locally imported JSON packet, not the live feed. It compares score-ranked/grouped cards against ordinary chronological cards, with identical card content available in both conditions. This isolates presentation and prioritization; it does not evaluate the full live knapsack briefing, browsing across external sites, fact checking, or long-term retention.
