@@ -30,12 +30,15 @@
    ```
    vercel project protection disable prism --sso
    ```
-2. **`vercel deploy` ล้มทุกครั้งที่ `GET /v9/projects/{id}`** ด้วย `fetch failed`
-   ทั้งที่ `vercel ls` ทำงานปกติ — จึงข้าม CLI ไปเรียก REST API ตรงด้วย
-   credential ที่ CLI เก็บไว้ที่ `%APPDATA%\com.vercel.cli\Data\auth.json`
-3. **บาง deployment ไม่มี `index.html`** เพราะอัปโหลด root ของ repo แทน `site/`
-   → ได้ 404 ซึ่งดูเหมือนปัญหา protection แต่จริง ๆ คือ deploy ผิดโฟลเดอร์
-4. **production alias ชี้ไปตัวที่แย่** → ชี้ใหม่ไปยัง deployment ที่มีไฟล์ครบ:
+2. **`vercel deploy` บนเครื่องนี้ต่อ `api.vercel.com` ไม่ได้เลย** — `fetch failed`
+   หรือ timeout ทุกครั้ง (เป็นปัญหา Node/networking ของเครื่อง ไม่ใช่ของ Vercel)
+   แต่ `vercel ls` กลับทำงานได้ จึงแก้ด้วยการเรียก REST API ตรง
+3. **อันตรายจริงคือของที่ CLI ทิ้งไว้ตอนล้ม** — มันสร้าง deployment เปล่า
+   (ไม่มี `index.html`) แล้ว Vercel มองว่าเป็น production ตัวใหม่สุด จึงย้าย
+   production alias ไปหา → **ลิงก์สาธารณะกลายเป็น 404 เงียบ ๆ** เกิด 3 ครั้ง
+   อาการนี้หน้าตาเหมือนปัญหา protection แต่คนละเรื่อง
+4. **ทางแก้ที่ใช้จริง:** `deploy/vercel_deploy.py` สร้าง deployment ผ่าน REST
+   แล้ว **ตรวจโดเมนจริงหลัง deploy** ถ้ายังไม่เสิร์ฟ build ใหม่ จะชี้ alias ให้เอง
    ```
    POST https://api.vercel.com/v2/deployments/{deploymentId}/aliases?teamId=...
    {"alias":"prism-khaki-three.vercel.app"}
@@ -44,13 +47,18 @@
 ### ถ้าจะรีเฟรช Vercel ด้วยมือ
 
 ```powershell
-gh workflow run refresh-pages.yml --ref main          # ให้ Pages ได้ snapshot ใหม่ก่อน
+gh workflow run refresh-pages.yml --ref main     # ให้ Pages ได้ snapshot ใหม่ก่อน
 git archive --format=zip -o gh-pages.zip origin/gh-pages
-# แตกไฟล์ แล้ว vercel deploy --prod --yes ในโฟลเดอร์ที่แตก
+# แตกไฟล์ แล้ว:
+python -X utf8 deploy/vercel_deploy.py --dir <โฟลเดอร์ที่แตก>
 ```
 
-ถ้า CLI ยังล้ม ให้ย้อนไปข้อ 2–4 — **alias ที่ถูกต้องคือสิ่งที่ทำให้ลิงก์เปิดได้**
-ไม่ใช่ตัว deploy ใหม่
+`deploy/vercel_deploy.py` อัปโหลดไฟล์ → สร้าง deployment → รอจน `READY` →
+**ตรวจว่าโดเมนจริงเสิร์ฟ build ใหม่หรือยัง** ถ้ายังไม่ชี้ ก็ชี้ alias ให้เอง
+ขั้นตอนสุดท้ายนี้คือขั้นที่ `vercel deploy` ทำหายทุกครั้ง
+
+มันอ่าน token จาก `VERCEL_TOKEN` ก่อน ถ้าไม่มีจะใช้ token ที่ `vercel login`
+เก็บไว้ — ไม่พิมพ์ token ออกมา และ `--dry-run` ใช้ดูรายการไฟล์ได้โดยไม่ deploy
 
 **สำคัญ:** static export ไม่เน่าแบบที่คิด เพราะ `fresh` ถูกคำนวณและตรึงไว้ตอน
 export — หน้า Vercel ที่ค้างหลายวันยังแสดง brief ครบ แต่จะบอกวันที่เก่าตามจริง

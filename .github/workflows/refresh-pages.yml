@@ -44,12 +44,10 @@ jobs:
         run: python export_static.py --out site
       - name: Deploy to Vercel
         if: env.VERCEL_TOKEN != ''
-        run: |
-          mkdir -p site/.vercel
-          cp deploy/vercel.project.json site/.vercel/project.json
-          npm i -g vercel@68
-          cd site
-          vercel --prod --yes --token "$VERCEL_TOKEN"
+        # The Vercel CLI silently loses the production alias when it dies part
+        # way through, so this goes through the REST API and then checks that
+        # the public domain actually serves the build it just made.
+        run: python -X utf8 deploy/vercel_deploy.py --dir site
       - name: Publish to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
