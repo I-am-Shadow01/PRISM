@@ -5,16 +5,17 @@ Python 3.11, local quantized multilingual E5 embeddings, no paid inference or AP
 
 **Public demo (release-cleared sources only): https://i-am-shadow01.github.io/PRISM/**
 
-That page is a dated snapshot of a real ingestion run, republished by GitHub
-Actions every morning at 21:00 UTC (04:00 ICT) and on demand. Every run fetches
-the eight cleared feeds live; nothing on the page is a hand-made fixture. The
-page states which snapshot it is. The local server below is the live-refresh
-path used for recording.
+Short-domain mirror, same files: https://prism-khaki-three.vercel.app/
 
-> A Vercel mirror exists (`prism-khaki-three.vercel.app`) but the project has
-> Deployment Protection enabled, so anonymous visitors see a Vercel login page.
-> It is **not** shared as a demo link until that is switched off. See
-> `docs/live-demo.md`.
+The GitHub Pages link is the canonical one. It is a dated snapshot of a real
+ingestion run, republished by GitHub Actions every morning at 21:00 UTC
+(04:00 ICT) and on demand. Every run fetches the eight cleared feeds live;
+nothing on the page is a hand-made fixture. The page states which snapshot it
+is. The local server below is the live-refresh path used for recording.
+
+The Vercel mirror is refreshed by hand, so it can lag behind Pages; it is there
+for a URL that is easier to read out loud. See `docs/live-demo.md` for how it is
+redeployed and what has broken on it before.
 
 ```
 python -m pip install -r requirements.txt

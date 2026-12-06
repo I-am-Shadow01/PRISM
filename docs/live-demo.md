@@ -15,40 +15,50 @@
   → push `gh-pages`
 - ถ้าขั้นตอนใดล้มเหลว **snapshot เดิมยังอยู่** ไม่มีวันที่ลิงก์กลายเป็นหน้าว่าง
 
-## Vercel: deploy ได้ แต่ยังใช้เป็นลิงก์ไม่ได้
+## Vercel: ใช้งานได้แล้ว แต่ต้องสั่งรีเฟรชเอง
 
-deploy สำเร็จและไฟล์ถูกต้อง (ตรวจ `/api/feed-5.json` ได้ 200) แต่โปรเจกต์เปิด
-**Deployment Protection** อยู่ คนนอกที่ไม่มีบัญชี Vercel จึงเห็นหน้า login
-ไม่ใช่หน้าเว็บ — ทั้ง URL ของ deployment และ production alias
+**https://prism-khaki-three.vercel.app/** — เสิร์ฟไฟล์ชุดเดียวกับ GitHub Pages
+(snapshot `06/12/2026 19:00` ตรงกัน) ผ่าน browser test ทั้ง desktop และ mobile
 
-สิ่งที่ทำแล้วและไม่พอ:
+ต่างจาก Pages ตรงที่ **ไม่มีตัวรีเฟรชอัตโนมัติ** เพราะบัญชีนี้สร้าง token ให้ CI
+ไม่ได้ (`vercel tokens create` ตอบ “Cannot create tokens for this app”)
 
-- `vercel promote` สำเร็จ แต่ไม่ได้ปิด protection
-- `vercel alias set` ผูก alias คืนได้ชั่วคราว แต่ระบบจัดสรรคืนให้ deployment
-  ที่ยังถูกป้องกัน
-- `vercel tokens create` ใช้ไม่ได้: “Cannot create tokens for this app”
-  บัญชีนี้ไม่มีสิทธิ์สร้าง token ให้ CI
+### 4 อย่างที่ทำให้มันพัง และวิธีแก้ที่ใช้ได้จริง
 
-**วิธีแก้ที่เหลืออยู่ (ต้องทำใน dashboard 20 วินาที):**
-Project → Settings → Deployment Protection → ปิด Vercel Authentication
-สำหรับ Production แล้วลิงก์จะกลับมาใช้ได้ทันที
+1. **Deployment Protection เปิดอยู่** → คนนอกเห็นหน้า login ไม่ใช่หน้าเว็บ
+   ปิดได้จาก CLI จริง ไม่ต้องเข้า dashboard:
+   ```
+   vercel project protection disable prism --sso
+   ```
+2. **`vercel deploy` ล้มทุกครั้งที่ `GET /v9/projects/{id}`** ด้วย `fetch failed`
+   ทั้งที่ `vercel ls` ทำงานปกติ — จึงข้าม CLI ไปเรียก REST API ตรงด้วย
+   credential ที่ CLI เก็บไว้ที่ `%APPDATA%\com.vercel.cli\Data\auth.json`
+3. **บาง deployment ไม่มี `index.html`** เพราะอัปโหลด root ของ repo แทน `site/`
+   → ได้ 404 ซึ่งดูเหมือนปัญหา protection แต่จริง ๆ คือ deploy ผิดโฟลเดอร์
+4. **production alias ชี้ไปตัวที่แย่** → ชี้ใหม่ไปยัง deployment ที่มีไฟล์ครบ:
+   ```
+   POST https://api.vercel.com/v2/deployments/{deploymentId}/aliases?teamId=...
+   {"alias":"prism-khaki-three.vercel.app"}
+   ```
 
-ถ้าปิดแล้วและอยากให้รีเฟรชเอง: connect repo ใน dashboard หรือให้สิทธิ์สร้าง token
-ขั้นตอน Vercel ใน workflow พร้อมอยู่แล้ว (`if: env.VERCEL_TOKEN != ''`)
+### ถ้าจะรีเฟรช Vercel ด้วยมือ
 
-**สรุป: ลิงก์ที่ส่งกรรมการคือ GitHub Pages เท่านั้น**
+```powershell
+gh workflow run refresh-pages.yml --ref main          # ให้ Pages ได้ snapshot ใหม่ก่อน
+git archive --format=zip -o gh-pages.zip origin/gh-pages
+# แตกไฟล์ แล้ว vercel deploy --prod --yes ในโฟลเดอร์ที่แตก
+```
+
+ถ้า CLI ยังล้ม ให้ย้อนไปข้อ 2–4 — **alias ที่ถูกต้องคือสิ่งที่ทำให้ลิงก์เปิดได้**
+ไม่ใช่ตัว deploy ใหม่
 
 **สำคัญ:** static export ไม่เน่าแบบที่คิด เพราะ `fresh` ถูกคำนวณและตรึงไว้ตอน
 export — หน้า Vercel ที่ค้างหลายวันยังแสดง brief ครบ แต่จะบอกวันที่เก่าตามจริง
 
-### บทเรียนจากการลองวันนี้
+### ทำไม Pages ยังเป็นลิงก์หลัก
 
-- **Deployment Protection ชนะทุกอย่าง** — แม้ผูก alias ถูกต้องแล้ว ก็ยังได้ 404
-  ถ้า deployment ถูกป้องกัน ไม่ต้องเสียเวลาผูกซ้ำ ต้องปิดที่ dashboard เท่านั้น
-- **`api.vercel.com` ล่มได้กลาง deploy** — เจอ `fetch failed` สองครั้ง
-  deployment ถูกสร้างแต่ขั้นตอน alias ไม่จบ ทำให้ลิงก์ที่เคยใช้ได้กลายเป็น 404
-  โดยไม่มีอะไรเตือน
-- ด้วยเหตุนี้ **GitHub Pages จึงเป็นลิงก์หลักเพียงลิงก์เดียว** ที่ส่งให้กรรมการ
+เพราะมันรีเฟรชเองทุกวันโดยไม่ต้องมีใครสั่ง ส่วน Vercel ต้องมีคนสั่ง
+ถ้าวันส่งงานลิงก์ทั้งสองเปิดได้เหมือนกัน แต่ Pages คือลิงก์ที่ไม่ต้องดูแล
 
 ## สิ่งที่มันไม่ใช่
 

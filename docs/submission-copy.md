@@ -99,7 +99,7 @@ redistribution is not yet cleared.
 | ช่อง | ค่า | สถานะ |
 |---|---|---|
 | เดโมสำหรับกรรมการ | **https://i-am-shadow01.github.io/PRISM/** | พร้อม — CI รีเฟรชทุก 04:00 ICT |
-| เดโมสำรอง (Vercel) | `prism-khaki-three.vercel.app` | **blocked** — เปิด Deployment Protection อยู่ คนนอกเห็นหน้า login |
+| เดโมสำรอง (Vercel) | **https://prism-khaki-three.vercel.app/** | เปิดได้ — **manual refresh** ไม่รีเฟรชเอง (snapshot ตรงกับ Pages) |
 | วิดีโอ ≤3:00 | `[URL ที่เปิดได้แบบไม่ล็อกอิน]` | ยังไม่มี |
 | Repo | `https://github.com/I-am-Shadow01/PRISM` (public) | มีแล้ว |
 | เอกสารประกอบ | `docs/` ใน repo | มีแล้ว |
