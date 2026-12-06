@@ -19,6 +19,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,11 +42,20 @@ jobs:
         run: python prism.py build --demo
       - name: Export the static site
         run: python export_static.py --out site
+      - name: Deploy to Vercel
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          mkdir -p site/.vercel
+          cp deploy/vercel.project.json site/.vercel/project.json
+          npm i -g vercel@68
+          cd site
+          vercel --prod --yes --token "$VERCEL_TOKEN"
       - name: Publish to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd site
+          rm -rf .vercel
           git init -q
           git config user.name "prism-refresh"
           git config user.email "actions@users.noreply.github.com"

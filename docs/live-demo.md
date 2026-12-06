@@ -1,6 +1,7 @@
 # Public demo — what the link is, and what it is not
 
-**https://i-am-shadow01.github.io/PRISM/**
+**Canonical (auto-refresh): https://i-am-shadow01.github.io/PRISM/**
+**Mirror (manual refresh): https://prism-khaki-three.vercel.app/**
 
 ## สิ่งที่มันเป็น
 
@@ -9,9 +10,26 @@
 - **snapshot ที่มีวันที่กำกับ** หน้าเว็บเขียนเองว่า “ไม่ใช่ฟีดสด”
 - สร้างจาก **8 แหล่งที่มีสิทธิ์เผยแพร่ชัดเจน** เท่านั้น (Wikimedia CC BY-SA 4.0,
   TMD Open Data Common G0, USGS public domain, EMSC CC BY 4.0)
-- **รีเฟรชเองทุกวัน 04:00 ICT** ด้วย `.github/workflows/refresh-pages.yml`
-  ซึ่งรัน ingest จริง → build จริง → export → push `gh-pages`
+- **ลิงก์ GitHub Pages รีเฟรชเองทุกวัน 04:00 ICT** ด้วย
+  `.github/workflows/refresh-pages.yml` ซึ่งรัน ingest จริง → build จริง → export
+  → push `gh-pages`
 - ถ้าขั้นตอนใดล้มเหลว **snapshot เดิมยังอยู่** ไม่มีวันที่ลิงก์กลายเป็นหน้าว่าง
+
+## สองโฮสต์ ต่างกันตรงไหน
+
+| | GitHub Pages | Vercel |
+|---|---|---|
+| URL | `i-am-shadow01.github.io/PRISM/` | `prism-khaki-three.vercel.app` |
+| รีเฟรช | อัตโนมัติทุกวัน | **manual** (`vercel --prod` ใน `site/`) |
+| ใช้เมื่อ | ลิงก์ที่ส่งให้กรรมการ | ลิงก์สำรอง/โดเมนสั้น |
+
+Vercel ทำ auto-refresh ไม่ได้เพราะบัญชีนี้ไม่มีสิทธิ์สร้าง token สำหรับ CI
+(`vercel tokens create` ตอบ “Cannot create tokens for this app”)
+ถ้าได้สิทธิ์หรือ connect repo ใน dashboard เมื่อไร ขั้นตอน Vercel ใน workflow
+จะทำงานทันทีโดยไม่ต้องแก้โค้ด เพราะมี `if: env.VERCEL_TOKEN != ''` กันไว้แล้ว
+
+**สำคัญ:** static export ไม่เน่าแบบที่คิด เพราะ `fresh` ถูกคำนวณและตรึงไว้ตอน
+export — หน้า Vercel ที่ค้างหลายวันยังแสดง brief ครบ แต่จะบอกวันที่เก่าตามจริง
 
 ## สิ่งที่มันไม่ใช่
 

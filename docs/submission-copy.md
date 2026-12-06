@@ -99,6 +99,7 @@ redistribution is not yet cleared.
 | ช่อง | ค่า | สถานะ |
 |---|---|---|
 | เดโมสำหรับกรรมการ | **https://i-am-shadow01.github.io/PRISM/** | พร้อม — CI รีเฟรชทุก 04:00 ICT |
+| เดโมสำรอง (โดเมนสั้น) | **https://prism-khaki-three.vercel.app/** | พร้อม — **manual refresh** ไม่รีเฟรชเอง |
 | วิดีโอ ≤3:00 | `[URL ที่เปิดได้แบบไม่ล็อกอิน]` | ยังไม่มี |
 | Repo | `https://github.com/I-am-Shadow01/PRISM` (public) | มีแล้ว |
 | เอกสารประกอบ | `docs/` ใน repo | มีแล้ว |
