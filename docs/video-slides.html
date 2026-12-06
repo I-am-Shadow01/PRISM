@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM — สไลด์ประกอบวิดีโอ 3 นาที</title>
+<style>
+:root{--bg:#08131f;--panel:#0e2233;--ink:#eef7fb;--muted:#9db4c4;--accent:#5ee0c0;--warn:#ffcf70}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 80% -10%,#123a4a 0,var(--bg) 55%);color:var(--ink);
+  font-family:"Noto Sans Thai","Sarabun","Leelawadee UI","Tahoma",system-ui,sans-serif;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+  padding:clamp(28px,6vw,96px);max-width:1280px;margin:auto}
+.slide.on{display:flex}
+.kicker{color:var(--accent);font-size:clamp(14px,1.4vw,20px);letter-spacing:.12em;text-transform:uppercase;margin:0 0 18px}
+h1{font-size:clamp(44px,7vw,104px);line-height:1.02;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.4vw,64px);line-height:1.12;margin:0 0 28px}
+p,li{font-size:clamp(18px,2.1vw,30px);line-height:1.55;color:var(--ink)}
+.lead{color:var(--muted);font-size:clamp(20px,2.4vw,34px);max-width:24ch}
+ul{margin:0;padding-left:1.2em}
+li{margin:.45em 0}
+li b{color:var(--accent)}
+.small{font-size:clamp(14px,1.35vw,19px);color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:8px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(94,224,192,.24);border-radius:18px;padding:22px 24px}
+.card strong{display:block;font-size:clamp(32px,3.4vw,52px);color:var(--accent);line-height:1.1}
+.card span{display:block;color:var(--muted);font-size:clamp(15px,1.5vw,20px);margin-top:8px}
+.warn{border-color:rgba(255,207,112,.4)}
+.card.warn strong{color:var(--warn)}
+.card.word strong{font-size:clamp(24px,2.5vw,40px);line-height:1.2;letter-spacing:0}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
+  padding:14px 22px;color:var(--muted);font-size:13px;letter-spacing:.04em}
+.bar{position:fixed;left:0;bottom:0;height:3px;background:var(--accent);transition:width .2s}
+</style>
+</head>
+<body>
+<section class="slide on" aria-label="สไลด์ 1">
+  <p class="kicker">Elemental Hackathon · Aether</p>
+  <h1>PRISM</h1>
+  <p class="lead">ข่าวไทยในเวลาที่คุณมี</p>
+  <p class="small" style="margin-top:28px">เดโมข้อมูลที่มีสิทธิ์เผยแพร่: Wikipedia CC BY-SA 4.0 + TMD Open Data (G0)</p>
+</section>
+
+<section class="slide" aria-label="สไลด์ 2">
+  <p class="kicker">ปัญหา</p>
+  <h2>ฟีดตามเวลาไม่มีจุดจบ<br>และไม่บอกความไม่แน่นอน</h2>
+  <ul>
+    <li>อ่านไปเรื่อย ๆ แต่ไม่รู้ว่าเมื่อไร “พอ”</li>
+    <li>ข่าวเดียวกันถูกนำเสนอซ้ำหลายครั้ง</li>
+    <li>ประกาศสำคัญจมอยู่ใต้ความบันเทิง</li>
+  </ul>
+</section>
+
+<section class="slide" aria-label="สไลด์ 3">
+  <p class="kicker">สิ่งที่เดโมทำ</p>
+  <h2>สามอย่างที่ผู้ใช้ทำได้เอง</h2>
+  <ul>
+    <li><b>เลือกงบเวลา</b> 3 / 5 / 10 / 15 นาที แล้วได้ชุดการ์ดที่จบได้</li>
+    <li><b>เปิดหลักฐาน</b> เหตุผลที่จัดอันดับ เวลาอ่าน และลิงก์ต้นทาง</li>
+    <li><b>ดูเดลตา</b> กดอ่านแล้ว เหลือเฉพาะเรื่องที่ยังไม่ได้อ่านหรือเปลี่ยนจริง</li>
+  </ul>
+</section>
+
+<section class="slide" aria-label="สไลด์ 4">
+  <p class="kicker">สิ่งที่วัดได้ · software measurements</p>
+  <h2>ตัวเลขบนเครื่องนี้</h2>
+  <div class="grid">
+    <div class="card"><strong>14</strong><span>กลุ่มข่าวจาก 15 บันทึก (เดโม)</span></div>
+    <div class="card"><strong>4</strong><span>การ์ดในงบ 3 นาที รวม 180 วินาที</span></div>
+    <div class="card"><strong>8.0×</strong><span>API bytes เล็กลงด้วย gzip</span></div>
+    <div class="card"><strong>4.08×</strong><span>การ์ดแรกเร็วขึ้นบน 400 kbps (full snapshot)</span></div>
+  </div>
+  <p class="small" style="margin-top:22px">ไม่ใช่เวลาอ่านของผู้ใช้จริง และไม่ใช่ผลการเข้าใจเนื้อหา</p>
+</section>
+
+<section class="slide" aria-label="สไลด์ 5">
+  <p class="kicker">ข้อจำกัดและก้าวต่อไป</p>
+  <h2>ยังไม่มีอะไร</h2>
+  <div class="grid">
+    <div class="card warn"><strong>0</strong><span>ผู้ใช้จริงที่ไม่ใช่ทีม</span></div>
+    <div class="card warn"><strong>0</strong><span>human gold / held-out labels</span></div>
+    <div class="card warn word"><strong>ไม่ cleared</strong><span>ข่าว general news / media RSS</span></div>
+    <div class="card warn word"><strong>ไม่ deploy</strong><span>ต้องขออนุญาตเผยแพร่</span></div>
+  </div>
+  <p class="small" style="margin-top:22px">ต่อไป: ผู้ใช้จริง 3 คน · held-out evaluation · source clearance</p>
+</section>
+
+<div class="foot"><span>สไลด์ประกอบการบันทึกวิดีโอ · ไม่ใช่หน้าจอผลิตภัณฑ์</span><span>← → เปลี่ยนสไลด์</span></div>
+<div class="bar" id="bar"></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}
+  if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);
+  if(/^[1-5]$/.test(e.key))show(Number(e.key)-1);
+});
+const m=location.search.match(/slide=(\d+)/);if(m)show(Number(m[1])-1);else show(0);
+</script>
+</body>
+</html>

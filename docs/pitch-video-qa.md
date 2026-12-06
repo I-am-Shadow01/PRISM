@@ -5,6 +5,9 @@ that do not exist. Current honest status: working local prototype, 0 human
 participants, 0 held-out human labels, two release-cleared paths (TMD open data
 and CC BY-SA Wikipedia timelines), no public deployment.
 
+Thai recording script and slides: `docs/video-script-th.md`,
+`docs/video-slides.html`. Paste-ready hand-in text: `docs/submission-copy.md`.
+
 ## One-sentence target customer (rubric requirement, currently a hypothesis)
 
 > Thai university students and early-career professionals who need to follow
@@ -37,7 +40,7 @@ replaced or confirmed by real interviews before it is presented as evidence.
 | 1:35–1:55 | Delta tab, mark read, new item appears | "Mark read and the delta view shows what actually changed, so returning users do not re-read the same event." |
 | 1:55–2:15 | Source-status panel, TMD forecast card, licence labels | "Official sources show check age, content age and licence. When a notice cannot be freshly verified, it fails closed instead of staying green. This demo serves only release-cleared TMD open data and CC BY-SA Wikipedia timelines." |
 | 2:15–2:35 | Real user segment **only if recorded with consent** | "Here is a real target user completing the core task." If no consenting user was recorded, replace with a clearly labelled local demo and say: "We have not yet recorded a non-team user; that evidence is still missing." |
-| 2:35–2:55 | Measured benchmark slide, limitations slide | "On the release-cleared demo: 15 records, 14 events, and a 3-minute brief of four cards. On the full 303-event snapshot, gzip cut the mobile payload 8× and first-card time 4× under a throttled 400 kbps profile. These are software measurements, not proof of comprehension or time savings." |
+| 2:35–2:55 | Measured benchmark slide, limitations slide | "On the release-cleared demo: 15 records, 14 events, and a 3-minute brief of four cards. On the full 303-event snapshot, gzip cut the mobile payload 8× and first-card time 4.08× under a throttled 400 kbps profile; the demo improved 1.59×. These are software measurements, not proof of comprehension or time savings." |
 | 2:55–3:00 | Close | "Next: three real users, a blind held-out evaluation, and clearance for general-news sources. PRISM: useful understanding per minute, without pretending to know the truth." |
 
 Do not exceed 3:00. Rehearse to under 175 seconds. Host the video at a link that

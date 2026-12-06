@@ -46,6 +46,9 @@ the API + browser checks.
   same publisher. Committed run: `docs/evidence/demo-test-2026-12-06.json`.
 - Source panel: 3 connected sources with items, 1 connected source with no current
   warnings, all four `releaseCleared` and licence-labelled.
+- Static text assets round-trip byte-for-byte: `/` 1,534 B, `/app.js` 4,373 B,
+  `/style.css` 2,199 B with gzip (23,593 → 8,106 B); an identity request remains
+  uncompressed and byte-identical. `demo_test.py` asserts both.
 
 ## What this proves / does not prove
 

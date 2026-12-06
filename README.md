@@ -93,10 +93,13 @@ reviewers and an adjudicator are still required.
   required before public deployment.
 - Capture a held-out snapshot on/after 2026-12-09 and run the blind protocol
   post-deadline; do not claim a held-out result before it exists.
-- Record the ≤3 min video and complete the hand-in only with authorization.
+- Record the ≤3 min video using the Thai script and slide deck
+  (`docs/video-script-th.md`, `docs/video-slides.html`); complete the hand-in
+  only with authorization and after filling `docs/submission-copy.md`.
 
 See `docs/competition.md`, `docs/competition-verified-2026-12-05.md`,
 `docs/submission-checklist.md`, `docs/four-week-plan.md`, `docs/claim-ledger.md`,
 `docs/recruitment-kit.md`, `docs/accessibility-2026-12-06.md`,
-`docs/pitch-video-qa.md`, `docs/security-audit.md`,
+`docs/pitch-video-qa.md`, `docs/video-script-th.md`, `docs/video-slides.html`,
+`docs/submission-copy.md`, `docs/security-audit.md`,
 `docs/evaluation-results-2026-12-05.md` and `docs/evaluation-protocol.md`.

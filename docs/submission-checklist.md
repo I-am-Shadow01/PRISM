@@ -46,10 +46,11 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 ## Video and hand-in
 
 - [ ] Record a clip **≤3 minutes**: problem, live demo, what changed, next steps.
-      Script and timing in `docs/pitch-video-qa.md`.
+      Thai script and timing: `docs/video-script-th.md`; slides:
+      `docs/video-slides.html`; English timing draft: `docs/pitch-video-qa.md`.
 - [ ] Host the video at a link that works logged out.
-- [ ] Write the short description; paste the video link and description into the
-      team's web hand-in before **Thu 10 Dec 18:00**.
+- [ ] Write the short description using `docs/submission-copy.md`; paste the video
+      link and description into the team's web hand-in before **Thu 10 Dec 18:00**.
 - [ ] Verify the exact hand-in fields, video visibility and length enforcement
       (login-walled; not publicly verifiable).
 - [ ] Obtain explicit human authorization before public deployment and before

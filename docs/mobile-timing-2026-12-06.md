@@ -33,9 +33,9 @@ emulation, not a physical phone or a real cellular network.
 1.59× faster. The demo API payload is already small, so static assets mattered:
 HTML 3,714 → 1,534 bytes, `app.js` 12,702 → 4,373, `style.css` 7,177 → 2,199
 (23,593 → 8,106 bytes, 2.9×). The remaining time is mostly the 400 ms RTT floor
-and browser work. Unthrottled demo timings from the latest `demo_test.py` run:
-first card 246 ms, switch to 3 minutes 276 ms, open provenance 218 ms; across
-repeated runs these stay in the 185–398 ms range. Committed copy:
+and browser work. Unthrottled demo timings from repeated `demo_test.py` runs
+(first card, switch to 3 minutes, open provenance) stay in roughly 0.2–0.4 s per
+interaction. Committed copy:
 `docs/evidence/mobile-timing-demo-2026-12-06.json`.
 
 ## What changed
