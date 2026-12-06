@@ -29,7 +29,7 @@ historical rather than repeated as current evidence.
 
 ## Tests and browser checks
 
-- `python -m unittest` — 37 tests, OK (2026-12-06). This includes the six
+- `python -m unittest` — 38 tests, OK (2026-12-06). This includes the six
   previously red security/reliability regressions, the randomized knapsack
   comparison against exhaustive search, CAP identity/reference cases, TMD
   open-data adapter cases, the verified-scheduled-alert briefing case, and new

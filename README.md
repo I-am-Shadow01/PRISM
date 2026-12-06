@@ -47,7 +47,7 @@ Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.
 ## Validation
 
 ```
-python -m unittest -v                 # 37 tests
+python -m unittest -v                 # 38 tests
 python browser_test.py                # live desktop + mobile E2E (Playwright/Chrome)
 python demo_test.py                   # release-cleared demo: licence, provenance, outage
 python mobile_timing.py --runs 3      # 400 kbps/400 ms before/after on one snapshot
@@ -58,7 +58,7 @@ python diagnostic.py                  # AI-assisted development diagnostic
 
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
 303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
-three 3-run batches, 5-minute brief 0.011–0.016 s, 37/37 tests, desktop/mobile
+three 3-run batches, 5-minute brief 0.011–0.016 s, 38/38 tests, desktop/mobile
 browser checks pass. Mobile API payload measured 2026-12-06: 589,376 → 73,687
 bytes gzip (8.0×); median first card 13,658 → 3,376 ms (4.05×) at 400 kbps/400 ms
 CDP emulation. Release-cleared demo: 15 records → 14 events, 3-minute brief =

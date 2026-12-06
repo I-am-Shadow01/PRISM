@@ -32,7 +32,7 @@ replaced or confirmed by real interviews before it is presented as evidence.
 |---:|---|---|
 | 0:00–0:20 | PRISM home, 5-minute budget selected | "A day of Thai news does not fit in five minutes. Chronological feeds make that worse: no stopping point, no priority, no uncertainty." |
 | 0:20–0:40 | Click 3 / 5 / 10 / 15 minutes | "PRISM asks how much time you actually have. It selects a finite set of cards under that budget instead of asking you to keep scrolling." |
-| 0:40–1:10 | Open a card, evidence panel, source links, reason text | "Every card shows its sources, the ranking reason, an estimated reading cost and an explicit warning that grouping and classification come from headlines, not fact-checking." |
+| 0:40–1:10 | Open the Wikipedia-backed card, evidence panel, cited original, licence | "Every card shows its sources, the ranking reason, an estimated reading cost and an explicit warning that grouping and classification come from headlines, not fact-checking. This card links the pinned Wikipedia revision, the original article it cites, and the CC BY-SA licence." |
 | 1:10–1:35 | C tab, then all tab | "Low-value gossip is de-prioritised, not censored. Uncertain items stay visible. The C view is always one click away." |
 | 1:35–1:55 | Delta tab, mark read, new item appears | "Mark read and the delta view shows what actually changed, so returning users do not re-read the same event." |
 | 1:55–2:15 | Source-status panel, TMD forecast card, licence labels | "Official sources show check age, content age and licence. When a notice cannot be freshly verified, it fails closed instead of staying green. This demo serves only release-cleared TMD open data and CC BY-SA Wikipedia timelines." |
@@ -67,8 +67,8 @@ minors without guardian consent.
    `http://127.0.0.1:8769/`. For the private research view use
    `python prism.py ingest` / `python serve.py`; do not present it publicly.
 2. Set a 3-minute budget and confirm the reading-cost label.
-3. Open one card's evidence panel, click a cited original link, read the ranking
-   reason, uncertainty note, licence and change notice.
+3. Open one Wikipedia-backed card's evidence panel, click a cited original link,
+   read the ranking reason, uncertainty note, licence and change notice.
 4. Switch to C and confirm low-value items are accessible, not deleted.
 5. Mark a card read, switch to Delta and confirm it disappears.
 6. Open the source-status panel and point out check age, content age and licence

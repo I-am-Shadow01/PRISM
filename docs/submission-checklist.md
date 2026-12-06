@@ -58,7 +58,7 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 ## Reproducibility and honesty
 
 - [ ] Private repo committed, tests green, no secrets.
-- [ ] `python -m unittest` → 37/37 OK.
+- [ ] `python -m unittest` → 38/38 OK.
 - [ ] `python browser_test.py` → desktop and mobile pass on current data,
       including accessibility labels and keyboard budget selection. Bounded
       results: `docs/accessibility-2026-12-06.md`.

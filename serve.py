@@ -25,10 +25,10 @@ def current_data(data, current=None):
         # Connectivity, check age and content age are separate signals.
         if not s.get("ok"):
             s["freshness"]="unavailable"
-        elif s.get("count")==0:
-            s["freshness"]="empty"
         elif age(s.get("checked"))>check_limit:
             s["freshness"]="unverified"
+        elif s.get("count")==0:
+            s["freshness"]="empty"
         elif age(s.get("lastPublished"))>(s.get("freshWindowHours") or 72)*3600:
             s["freshness"]="stale"
         else:

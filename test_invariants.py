@@ -126,6 +126,17 @@ class OutageInvariants(unittest.TestCase):
         self.assertTrue(all("--demo" in args for args in commands))
         self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
 
+    def test_empty_source_with_old_check_is_unverified_not_recent(self):
+        now = dt.datetime(2026, 12, 6, tzinfo=dt.timezone.utc)
+        data = {
+            "sourceStatus": [{"id": "s", "publisher": "p", "ok": True, "count": 0,
+                              "checked": "2026-12-05T20:00:00+00:00",
+                              "lastPublished": None}],
+            "events": [],
+        }
+        served = serve.current_data(data, current=now)
+        self.assertEqual(served["sourceStatus"][0]["freshness"], "unverified")
+
     def test_cached_events_survive_source_outage_with_age_visible(self):
         data = {
             "updated": "2026-12-01T00:00:00+00:00",
