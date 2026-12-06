@@ -70,7 +70,8 @@ revision in each row URL, but the page can be edited or deleted after ingestion.
 In that case the cached snapshot still serves until the seven-day working window
 expires, and the source panel shows the actual check/content age. A feed outage
 must not be presented as fresh verification; `demo_test.py` records cached-event
-availability with all sources marked unavailable.
+availability with all sources marked unavailable and verifies the mobile UI shows
+"ไม่พร้อมใช้งาน" plus the real check age while cards remain readable.
 
 ## Still blocked
 

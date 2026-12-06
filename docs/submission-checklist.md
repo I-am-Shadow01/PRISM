@@ -64,7 +64,8 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       including accessibility labels and keyboard budget selection. Bounded
       results: `docs/accessibility-2026-12-06.md`.
 - [ ] `python demo_test.py` → release-cleared demo: all sources licensed, 3-minute
-      brief ≤180 s, citation resolves, grouped event, gzip + refresh checks.
+      brief ≤180 s, citation resolves, grouped event, gzip static/API round-trip,
+      slow load, refresh failure, and browser-visible outage with real check age.
       Report: `docs/evidence/demo-test-2026-12-06.json`.
 - [ ] `python mobile_timing.py --runs 3` → same-snapshot before/after under
       400 kbps/400 ms; current record: 4.08× time, 8× API bytes

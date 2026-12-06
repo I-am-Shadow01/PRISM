@@ -61,6 +61,19 @@ def static_asset(path, encoding):
             "matches": raw == (prism.ROOT / "web" / name).read_bytes()}
 
 
+def write_outage_snapshot():
+    """Temporarily mark every source down; return the original bytes for restore."""
+    path = prism.DATA / "events.json"
+    original = path.read_text(encoding="utf-8")
+    data = json.loads(original)
+    for source in data["sourceStatus"]:
+        source["ok"] = False
+        source["checked"] = "2026-12-01T00:00:00+00:00"
+        source["lastPublished"] = "2026-12-01T00:00:00+00:00"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return original
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-ingest", action="store_true")
@@ -157,6 +170,28 @@ def main():
             expect(page.locator("#fresh")).to_contain_text("อัปเดตไม่สำเร็จ")
             assert page.locator(".event").count() == before
             page.unroute("**/api/feed?*")
+
+            # Feed outage: cached cards stay readable; every source shows unavailable and its real check age.
+            outage_page = browser.new_page(viewport={"width": 390, "height": 844})
+            original_snapshot = write_outage_snapshot()
+            outage_ui = {}
+            try:
+                outage_page.goto(BASE + "/")
+                outage_page.locator(".event").first.wait_for(timeout=10000)
+                outage_page.locator("details.source-panel > summary").click()
+                rows = outage_page.locator("#sources .source-row")
+                assert rows.count() == len(feed["sourceStatus"])
+                for index in range(rows.count()):
+                    text = rows.nth(index).inner_text()
+                    assert "ไม่พร้อมใช้งาน" in text and "ตรวจล่าสุด" in text, text
+                header = outage_page.locator("#fresh").inner_text()
+                assert re.search(r"0/" + str(len(feed["sourceStatus"])), header)
+                outage_ui = {"sourceRows": rows.count(), "header": header, "checkAgeVisible": True,
+                             "cardsVisible": outage_page.locator(".event").count()}
+                outage_page.screenshot(path=str(out / "demo-outage.png"), full_page=False)
+            finally:
+                (prism.DATA / "events.json").write_text(original_snapshot, encoding="utf-8")
+                outage_page.close()
             browser.close()
 
         outage = outage_snapshot()
@@ -177,6 +212,7 @@ def main():
             "groupedEvent": {"id": multi[0]["id"], "reports": expected_reports,
                              "publishers": sorted({s["publisher"] for s in multi[0]["sources"]})},
             "outage": outage,
+            "outageUi": outage_ui,
             "pageErrors": errors,
         }
         (out / "demo-test.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

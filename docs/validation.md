@@ -37,8 +37,9 @@ historical rather than repeated as current evidence.
   Wikipedia parsing and outage freshness.
 - `python demo_test.py` — release-cleared demo: 15 records → 14 events, all four
   sources licence-labelled, 3-minute brief = 4 events / 180 s, first cited
-  original resolved HTTP 200, grouped event with 2 reports, gzip and refresh
-  failure behaviour checked. Synthetic browser run, not participant data.
+  original resolved HTTP 200, grouped event with 2 reports, gzip static/API
+  round-trip, slow load, refresh failure, and a browser-visible total-outage
+  state with real check age. Synthetic browser run, not participant data.
   Reports: `data-demo/evidence/demo-test.json` and
   `docs/evidence/demo-test-2026-12-06.json`.
 - `python mobile_timing.py --runs 2` — same 303-event snapshot at 400 kbps /

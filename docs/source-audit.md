@@ -22,6 +22,14 @@ the licence records. Full measured detail: `docs/source-verification-2026-12-05.
 only — Thai/English Wikipedia timelines under CC BY-SA 4.0, with revision-pinned
 attribution and cited original links. It is in `sources.demo.json`, not the
 private media registry. See `docs/demo-release-cleared.md`.
+
+**2026-12-06 demo-source probe (none added):** VOA Thai RSS endpoints are
+reachable, but every feed checked had its newest item in March 2025 or earlier,
+so it cannot supply current news for the December 2026 demo (VOA reuse terms were
+not relied on). Thai Wikinews returned zero recent main-namespace changes and its
+main page exposed no current article links. Global Voices Thai returns 404 and
+the Thai feed is empty; English Thailand coverage is sparse. None of these was
+added to `sources.demo.json`.
 - **Isra regressed to an empty channel** (HTTP 200, 891 bytes, zero items).
   It must not be counted as operational.
 - **Parliament was unreachable today** (TLS/TCP timeouts from this network), so
