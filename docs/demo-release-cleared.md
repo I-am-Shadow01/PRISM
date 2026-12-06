@@ -40,7 +40,7 @@ the API + browser checks.
 
 ## Measured state (2026-12-06, local)
 
-- 18 retained records → 16 semantic events (A 11 / B 5 / C 0). The three
+- 26 retained records → 17 semantic events (A 11 / B 6 / C 0). The three
   retained TMD seismic records are capped at tier B: minor regional quakes are
   context and must not displace a verified Thai public-interest story in the
   3-minute brief. An official active CAP alert is never capped.
@@ -54,16 +54,20 @@ the API + browser checks.
   seismic cluster) each have 2 reports, but both reports in each group come from
   the same publisher. Committed run:
   `docs/evidence/demo-test-2026-12-06.json`.
-- Source panel: 6 release-cleared sources, all licence-labelled. 4 have current
-  items (Thai Wikipedia 13, English Wikipedia 1, TMD daily forecast 1, TMD
-  seismic 3); TMD warnings and USGS are connected but empty on this run. Empty is
+- Source panel: 8 release-cleared feeds from 4 publishers (Wikimedia, TMD, USGS,
+  EMSC), all licence-labelled. 6 have current items (Thai Wikipedia 13, English
+  Wikipedia 1, TMD daily forecast 1, TMD seismic 3, TMD regional forecast 7, EMSC
+  1); TMD warnings and USGS are connected but empty on this run. Empty is
   displayed as connected-with-no-new-items, not as a failure.
 - Static text assets round-trip byte-for-byte: `/` 1,534 B, `/app.js` 4,430 B,
   `/style.css` 2,199 B with gzip (23,790 → 8,163 B); an identity request remains
   uncompressed and byte-identical. `demo_test.py` asserts both.
-- Repeated live source check: 6 sources × 3 runs = **18/18 successful checks**
-  (`docs/evidence/source-health-2026-12-06.json`). This is connectivity/parser
-  success, not content quality or a guarantee for another network.
+- Repeated live source check: 8 feeds × 3 runs = **23/24 successful checks**
+  (`docs/evidence/source-health-2026-12-06.json`). The single miss is
+  `emsc-earthquake`, which returns HTTP 502 upstream about one run in four; it is
+  supplementary and degrades to an honest "unavailable" row. This is
+  connectivity/parser success, not content quality or a guarantee for another
+  network. Coverage rationale: `docs/source-coverage-2026-12-06.md`.
 
 ## Reliability changes
 

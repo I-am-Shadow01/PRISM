@@ -62,14 +62,19 @@ redistribution is not yet cleared.
 
 ## หลักฐานที่วัดได้ (software only)
 
-- เดโม: 18 บันทึก → 16 กลุ่ม; งบ 3 นาที = 4 การ์ด รวม 180 วินาที; 6 แหล่ง
-  ข้อมูลที่มีสิทธิ์ชัดเจน
+- เดโม: 26 บันทึก → 17 กลุ่ม; งบ 3 นาที = 4 การ์ด รวม 180 วินาที; 8 feed
+  จาก 4 สำนักข่าว ที่มีสิทธิ์ชัดเจน
 - gzip: API 589,386 → 73,680 ไบต์ (8.0×); static text 23,790 → 8,163 ไบต์ (2.9×)
 - การ์ดแรกบน Chrome CDP 400 kbps / 400 ms: full snapshot 13,679 → 3,375 ms
   (4.05×); เดโม 3,400 → 1,841 ms (1.85×)
-- 43/43 unit tests, desktop/mobile browser E2E, citation HTTP 200, outage fallback
-- ตรวจแหล่งซ้ำ 6 แหล่ง × 3 รอบ: 18/18 checks สำเร็จ (2 แหล่งว่างโดยชอบ)
+- 46/46 unit tests, desktop/mobile browser E2E, citation HTTP 200, outage fallback
+- ตรวจแหล่งซ้ำ 8 แหล่ง × 3 รอบ: 23/24 checks สำเร็จ (EMSC ตอบ 502 จากต้นทาง
+  1 ครั้ง; 2 แหล่งว่างโดยชอบ)
+- ผู้ติดป้าย 3 ตัวเห็นตรงกัน 70.2% (Fleiss κ 0.649); classifier 62.1% เทียบเสียง
+  ส่วนใหญ่; **A→C = 0** ทุกการเปรียบเทียบ
 - รายละเอียด: `docs/mobile-timing-2026-12-06.md`,
+  `docs/source-coverage-2026-12-06.md`,
+  `docs/classification-eval-2026-12-06.md`,
   `docs/evidence/demo-test-2026-12-06.json`,
   `docs/evidence/source-health-2026-12-06.json`
 

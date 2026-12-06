@@ -25,9 +25,11 @@ DATA = Path(os.environ.get("PRISM_DATA", ROOT / "data")).resolve()
 UTC = dt.timezone.utc
 TMD_OPEN_HOST = "data.tmd.go.th"
 TMD_OPEN_PATHS = {"/api/WeatherWarningNews/v2/", "/api/DailyForecast/v2/",
-                  "/api/DailySeismicEvent/v1/"}
+                  "/api/DailySeismicEvent/v1/", "/api/WeatherForecast7DaysByRegion/v2/"}
 USGS_HOST = "earthquake.usgs.gov"
 USGS_PATH = "/fdsnws/event/1/query"
+EMSC_HOST = "www.seismicportal.eu"
+EMSC_PATH = "/fdsnws/event/1/query"
 WIKI_API_HOST = "th.wikipedia.org"
 WIKI_API_HOSTS = {"th.wikipedia.org", "en.wikipedia.org"}
 WIKI_API_PATH = "/w/api.php"
@@ -86,7 +88,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 RETRY_STATUS = {408, 425, 429, 500, 502, 503, 504}
 RETRY_DELAYS = (0.5, 1.5)
 HOST_MIN_INTERVAL = {"th.wikipedia.org": 1.0, "en.wikipedia.org": 1.0,
-                     "data.tmd.go.th": 0.4, "earthquake.usgs.gov": 0.5}
+                     "data.tmd.go.th": 0.4, "earthquake.usgs.gov": 0.5,
+                     "www.seismicportal.eu": 1.0}
 _HOST_GATES = {}
 _HOST_GATE_LOCK = threading.Lock()
 
@@ -165,6 +168,17 @@ def usgs_json_get(url,limit=4_000_000):
         raise ValueError("Unexpected USGS URL")
     raw,_=bounded_get(url,{"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)",
                            "Accept":"application/geo+json, application/json"},timeout=20,limit=limit)
+    if b"\x00" in raw:
+        raise ValueError("Unsafe JSON")
+    return json.loads(raw.decode("utf-8"))
+
+def emsc_json_get(url,limit=4_000_000):
+    """Bounded JSON read restricted to the CC BY 4.0 EMSC FDSN event API."""
+    p=urllib.parse.urlsplit(url)
+    if p.scheme!="https" or p.netloc!=EMSC_HOST or p.path!=EMSC_PATH:
+        raise ValueError("Unexpected EMSC URL")
+    raw,_=bounded_get(url,{"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)",
+                           "Accept":"application/json"},timeout=20,limit=limit,attempts=4)
     if b"\x00" in raw:
         raise ValueError("Unsafe JSON")
     return json.loads(raw.decode("utf-8"))
@@ -248,6 +262,23 @@ def tmd_rows(value):
         return [value] if value else []
     return []
 
+def tmd_float(value):
+    try:
+        return float(str(value).strip())
+    except (TypeError,ValueError):
+        return None
+
+def tmd_context_article(source,dataset,identity,title,summary,published,suffix,fresh_hours):
+    """Build a non-alert TMD context item; weather context never outranks news."""
+    item_id=hashlib.sha256((dataset+"|"+identity).encode()).hexdigest()[:20]
+    return {"id":item_id,"title":clean(title)[:220],"summary":clean(summary)[:900],
+            "url":source["url"]+"#"+suffix+"-"+item_id,"published":published,
+            "freshWindowHours":fresh_hours,"publisher":source["publisher"],
+            "sourceId":source["id"],"sourceType":source["type"],
+            "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
+            "tierCap":"B","citations":[{"url":source["url"],"title":dataset,
+                                        "publisher":source["publisher"]}]}
+
 def fetch_tmd_open(source):
     """Release-cleared TMD open-data adapter (Open Data Common, G0)."""
     start=time.monotonic()
@@ -258,8 +289,11 @@ def fetch_tmd_open(source):
     try:
         data=json_get(source["url"])
         dataset=source.get("dataset")
-        header=(data.get("header") or {}) if isinstance(data,dict) else {}
-        built=parse_date(header.get("lastBuildDate") or "")
+        header=((data.get("header") or data.get("Header") or {})
+                if isinstance(data,dict) else {})
+        if not isinstance(header,dict):
+            header={}
+        built=parse_date(header.get("lastBuildDate") or header.get("LastBuildDate") or "")
         if dataset=="WeatherWarningNews":
             warnings=data.get("Warnings") or {}
             rows=tmd_rows(warnings.get("Warning") if isinstance(warnings,dict) else warnings)
@@ -350,6 +384,22 @@ def fetch_tmd_open(source):
                                  "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
                                  "magnitude":magnitude,"depthKm":float(depth) if re.fullmatch(r"\d+(?:\.\d+)?",depth) else None,
                                  "origin":origin,"latitude":latitude,"longitude":longitude,"tierCap":"B"})
+            status["freshWindowHours"]=72
+        elif dataset=="WeatherForecast7DaysByRegion":
+            overall=data.get("OverallForecast") or {}
+            regions=tmd_rows(overall.get("RegionForecast") if isinstance(overall,dict) else overall)
+            for row in regions[:20]:
+                if not isinstance(row,dict):
+                    continue
+                name=clean(row.get("RegionNameThai") or row.get("RegionNameEnglish"))
+                description=clean(row.get("DescriptionThai") or row.get("DescriptionEnglish"))
+                if not name or not description or not built:
+                    continue
+                # Identity follows the forecast text, not the dataset rebuild time: TMD
+                # refreshes LastBuildDate on every request, so a build-time key would
+                # re-emit an unchanged forecast as a new item on every ingest.
+                articles.append(tmd_context_article(source,dataset,f"{name}|{description}",
+                    f"พยากรณ์อากาศ 7 วัน {name}",description,built,"forecast-region",72))
             status["freshWindowHours"]=72
         else:
             raise ValueError("Unknown TMD open-data dataset")
@@ -587,6 +637,75 @@ def fetch_usgs(source):
     status["latencyMs"]=round((time.monotonic()-start)*1000)
     return articles,status
 
+def fetch_emsc(source):
+    """CC BY 4.0 EMSC earthquake feed, restricted to a configured region."""
+    start=time.monotonic()
+    checked=now()
+    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,
+            "releaseCleared":True,"license":source.get("license"),"licenseUrl":source.get("licenseUrl")}
+    articles=[]
+    try:
+        base=source.get("url")
+        p=urllib.parse.urlsplit(base or "")
+        if p.scheme!="https" or p.netloc!=EMSC_HOST or p.path!=EMSC_PATH:
+            raise ValueError("Unexpected EMSC endpoint")
+        days=int(source.get("days",7))
+        current=dt.datetime.fromisoformat(checked)
+        params={"format":"json",
+                "starttime":(current-dt.timedelta(days=days)).strftime("%Y-%m-%d"),
+                "endtime":(current+dt.timedelta(days=1)).strftime("%Y-%m-%d"),
+                "minlatitude":source.get("minLatitude",5),"maxlatitude":source.get("maxLatitude",21),
+                "minlongitude":source.get("minLongitude",96),"maxlongitude":source.get("maxLongitude",106),
+                "minmagnitude":source.get("minMagnitude",2.5),"limit":100}
+        data=emsc_json_get(base+"?"+urllib.parse.urlencode(params))
+        features=data.get("features") or []
+        for feature in features[:100]:
+            if not isinstance(feature,dict):
+                continue
+            props=feature.get("properties") or {}
+            geometry=feature.get("geometry") or {}
+            coords=geometry.get("coordinates") or []
+            unid=clean(props.get("unid") or feature.get("id") or "")
+            if not unid:
+                continue
+            event_url=("https://www.seismicportal.eu/eventdetails.html?unid="
+                       +urllib.parse.quote(unid,safe=""))
+            if not safe_url(event_url):
+                continue
+            try:
+                magnitude=float(props.get("mag"))
+                published=parse_date(props.get("time") or "")
+            except (TypeError,ValueError):
+                continue
+            if not published:
+                continue
+            region=clean(props.get("flynn_region") or "ไม่ทราบตำแหน่ง")
+            depth=tmd_float(props.get("depth"))
+            depth_text=f"{depth:g}" if depth is not None else "ไม่ทราบ"
+            magnitude_text=f"{magnitude:g}"
+            title=f"แผ่นดินไหวขนาด {magnitude_text} {region}"
+            summary=(f"EMSC • M{magnitude_text} • {region} • ลึก {depth_text} กม. • {published}")
+            articles.append({"id":hashlib.sha256(("emsc|"+unid).encode()).hexdigest()[:20],
+                             "title":title[:220],"summary":summary,"url":event_url,
+                             "published":published,"freshWindowHours":72,
+                             "publisher":source["publisher"],"sourceId":source["id"],
+                             "sourceType":source["type"],"license":source.get("license"),
+                             "licenseUrl":source.get("licenseUrl"),"magnitude":magnitude,
+                             "origin":region,"depthKm":depth,
+                             "citations":[{"url":event_url,"title":region[:160] or unid,
+                                           "publisher":"EMSC-CSEM"}],"tierCap":"B"})
+        if not articles and features:
+            raise ValueError("No usable EMSC events")
+        status.update(ok=True,count=len(articles),lastSuccess=now(),
+                      lastPublished=max((a["published"] for a in articles),default=None),
+                      missingDates=0,freshWindowHours=72)
+        if not articles:
+            status["empty"]=True
+    except Exception as e:
+        status.update(ok=False,error=str(e)[:300])
+    status["latencyMs"]=round((time.monotonic()-start)*1000)
+    return articles,status
+
 def fetch(source):
     if source.get("method")=="TMD-OPEN-DATA":
         return fetch_tmd_open(source)
@@ -594,6 +713,8 @@ def fetch(source):
         return fetch_wikipedia(source)
     if source.get("method")=="USGS-EARTHQUAKE":
         return fetch_usgs(source)
+    if source.get("method")=="EMSC-EARTHQUAKE":
+        return fetch_emsc(source)
     start = time.monotonic()
     status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0,"releaseCleared":bool(source.get("releaseCleared"))}
     articles = []

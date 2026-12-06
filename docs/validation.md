@@ -41,10 +41,10 @@ historical rather than repeated as current evidence.
   sources licence-labelled, 3-minute brief = 4 events / 180 s, first cited
   original resolved HTTP 200, grouped event with 2 reports, gzip static/API
   round-trip, slow load, refresh failure, and a browser-visible total-outage
-  state with real check age for all six sources. Synthetic browser run, not
+  state with real check age for all eight sources. Synthetic browser run, not
   participant data. Reports: `data-demo/evidence/demo-test.json` and
   `docs/evidence/demo-test-2026-12-06.json`.
-- `python source_health.py --runs 3` — 6 sources × 3 runs = 18/18 successful
+- `python source_health.py --runs 3` — 8 feeds × 3 runs = 23/24 successful
   checks; TMD warnings and USGS were connected but empty on this run. This is
   connectivity/parser success, not content quality or a guarantee for other
   networks. Report: `docs/evidence/source-health-2026-12-06.json`.

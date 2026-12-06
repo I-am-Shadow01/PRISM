@@ -123,9 +123,9 @@ original (HTTP 200), switch views, mark read, and keep reading during a total
 source outage.
 
 **Evidence class: E2E on one dataset and one machine.**
-- `demo_test.py`: 18 records → 16 events, 4 cards / 180 s, citation HTTP 200,
+- `demo_test.py`: 26 records → 17 events, 4 cards / 180 s, citation HTTP 200,
   grouped event with 2 reports, gzip round-trip, slow load, refresh failure,
-  outage UI for 6 sources.
+  outage UI for 8 sources.
 - `browser_test.py`: desktop 1440×900 and mobile 390×844, 0 page errors.
 - Not proof for other devices, browsers, networks or datasets, and not human
   evidence.
@@ -154,8 +154,9 @@ accumulated success rate.
 **Evidence class: REGRESSION + LIVE MEASUREMENT.**
 - `test_invariants.py::RetryInvariants` checks a 429 is retried once and a 404 is
   not retried.
-- `source_health.py --runs 3` on 2026-12-06: 6 sources × 3 runs = **18/18
-  successful checks**; 2 sources were legitimately empty. Artifact:
+- `source_health.py --runs 3` on 2026-12-06: 8 feeds × 3 runs = **23/24
+  successful checks**. Two feeds are legitimately empty (TMD warnings, USGS) and
+  EMSC returned upstream HTTP 502 on one run. Artifact:
   `docs/evidence/source-health-2026-12-06.json`.
 - **Not proven:** success on other networks, future source changes, content
   freshness, or that a 200 response is truthful. Retry does not fix a wrong

@@ -76,6 +76,19 @@
     "parserVersion": 1
   },
   {
+    "id": "tmd-open-forecast7-region",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/WeatherForecast7DaysByRegion/v2/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; official regional 7-day forecast metadata; context only, not an alert.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "WeatherForecast7DaysByRegion",
+    "releaseCleared": true,
+    "license": "Open Data Common (G0)",
+    "licenseUrl": "https://data.go.th/pages/opendata-license",
+    "parserVersion": 1
+  },
+  {
     "id": "usgs-earthquake",
     "publisher": "สำนักงานสำรวจธรณีวิทยาสหรัฐ (USGS)",
     "type": "government",
@@ -91,6 +104,24 @@
     "releaseCleared": true,
     "license": "USGS public domain",
     "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "parserVersion": 1
+  },
+  {
+    "id": "emsc-earthquake",
+    "publisher": "ศูนย์แผ่นดินไหวยุโรป–เมดิเตอร์เรเนียน (EMSC)",
+    "type": "research",
+    "url": "https://www.seismicportal.eu/fdsnws/event/1/query",
+    "usage": "CC BY 4.0 EMSC-CSEM SeismicPortal event metadata and event-page links; attribution shown; regional filter and minimum magnitude are PRISM choices.",
+    "method": "EMSC-EARTHQUAKE",
+    "minMagnitude": 2.5,
+    "minLatitude": 5,
+    "maxLatitude": 21,
+    "minLongitude": 96,
+    "maxLongitude": 106,
+    "days": 7,
+    "releaseCleared": true,
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://www.seismicportal.eu/terms.html",
     "parserVersion": 1
   }
 ]

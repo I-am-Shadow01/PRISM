@@ -59,13 +59,18 @@ python diagnostic.py                  # AI-assisted development diagnostic
 
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
 303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
-three 3-run batches, 5-minute brief 0.011–0.016 s, 43/43 tests, desktop/mobile
+three 3-run batches, 5-minute brief 0.011–0.016 s, 46/46 tests, desktop/mobile
 browser checks pass. Mobile payload measured 2026-12-06: 589,386 → 73,680
 bytes gzip (8.0×); median first card 13,679 → 3,375 ms (4.05×) at 400 kbps/400 ms
-CDP emulation. Release-cleared demo: 18 records → 16 events, 6 sources, 3-minute
-brief = 4 events / 180 s; repeated live source check 18/18. These are software
-measurements, not human evidence. See `docs/validation.md`,
-`docs/benchmark-2026-12-05.md`, `docs/mobile-timing-2026-12-06.md`,
+CDP emulation. Release-cleared demo: 26 records → 17 events, 8 feeds from 4
+publishers, 3-minute brief = 4 events / 180 s; repeated live source check 23/24
+(EMSC returns 502 upstream about one run in four). Tier labels are AI-assisted:
+three annotators agree on 70.2% of 104 headlines (Fleiss κ 0.649), the shipped
+classifier scores 62.1% against their majority, and no public-impact item was ever
+demoted to gossip. These are software measurements, not human evidence. See
+`docs/validation.md`, `docs/benchmark-2026-12-05.md`,
+`docs/mobile-timing-2026-12-06.md`, `docs/source-coverage-2026-12-06.md`,
+`docs/classification-eval-2026-12-06.md`,
 `docs/evidence/source-health-2026-12-06.json` and
 `docs/demo-release-cleared.md`.
 

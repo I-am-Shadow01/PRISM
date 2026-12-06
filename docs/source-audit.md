@@ -25,6 +25,18 @@ private media registry. The demo also now includes TMD `DailySeismicEvent` under
 the same G0 licence and the USGS earthquake API (public domain), both with fixed
 regional filters. See `docs/demo-release-cleared.md`.
 
+**2026-12-06 coverage expansion:** the demo now has 8 release-cleared feeds from
+4 publishers (Wikimedia, TMD, USGS, EMSC), up from 6. Added
+`tmd-open-forecast7-region` (G0) and `emsc-earthquake` (CC BY 4.0). Fifteen
+candidates were probed with `source_probe.py`: 4 passed the technical and licence
+gate on that run, a 5th (EMSC) is accepted despite intermittent upstream 502s, and
+3 of the 4 passing TMD datasets were rejected on editorial value for duplicating an
+existing feed. The tenfold target (60 feeds) is not reachable lawfully: Thai media
+has no reuse licence, government RSS is mostly stale or broken, and open-data
+portals publish datasets rather than news. Full reasoning, per-candidate verdicts
+and the four actions that would actually move the number:
+`docs/source-coverage-2026-12-06.md`, `docs/evidence/source-probe.json`.
+
 **2026-12-06 demo-source probe (none added):** VOA Thai RSS endpoints are
 reachable, but every feed checked had its newest item in March 2025 or earlier,
 so it cannot supply current news for the December 2026 demo (VOA reuse terms were

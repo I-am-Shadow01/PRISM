@@ -1,13 +1,13 @@
 {
   "note": "Live repeated fetch checks from this machine; not human evidence and not a guarantee for other networks or times.",
-  "started": "2026-12-06T04:22:24.329571+00:00",
-  "finished": "2026-12-06T04:23:28.022536+00:00",
+  "started": "2026-12-06T07:44:25.458738+00:00",
+  "finished": "2026-12-06T07:45:54.967248+00:00",
   "summary": {
-    "sources": 6,
+    "sources": 8,
     "runsPerSource": 3,
-    "checks": 18,
-    "ok": 18,
-    "successRate": 1.0
+    "checks": 24,
+    "ok": 23,
+    "successRate": 0.958
   },
   "sources": [
     {
@@ -22,13 +22,13 @@
         13
       ],
       "latenciesMs": [
-        1844,
-        1875,
-        1891
+        1984,
+        1718,
+        1813
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 1870
+      "meanLatencyMs": 1838
     },
     {
       "id": "wiki-en-thailand",
@@ -42,13 +42,13 @@
         1
       ],
       "latenciesMs": [
-        1515,
-        1421,
-        1500
+        1500,
+        1547,
+        1328
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 1479
+      "meanLatencyMs": 1458
     },
     {
       "id": "tmd-open-warning",
@@ -63,12 +63,12 @@
       ],
       "latenciesMs": [
         563,
-        563,
-        625
+        547,
+        609
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 584
+      "meanLatencyMs": 573
     },
     {
       "id": "tmd-open-daily",
@@ -82,13 +82,13 @@
         1
       ],
       "latenciesMs": [
-        1844,
-        1750,
-        1578
+        1781,
+        1687,
+        2063
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 1724
+      "meanLatencyMs": 1844
     },
     {
       "id": "tmd-open-seismic",
@@ -102,13 +102,33 @@
         3
       ],
       "latenciesMs": [
-        5406,
-        5984,
-        5859
+        5547,
+        6032,
+        6078
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 5750
+      "meanLatencyMs": 5886
+    },
+    {
+      "id": "tmd-open-forecast7-region",
+      "publisher": "กรมอุตุนิยมวิทยา",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 3,
+      "counts": [
+        7,
+        7,
+        7
+      ],
+      "latenciesMs": [
+        875,
+        1078,
+        859
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 937
     },
     {
       "id": "usgs-earthquake",
@@ -122,13 +142,35 @@
         0
       ],
       "latenciesMs": [
-        954,
-        750,
-        750
+        1422,
+        890,
+        891
       ],
       "errors": [],
       "successRate": 1.0,
-      "meanLatencyMs": 818
+      "meanLatencyMs": 1068
+    },
+    {
+      "id": "emsc-earthquake",
+      "publisher": "ศูนย์แผ่นดินไหวยุโรป–เมดิเตอร์เรเนียน (EMSC)",
+      "runs": 3,
+      "ok": 2,
+      "nonEmptyRuns": 2,
+      "counts": [
+        1,
+        0,
+        1
+      ],
+      "latenciesMs": [
+        922,
+        7125,
+        4609
+      ],
+      "errors": [
+        "HTTP Error 502: Bad Gateway"
+      ],
+      "successRate": 0.667,
+      "meanLatencyMs": 4219
     }
   ]
 }

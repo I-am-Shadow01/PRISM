@@ -87,16 +87,18 @@ class LinkInvariants(unittest.TestCase):
 
     def test_demo_registry_is_release_cleared_and_licensed(self):
         sources = json.loads((prism.ROOT / "sources.demo.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(sources), 6)
+        self.assertEqual(len(sources), 8)
         self.assertEqual({s["id"] for s in sources}, {
             "wiki-th-timeline", "wiki-en-thailand", "tmd-open-warning",
-            "tmd-open-daily", "tmd-open-seismic", "usgs-earthquake"})
+            "tmd-open-daily", "tmd-open-seismic", "tmd-open-forecast7-region",
+            "usgs-earthquake", "emsc-earthquake"})
         self.assertTrue(sources)
         for source in sources:
             self.assertTrue(source.get("releaseCleared"), source["id"])
             self.assertTrue(source.get("license"), source["id"])
             self.assertTrue(source.get("licenseUrl", "").startswith("https://"), source["id"])
-            self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA", "USGS-EARTHQUAKE"})
+            self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA",
+                                                 "USGS-EARTHQUAKE", "EMSC-EARTHQUAKE"})
 
 
 class WikiParserInvariants(unittest.TestCase):
@@ -203,6 +205,82 @@ class SeismicInvariants(unittest.TestCase):
                   "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"}
         with mock.patch.object(prism, "usgs_json_get", return_value={"features": []}):
             rows, status = prism.fetch_usgs(source)
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["empty"])
+        self.assertEqual(rows, [])
+
+    def test_tmd_regional_forecast_is_context_and_capped(self):
+        payload = {"header": {"lastBuildDate": "2026-12-06 14:26:40"},
+                   "OverallForecast": {"RegionForecast": [
+                       {"RegionNameThai": "ภาคเหนือ", "DescriptionThai": "อากาศเย็น"},
+                       {"RegionNameThai": "", "DescriptionThai": "missing name"},
+                   ]}}
+        source = {"id": "tmd-open-forecast7-region", "publisher": "กรมอุตุนิยมวิทยา",
+                  "type": "government",
+                  "url": "https://data.tmd.go.th/api/WeatherForecast7DaysByRegion/v2/?uid=demo&ukey=demokey&format=json",
+                  "dataset": "WeatherForecast7DaysByRegion",
+                  "license": "Open Data Common (G0)",
+                  "licenseUrl": "https://data.go.th/pages/opendata-license"}
+        with mock.patch.object(prism, "json_get", return_value=payload):
+            rows, status = prism.fetch_tmd_open(source)
+        self.assertTrue(status["ok"], status)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["title"], "พยากรณ์อากาศ 7 วัน ภาคเหนือ")
+        self.assertEqual(rows[0]["summary"], "อากาศเย็น")
+        self.assertEqual(rows[0]["tierCap"], "B")
+        self.assertEqual(status["freshWindowHours"], 72)
+
+    def test_tmd_forecast_identity_survives_dataset_rebuild(self):
+        """TMD rewrites LastBuildDate per request; identity must follow the forecast text."""
+        source = {"id": "tmd-open-forecast7-region", "publisher": "กรมอุตุนิยมวิทยา",
+                  "type": "government",
+                  "url": "https://data.tmd.go.th/api/WeatherForecast7DaysByRegion/v2/?uid=demo&ukey=demokey&format=json",
+                  "dataset": "WeatherForecast7DaysByRegion",
+                  "license": "Open Data Common (G0)",
+                  "licenseUrl": "https://data.go.th/pages/opendata-license"}
+        def payload(build):
+            return {"header": {"lastBuildDate": build},
+                    "OverallForecast": {"RegionForecast": [
+                        {"RegionNameThai": "ภาคเหนือ", "DescriptionThai": "อากาศเย็นถึงหนาว"}]}}
+        with mock.patch.object(prism, "json_get", return_value=payload("2026-12-06 07:00:00")):
+            first, _ = prism.fetch_tmd_open(source)
+        with mock.patch.object(prism, "json_get", return_value=payload("2026-12-06 14:30:00")):
+            second, _ = prism.fetch_tmd_open(source)
+        self.assertEqual(first[0]["id"], second[0]["id"])
+        self.assertEqual(first[0]["url"], second[0]["url"])
+        self.assertNotEqual(first[0]["published"], second[0]["published"])
+
+        changed = payload("2026-12-06 14:30:00")
+        changed["OverallForecast"]["RegionForecast"][0]["DescriptionThai"] = "อากาศร้อน"
+        with mock.patch.object(prism, "json_get", return_value=changed):
+            third, _ = prism.fetch_tmd_open(source)
+        self.assertNotEqual(first[0]["id"], third[0]["id"])
+
+    def test_emsc_events_keep_citation_and_empty_is_success(self):
+        payload = {"features": [{
+            "id": "20261130_0000033",
+            "properties": {"unid": "20261130_0000033", "mag": 3.0,
+                           "time": "2026-11-30T03:29:35.0Z", "flynn_region": "MYANMAR",
+                           "depth": 3.0},
+            "geometry": {"coordinates": [98.578, 20.603, -3.0]},
+        }]}
+        source = {"id": "emsc-earthquake", "publisher": "EMSC", "type": "research",
+                  "url": "https://www.seismicportal.eu/fdsnws/event/1/query",
+                  "days": 7, "minMagnitude": 2.5, "minLatitude": 5, "maxLatitude": 21,
+                  "minLongitude": 96, "maxLongitude": 106,
+                  "license": "CC BY 4.0",
+                  "licenseUrl": "https://www.seismicportal.eu/terms.html"}
+        with mock.patch.object(prism, "emsc_json_get", return_value=payload):
+            rows, status = prism.fetch_emsc(source)
+        self.assertTrue(status["ok"], status)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("แผ่นดินไหวขนาด 3 MYANMAR", rows[0]["title"])
+        self.assertIn("unid=20261130_0000033", rows[0]["citations"][0]["url"])
+        self.assertEqual(rows[0]["license"], "CC BY 4.0")
+        self.assertEqual(rows[0]["tierCap"], "B")
+
+        with mock.patch.object(prism, "emsc_json_get", return_value={"features": []}):
+            rows, status = prism.fetch_emsc(source)
         self.assertTrue(status["ok"])
         self.assertTrue(status["empty"])
         self.assertEqual(rows, [])

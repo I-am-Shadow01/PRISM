@@ -102,16 +102,25 @@ def main():
         assert feed["total"] > 0
         assert all(s.get("releaseCleared") for s in feed["sourceStatus"]), "demo must expose only cleared sources"
         assert all(s.get("license") for s in feed["sourceStatus"]), "every demo source needs a licence label"
-        assert len(feed["sourceStatus"]) == 6, "demo should expose all six release-cleared sources"
-        assert {"tmd-open-seismic", "usgs-earthquake"} <= {s["id"] for s in feed["sourceStatus"]}
+        assert len(feed["sourceStatus"]) == 8, "demo should expose all eight release-cleared sources"
+        assert {"tmd-open-seismic", "tmd-open-forecast7-region",
+                "usgs-earthquake", "emsc-earthquake"} <= {s["id"] for s in feed["sourceStatus"]}
         assert all(isinstance(s.get("successRate"), (int, float)) for s in feed["sourceStatus"])
         assert sum(e["costSeconds"] for e in feed["brief"]) <= 180
         assert all(e["fresh"] and e["tier"] != "C" for e in feed["brief"])
-        assert not any(s["sourceId"].startswith("tmd-open-seismic")
+        assert not any(s["sourceId"] in {"tmd-open-seismic", "emsc-earthquake"}
                        for e in feed["brief"] for s in e["sources"]), "tier-capped seismic must not enter the brief"
         health = http_json("/api/health")
-        assert health["sources"] == 6
-        assert health["sourcesOk"] >= 4, "core demo sources should connect"
+        assert health["sources"] == 8
+        # Core sources must connect; EMSC is a supplementary corroborator upstream that
+        # intermittently returns 502, and degrades to an honest "unavailable" row.
+        core = {"wiki-th-timeline", "wiki-en-thailand", "tmd-open-warning",
+                "tmd-open-daily", "tmd-open-seismic", "tmd-open-forecast7-region",
+                "usgs-earthquake"}
+        failed = {s["id"] for s in feed["sourceStatus"]
+                  if s["id"] in core and s["freshness"] == "unavailable"}
+        assert not failed, f"core sources unavailable: {sorted(failed)}"
+        assert health["sourcesOk"] >= 7
         assert isinstance(health["sourceSuccessRate"], (int, float))
         articles = [s for e in feed["events"] for s in e["sources"]]
         assert all(prism.safe_url(s["url"]) for s in articles), "all source links must be http(s)"
@@ -215,7 +224,7 @@ def main():
                                  for s in feed["sourceStatus"]]},
             "sourceHealth": {"sources": health["sources"], "sourcesOk": health["sourcesOk"],
                              "sourceSuccessRate": health["sourceSuccessRate"]},
-            "seismicInBrief": any(s["sourceId"].startswith("tmd-open-seismic")
+            "seismicInBrief": any(s["sourceId"] in {"tmd-open-seismic", "emsc-earthquake"}
                                   for e in feed["brief"] for s in e["sources"]),
             "timingsMs": timings,
             "citation": citation_check,
