@@ -19,6 +19,9 @@ replaced or confirmed by real interviews before it is presented as evidence.
 
 ## Problem framing
 
+- Aether's brief explicitly includes apps designed to keep users scrolling and
+  the spread of fake/AI content. PRISM addresses the attention side: a deliberate
+  stopping rule and explicit uncertainty, not fake-news detection.
 - Useful public information competes with engagement-optimised feeds and repeated
   coverage of the same event.
 - A chronological feed gives no finite stopping point and no explicit uncertainty.
