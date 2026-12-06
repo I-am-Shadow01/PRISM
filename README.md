@@ -59,8 +59,8 @@ python diagnostic.py                  # AI-assisted development diagnostic
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
 303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
 three 3-run batches, 5-minute brief 0.011–0.016 s, 38/38 tests, desktop/mobile
-browser checks pass. Mobile API payload measured 2026-12-06: 589,376 → 73,687
-bytes gzip (8.0×); median first card 13,658 → 3,376 ms (4.05×) at 400 kbps/400 ms
+browser checks pass. Mobile API payload measured 2026-12-06: 589,386 → 73,680
+bytes gzip (8.0×); median first card 13,650 → 3,405 ms (4.01×) at 400 kbps/400 ms
 CDP emulation. Release-cleared demo: 15 records → 14 events, 3-minute brief =
 4 events / 180 s. These are software measurements, not human evidence. See
 `docs/validation.md`, `docs/benchmark-2026-12-05.md`,

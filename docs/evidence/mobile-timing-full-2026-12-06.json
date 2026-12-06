@@ -7,17 +7,19 @@
   },
   "identity": {
     "runs": [
-      13684,
-      13631
+      13695,
+      13650,
+      13645
     ],
-    "medianMs": 13658
+    "medianMs": 13650
   },
   "gzip": {
     "runs": [
-      3402,
-      3350
+      3405,
+      3391,
+      3409
     ],
-    "medianMs": 3376
+    "medianMs": 3405
   },
-  "improvementFactor": 4.05
+  "improvementFactor": 4.01
 }

@@ -23,11 +23,11 @@ status. Status vocabulary:
 | TMD open data is release-cleared under Open Data Common G0 | MEASURED-SOFTWARE / LICENCE RECORD | `docs/source-verification-2026-12-05.md`; only `releaseCleared: true` sources |
 | A release-cleared demo runs end-to-end without media RSS | MEASURED-SOFTWARE / LICENCE RECORD | `sources.demo.json`, `docs/demo-release-cleared.md`, `demo_test.py`: Thai/English Wikipedia timelines (CC BY-SA 4.0) + TMD open data; 15 records → 14 events; 3-min brief = 4 events / 180 s |
 | Wikipedia reuse is attributed, licence-linked and revision-pinned | MEASURED-SOFTWARE / LICENCE RECORD | Wikimedia Terms of Use (CC BY-SA 4.0); UI shows licence, change notice and `oldid` permalink; cited originals linked separately |
-| Gzip reduces the mobile API bottleneck | MEASURED-SOFTWARE | `docs/mobile-timing-2026-12-06.md`: 589,376 → 73,687 bytes (8.0×); median first card 13,658 → 3,376 ms (4.05×) at 400 kbps/400 ms CDP emulation on the same 303-event snapshot |
-| The demo remains readable when all sources are down | MEASURED-SOFTWARE | `demo_test.py` + `test_invariants.py`: cached events still served; every source marked unavailable; actual check/content age remains visible |
+| Gzip reduces the mobile API bottleneck | MEASURED-SOFTWARE | `docs/mobile-timing-2026-12-06.md`: 589,386 → 73,680 bytes (8.0×); median first card 13,650 → 3,405 ms (4.01×) at 400 kbps/400 ms CDP emulation on the same 303-event snapshot |
+| The demo remains readable when all sources are down | MEASURED-SOFTWARE | `demo_test.py` + `test_invariants.py`: cached events still served; every source marked unavailable; the card `fresh` flag remains publication-age only and is displayed separately from source verification; CAP alert states fail closed |
 | A failed UI refresh keeps the last readable feed | MEASURED-SOFTWARE | `web/app.js` + `demo_test.py`: aborted `/api/feed` leaves cards intact and shows "อัปเดตไม่สำเร็จ"; not a substitute for source verification |
 | The refresh worker updates the served events, not only the snapshot | MEASURED-SOFTWARE | `serve.refresh_once` runs ingest then build; regression `test_invariants.py::test_refresh_rebuilds_events_after_ingest` |
-| A 100× mobile speed-up was achieved | NOT MEASURED / not claimed | Measured 4.05× time and 8× bytes; remaining time is RTT/render, not compressible payload |
+| A 100× mobile speed-up was achieved | NOT MEASURED / not claimed | Measured 4.01× time and 8× bytes; remaining time is RTT/render, not compressible payload |
 | Media RSS feeds are lawful to redistribute | BLOCKED | No reuse licence recorded; public demo must not assume it |
 | The classifier reaches macro-F1 0.6486 | AI-DIAGNOSTIC | 104 in-sample AI-labelled titles; thresholds tuned on the same set; not human, not held-out |
 | The classifier reduces noise by 80% | NOT MEASURED | No human noise measurement exists; do not claim |

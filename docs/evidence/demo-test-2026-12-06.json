@@ -1,7 +1,7 @@
 {
   "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
   "feed": {
-    "updated": "2026-12-06T03:21:53.961115+00:00",
+    "updated": "2026-12-06T03:25:18.759256+00:00",
     "events": 14,
     "brief": 4,
     "briefCostSeconds": 180,
@@ -33,8 +33,8 @@
     ]
   },
   "timingsMs": {
-    "firstCardMs": 282,
-    "switchTo3MinMs": 398,
+    "firstCardMs": 268,
+    "switchTo3MinMs": 269,
     "openProvenanceMs": 229
   },
   "citation": {
