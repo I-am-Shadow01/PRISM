@@ -1,12 +1,13 @@
+import { translate, type Lang } from './t';
 import type { PrismEvent } from './types';
 
 export const SEEN_KEY = 'prism.read.v1'; // same key as web/app.js, so existing readers keep their marks
 
-export function fmt(s?: string | null, precision?: string): string {
-  if (!s) return 'ไม่ทราบวันเผยแพร่';
+export function fmt(lang: Lang, s?: string | null, precision?: string): string {
+  if (!s) return translate(lang, 'date.unknown');
   const d = new Date(s);
-  if (Number.isNaN(+d)) return 'ไม่ทราบวันเผยแพร่';
-  return d.toLocaleString('th-TH', precision === 'day'
+  if (Number.isNaN(+d)) return translate(lang, 'date.unknown');
+  return d.toLocaleString(lang === 'en' ? 'en-GB' : 'th-TH', precision === 'day'
     ? { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }
     : { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
 }

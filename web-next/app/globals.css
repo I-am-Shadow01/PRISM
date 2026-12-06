@@ -1,6 +1,6 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: Studio (by request) · job: try · draw: none (redesign of an existing app)
  * hero: none · nav: sidebar from 60rem, stacked block below · footer: colophon line · imagery: none · signature: the attention budget set as the sidebar's first control
- * axes: light/roman-serif/cool · posture: restrained · contrast: pass · fold: n/a · v2.0.0 */
+ * axes: light+dark/roman-serif/cool · modes: light+dark · posture: restrained · contrast: pass · fold: n/a · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a sidebar app shell is the category default; the cool proof paper, one orange selection guide and Thai set in Noto Serif Thai carry the difference */
 
 /* Fonts are served from this origin: the server's policy is default-src 'self'. */
@@ -25,11 +25,38 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --rail: 17.5rem;
+  --body-weight: 400;
+}
+
+/* Dark is a second rendering of the same system, not an inversion: every colour token is re-derived,
+   the hue never moves, and elevation is lightness (cards are lighter than the ground) with a hairline ring in place of a shadow.
+   [data-mode] is set by prefs.js from the saved choice; with none saved the system preference decides. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(16% 0.012 235); --color-paper-2: oklch(19.5% 0.014 235); --color-paper-3: oklch(24% 0.016 235); --color-paper-hi: oklch(22% 0.014 235);
+  --color-ink: oklch(94% 0.008 230); --color-ink-2: oklch(82% 0.012 232); --color-muted: oklch(70% 0.016 235);
+  --color-rule: oklch(33% 0.016 235);
+  --color-accent: oklch(74% 0.15 52); --color-accent-ink: oklch(16% 0.03 250); --color-accent-text: oklch(80% 0.13 55); --color-focus: oklch(78% 0.14 55);
+  --color-warn: oklch(82% 0.11 78); --color-warn-bg: oklch(27% 0.045 70);
+  --shadow-sheet: inset 0 0 0 1px var(--color-muted);
+  --body-weight: 350;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --color-paper: oklch(16% 0.012 235); --color-paper-2: oklch(19.5% 0.014 235); --color-paper-3: oklch(24% 0.016 235); --color-paper-hi: oklch(22% 0.014 235);
+    --color-ink: oklch(94% 0.008 230); --color-ink-2: oklch(82% 0.012 232); --color-muted: oklch(70% 0.016 235);
+    --color-rule: oklch(33% 0.016 235);
+    --color-accent: oklch(74% 0.15 52); --color-accent-ink: oklch(16% 0.03 250); --color-accent-text: oklch(80% 0.13 55); --color-focus: oklch(78% 0.14 55);
+    --color-warn: oklch(82% 0.11 78); --color-warn-bg: oklch(27% 0.045 70);
+    --shadow-sheet: inset 0 0 0 1px var(--color-muted);
+    --body-weight: 350;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-html { scrollbar-color: var(--color-muted) var(--color-paper); caret-color: var(--color-accent); font-family: var(--font-body); color: var(--color-ink); background: var(--color-paper); line-height: 1.7; scroll-behavior: smooth; scroll-padding-top: var(--space-lg); -webkit-text-size-adjust: 100%; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); caret-color: var(--color-accent); font-family: var(--font-body); font-weight: var(--body-weight); color: var(--color-ink); background: var(--color-paper); line-height: 1.7; scroll-behavior: smooth; scroll-padding-top: var(--space-lg); -webkit-text-size-adjust: 100%; }
 body { margin: 0; letter-spacing: 0; }
 h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-synthesis: none; letter-spacing: 0; line-height: 1.4; color: var(--color-ink); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
@@ -61,6 +88,20 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .options button { padding: 0 var(--space-xs); }
 nav { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 
+/* Colour mode and language: icon segments and one text button, sharing the button rules above */
+.prefs { display: flex; align-items: center; gap: var(--space-xs); }
+.seg { display: flex; }
+.seg button { min-width: 44px; padding: 0; border-radius: 0; }
+.seg button + button { margin-left: -1px; }
+.seg button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.seg button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.seg button:focus-visible { position: relative; outline-offset: -3px; }
+.seg svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lang { padding: 0 var(--space-sm); }
+.cycle { display: none; min-width: 44px; padding: 0; }
+.cycle svg { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cycle[data-cur="system"] [data-icon="system"], .cycle[data-cur="light"] [data-icon="light"], .cycle[data-cur="dark"] [data-icon="dark"] { display: block; }
+
 @media (min-width: 60rem) {
   .app { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; gap: var(--space-lg); padding: var(--space-xl) var(--space-lg); border-bottom: 0; border-right: var(--rule-hair) solid var(--color-rule); }
@@ -85,7 +126,6 @@ nav { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .lead { max-width: 40rem; margin: var(--space-sm) 0; font-size: var(--text-md); color: var(--color-ink-2); }
 #fresh { margin-top: var(--space-xs); }
 .notice { margin: var(--space-md) 0; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.65; }
-#mock-note { padding: var(--space-sm) var(--space-md); color: var(--color-warn); background: var(--color-warn-bg); border-left: 2px solid var(--color-warn); border-radius: var(--radius-control); font-weight: 500; }
 #static-note { padding: var(--space-sm) var(--space-md); color: var(--color-ink-2); background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-md); }
@@ -163,10 +203,16 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: va
 @media (max-width: 59.99rem) {
   .rail { gap: var(--space-xs); padding: var(--space-sm) var(--space-md); }
   .brand { font-size: var(--text-2xl); }
-  .budget { padding: var(--space-sm); }
+  .rail { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--space-sm); }
+  .rail-brand { flex: 1 1 auto; min-width: 0; }
+  .rail-brand .quiet { display: none; }
+  .prefs { flex: none; }
+  .seg { display: none; }
+  .cycle { display: inline-flex; }
+  .budget { flex: 1 1 100%; padding: var(--space-sm); }
   .budget h2 { font-size: var(--text-md); }
   .budget p { margin: 0 0 var(--space-xs); font-size: var(--text-xs); line-height: 1.6; }
-  nav { flex-wrap: nowrap; margin-inline: calc(-1 * var(--space-md)); padding: 0 var(--space-md) 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-md); scrollbar-width: none; }
+  nav { flex: none; width: calc(100% + 2 * var(--space-md)); flex-wrap: nowrap; margin-inline: calc(-1 * var(--space-md)); padding: 0 var(--space-md) 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-md); scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
   nav button { flex: none; scroll-snap-align: start; }
   .intro { padding: var(--space-sm) 0 var(--space-2xs); }
@@ -192,3 +238,6 @@ body > header { border-bottom: var(--rule-hair) solid var(--color-rule); backgro
 .study-row { display: grid; gap: var(--space-2xs); padding: var(--space-sm) 0; font-size: var(--text-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .study-row span, .study-row small { font-size: var(--text-xs); color: var(--color-muted); }
 #study > * + * { margin-top: var(--space-md); }
+
+/* Shown only while mock data is on (lib/config.ts) */
+#mock-note { padding: var(--space-sm) var(--space-md); color: var(--color-warn); background: var(--color-warn-bg); border-left: 2px solid var(--color-warn); border-radius: var(--radius-control); font-weight: 500; }

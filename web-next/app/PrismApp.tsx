@@ -3,29 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import EventCard from './EventCard';
 import Disclosure from './ui/Disclosure';
+import PrefsBar from './ui/PrefsBar';
 import Select from './ui/Select';
 import { MOCK } from '@/lib/config';
-import { SEEN_KEY, fingerprint, fmt } from '@/lib/format';
+import { SEEN_KEY, fingerprint } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import { buildMockFeed } from '@/lib/mock';
 import type { Feed, Mode, PrismEvent } from '@/lib/types';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const BUDGETS = [3, 5, 10, 15];
-const TIERS: [Mode, string][] = [
-  ['brief', 'สรุปตามเวลา'], ['A', 'มีประโยชน์'], ['B', 'ข่าวทั่วไป'], ['C', 'ลดความสำคัญ'], ['delta', 'เปลี่ยนแปลง'], ['all', 'ทั้งหมด'],
-];
-const modeNames: Record<Mode, string> = {
-  brief: 'สรุปสำหรับคุณ', A: 'ข้อมูลที่มีประโยชน์', B: 'ข่าวทั่วไป', C: 'ข่าวที่ลดความสำคัญ', delta: 'สิ่งที่เปลี่ยนแปลง', all: 'ข่าวทั้งหมด',
-};
-const sourceLabels = (s: Feed['sourceStatus'][number]) => {
-  const days = Math.round((s.freshWindowHours || 72) / 24);
-  return ({
-    recent: 'มีข้อมูลภายใน ' + days + ' วัน', stale: 'เนื้อหาล่าสุดเกิน ' + days + ' วัน', empty: 'เชื่อมต่อได้ แต่ยังไม่มีรายการใหม่',
-    unverified: 'ยังไม่ได้ตรวจสอบล่าสุด', unavailable: 'ไม่พร้อมใช้งาน',
-  } as Record<string, string>)[s.freshness ?? ''] || 'ไม่ทราบสถานะ';
-};
+const TIERS: Mode[] = ['brief', 'A', 'B', 'C', 'delta', 'all'];
+const FRESHNESS = ['recent', 'stale', 'empty', 'unverified', 'unavailable'];
 
 export default function PrismApp() {
+  const { t, fmt } = useI18n();
   const [minutes, setMinutes] = useState(5);
   const [tier, setTier] = useState<Mode>('brief');
   const [data, setData] = useState<Feed | null>(null);
@@ -35,7 +27,7 @@ export default function PrismApp() {
   const [category, setCategory] = useState('');
   const [seen, setSeen] = useState<Record<string, string>>({});
   const [focused, setFocused] = useState<string | null>(null);
-  const [staticNote, setStaticNote] = useState<string | null>(null);
+  const [snapshot, setSnapshot] = useState<string | null>(null);
   // Entry motion plays after a choice the reader made (first load, budget, tier, category),
   // never on typing or on a background refresh: the keyed wrapper remounts only on a choice.
   const [animKey, setAnimKey] = useState(0);
@@ -73,9 +65,7 @@ export default function PrismApp() {
   // First mount: read-state and the snapshot banner come from the browser, so they load in effects.
   useEffect(() => {
     try { setSeen(JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}); } catch { /* private mode */ }
-    if (window.PRISM_STATIC) {
-      setStaticNote('สแนปช็อตข้อมูล ณ ' + window.PRISM_SNAPSHOT + ' น. เวลาไทย, ไม่ใช่ฟีดสด, จัดทำเพื่อให้เปิดตรวจได้ทุกเวลา');
-    }
+    if (window.PRISM_STATIC) setSnapshot(window.PRISM_SNAPSHOT ?? '');
   }, []);
 
   useEffect(() => { void refresh(); }, [minutes, refresh]);
@@ -150,40 +140,46 @@ export default function PrismApp() {
 
   const all = data?.events ?? [];
   const metrics: [string, number][] = data ? [
-    ['พาดหัวในระบบ', all.reduce((n, e) => n + e.sources.length, 0)],
-    ['กลุ่มข่าว', data.total],
-    ['ข่าวที่ลดความสำคัญ', all.filter((e) => e.tier === 'C').length],
+    [t('metric.headlines'), all.reduce((n, e) => n + e.sources.length, 0)],
+    [t('metric.groups'), data.total],
+    [t('metric.low'), all.filter((e) => e.tier === 'C').length],
   ] : [];
+  const staticNote = snapshot !== null ? t('static.note', { t: snapshot }) : null;
   const fresh = updateFailed && data
-    ? 'อัปเดตไม่สำเร็จ, กำลังแสดงข้อมูลล่าสุด ' + fmt(data.updated)
-    : data ? 'ข้อมูลล่าสุด: ' + fmt(data.updated) + ', ' + data.sourceStatus.filter((s) => s.ok).length + '/' + data.sourceStatus.length + ' แหล่งเชื่อมต่อได้'
-    : 'กำลังโหลดข้อมูล…';
+    ? t('fresh.stale', { t: fmt(data.updated) })
+    : data ? t('fresh', { t: fmt(data.updated), ok: data.sourceStatus.filter((s) => s.ok).length, all: data.sourceStatus.length })
+    : t('loading');
   const readingCost = !data ? '' : tier === 'brief'
-    ? 'ประมาณ ' + Math.ceil(events.reduce((n, e) => n + (e.costSeconds || 60), 0) / 60) + ' นาที, ' + events.length + ' กลุ่ม'
-    : events.length + ' กลุ่มข่าว';
+    ? t('cost.brief', { m: Math.ceil(events.reduce((n, e) => n + (e.costSeconds || 60), 0) / 60), n: events.length })
+    : t('cost.other', { n: events.length });
+  const sourceLabel = (s: Feed['sourceStatus'][number]) => {
+    const d = Math.round((s.freshWindowHours || 72) / 24);
+    return FRESHNESS.includes(s.freshness ?? '') ? t('src.' + s.freshness, { d }) : t('src.unknown');
+  };
 
   return (
     <>
-      <a className="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+      <a className="skip" href="#main">{t('skip')}</a>
       <div className="app">
-        <aside className="rail" aria-label="เมนูหลัก">
+        <aside className="rail" aria-label={t('rail.label')}>
           <header className="rail-brand">
             <a className="brand" href={BASE + '/'}>PRISM</a>
             <span className="quiet">Thailand Intelligence</span>
-            <span className="prototype">ต้นแบบวิจัย</span>
+            <span className="prototype">{t('proto')}</span>
           </header>
+          <PrefsBar />
           <section className="budget">
-            <h2>เวลาที่มีวันนี้</h2>
-            <p>เลือกเวลาโดยประมาณสำหรับอ่านการ์ด ไม่รวมบทความต้นทาง</p>
-            <div className="options" aria-label="เวลาอ่าน">
+            <h2>{t('budget.title')}</h2>
+            <p>{t('budget.hint')}</p>
+            <div className="options" aria-label={t('budget.group')}>
               {BUDGETS.map((m) => (
-                <button key={m} type="button" data-min={m} className={m === minutes ? 'active' : undefined} aria-pressed={m === minutes} onClick={() => choose({ minutes: m })}>{m + ' นาที'}</button>
+                <button key={m} type="button" data-min={m} className={m === minutes ? 'active' : undefined} aria-pressed={m === minutes} onClick={() => choose({ minutes: m })}>{t('min', { n: m })}</button>
               ))}
             </div>
           </section>
-          <nav aria-label="ประเภทข่าว">
-            {TIERS.map(([key, label]) => (
-              <button key={key} type="button" data-tier={key} className={key === tier ? 'active' : undefined} aria-pressed={key === tier} onClick={() => choose({ tier: key })}>{label}</button>
+          <nav aria-label={t('nav.label')}>
+            {TIERS.map((key) => (
+              <button key={key} type="button" data-tier={key} className={key === tier ? 'active' : undefined} aria-pressed={key === tier} onClick={() => choose({ tier: key })}>{t('tab.' + key)}</button>
             ))}
           </nav>
         </aside>
@@ -193,8 +189,8 @@ export default function PrismApp() {
             <div id="static-note" className="notice" hidden={!staticNote}>{staticNote}</div>
             <section className="intro">
               <div className="intro-main">
-                <h1>รู้เรื่องสำคัญ<br />ในเวลาที่คุณเลือก</h1>
-                <p className="lead">รับรู้สิ่งที่เกิดขึ้น เข้าใจที่มาของข้อมูล แล้วใช้เวลาที่เหลือกับสิ่งที่สำคัญสำหรับคุณ</p>
+                <h1>{t('h1').split('\n').map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>)}</h1>
+                <p className="lead">{t('lead')}</p>
                 <div id="fresh" className={'quiet' + (updateFailed ? ' stale' : '')} role="status">{fresh}</div>
               </div>
             </section>
@@ -202,33 +198,33 @@ export default function PrismApp() {
               {metrics.map(([label, value]) => <div className="metric" key={label}><strong>{String(value)}</strong><span>{label}</span></div>)}
             </section>
             <div className="toolbar">
-              <label className="search-label" htmlFor="search">ค้นหา
-                <input id="search" type="search" placeholder="ชื่อเรื่อง แหล่งข่าว หรือประเด็น" value={query} onChange={(ev) => { setFocused(null); setQuery(ev.target.value); }} />
+              <label className="search-label" htmlFor="search">{t('search')}
+                <input id="search" type="search" placeholder={t('search.ph')} value={query} onChange={(ev) => { setFocused(null); setQuery(ev.target.value); }} />
               </label>
-              <Select id="category" label="หมวดข่าว" value={category} onChange={(v) => choose({ category: v })}
-                options={[{ value: '', label: 'ทุกหมวด' }, ...categories.map((c) => ({ value: c, label: c }))]} />
+              <Select id="category" label={t('category')} value={category} onChange={(v) => choose({ category: v })}
+                options={[{ value: '', label: t('category.all') }, ...categories.map((c) => ({ value: c, label: c }))]} />
             </div>
-            <div className="notice">ระบบจัดกลุ่มและจำแนกจากพาดหัวด้วยโมเดลภาษา ประเด็นที่ไม่แน่ใจจะไม่ถูกกรองเป็นข่าวคุณค่าต่ำ เปิดดูต้นฉบับก่อนนำข้อมูลไปใช้</div>
-            <div className="feed-head"><h2 id="section-title">{modeNames[tier]}</h2><span id="reading-cost" className="quiet">{readingCost}</span></div>
+            <div className="notice">{t('notice')}</div>
+            <div className="feed-head"><h2 id="section-title">{t('mode.' + tier)}</h2><span id="reading-cost" className="quiet">{readingCost}</span></div>
             <section id="feed" aria-live="polite">
-              {loadFailed && !data ? <p>โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่</p> : data && (
+              {loadFailed && !data ? <p>{t('load.failed')}</p> : data && (
                 <div key={animKey} className={animating ? 'enter-on' : undefined}>
                   {events.map((e) => <EventCard key={e.id} e={e} seenFp={seen[e.id]} onRead={markRead} onFocusRelated={focusRelated} />)}
-                  <div className="end">{events.length ? 'อ่านครบแล้ว, ' + events.length + ' กลุ่มข่าว' : 'ไม่มีข้อมูลในกลุ่มนี้'}</div>
+                  <div className="end">{events.length ? t('end.done', { n: events.length }) : t('end.empty')}</div>
                 </div>
               )}
             </section>
-            <Disclosure className="source-panel" summary="สถานะของแหล่งข้อมูลและความสด">
+            <Disclosure className="source-panel" summary={t('sources.summary')}>
               <div id="sources">
                 {(data?.sourceStatus ?? []).map((s, i) => (
                   <div className="source-row" key={s.publisher + i}>
                     <strong>{s.publisher}</strong>
-                    <span className={s.ok ? 'quiet' : 'stale'}>{s.ok ? (s.empty ? 'เชื่อมต่อได้ แต่ยังไม่มีรายการ' : 'เชื่อมต่อสำเร็จ ' + s.count + ' รายการ') : 'เชื่อมต่อไม่ได้'}</span>
-                    <span className="quiet">{sourceLabels(s)}</span>
-                    <span className={s.releaseCleared ? 'quiet' : 'stale'}>{s.releaseCleared ? (s.license || 'ข้อมูลเปิด (Open Data Common)') : 'รอตรวจสิทธิ์การนำไปใช้'}</span>
-                    <span className="quiet">{s.checkAgeMinutes == null ? 'ยังไม่มีเวลาตรวจ' : 'ตรวจล่าสุด ' + s.checkAgeMinutes + ' นาทีที่แล้ว'}</span>
-                    <span className="quiet">{typeof s.successRate === 'number' ? 'อัตราสำเร็จ ' + Math.round(s.successRate * 100) + '%' : 'ยังไม่มีสถิติอัตราสำเร็จ'}</span>
-                    <span className="quiet">{'เผยแพร่ล่าสุด ' + fmt(s.lastPublished)}</span>
+                    <span className={s.ok ? 'quiet' : 'stale'}>{s.ok ? (s.empty ? t('src.okEmpty') : t('src.ok', { n: s.count ?? 0 })) : t('src.fail')}</span>
+                    <span className="quiet">{sourceLabel(s)}</span>
+                    <span className={s.releaseCleared ? 'quiet' : 'stale'}>{s.releaseCleared ? (s.license || t('src.openData')) : t('src.pending')}</span>
+                    <span className="quiet">{s.checkAgeMinutes == null ? t('src.noCheck') : t('src.age', { n: s.checkAgeMinutes })}</span>
+                    <span className="quiet">{typeof s.successRate === 'number' ? t('src.rate', { n: Math.round(s.successRate * 100) }) : t('src.noRate')}</span>
+                    <span className="quiet">{t('src.published', { t: fmt(s.lastPublished) })}</span>
                   </div>
                 ))}
               </div>
@@ -236,7 +232,7 @@ export default function PrismApp() {
             <footer>
               PRISM, information utility over engagement
               {/* Plain anchor on purpose: study.html is a static page in public/, not a Next route */}
-              <a href={BASE + '/study.html'}>ทดลองใช้งานและวัดผล</a>
+              <a href={BASE + '/study.html'}>{t('footer.study')}</a>
             </footer>
           </div>
         </main>
