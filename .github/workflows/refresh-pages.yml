@@ -8,6 +8,20 @@ on:
   schedule:
     - cron: '0 21 * * *'
   workflow_dispatch:
+  # A push that changes what the site renders should show up without waiting
+  # for 04:00. Vercel is not git-linked (that was what kept stealing the
+  # alias), so this workflow is the only path to production.
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'prism.py'
+      - 'engine.py'
+      - 'semantic.py'
+      - 'export_static.py'
+      - 'sources.demo.json'
+      - 'deploy/vercel_deploy.py'
+      - '.github/workflows/refresh-pages.yml'
 
 permissions:
   contents: write

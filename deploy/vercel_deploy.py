@@ -250,21 +250,36 @@ def main() -> int:
         raise SystemExit(f"deployment did not become READY: {state}")
 
     domain_url = f"https://{args.domain}"
-    status, body = public_get(domain_url + "/")
-    if status != 200 or b"PRISM" not in body:
-        print(f"  {domain_url} answered {status}; repointing the alias")
+    config_path = root / "static-config.js"
+    if not config_path.is_file():
+        raise SystemExit(f"{config_path} is missing - cannot verify the deployed build")
+    expected = config_path.read_text(encoding="utf-8").strip()
+
+    def serves_this_build() -> tuple[str, bool]:
+        status, body = public_get(domain_url + "/")
+        if status != 200 or b"PRISM" not in body:
+            return status, False
+        _, config_blob = public_get(domain_url + "/static-config.js")
+        served = config_blob.decode("utf-8", "replace").strip()
+        return served, served == expected
+
+    served, ok = serves_this_build()
+    if not ok:
+        print(f"  {domain_url} serves {served!r}; repointing the alias")
         point_alias(token, team, deployment_id, args.domain)
         for _ in range(12):
             time.sleep(5)
-            status, body = public_get(domain_url + "/")
-            if status == 200 and b"PRISM" in body:
+            served, ok = serves_this_build()
+            if ok:
                 break
-    if status != 200 or b"PRISM" not in body:
-        raise SystemExit(f"{domain_url} still answers {status}")
+    if not ok:
+        # A page that merely contains "PRISM" is not proof: the whole failure
+        # mode this script exists for is an alias quietly left on an old build.
+        raise SystemExit(
+            f"{domain_url} serves {served!r}, expected {expected!r} - alias is stale"
+        )
 
-    _, config_blob = public_get(domain_url + "/static-config.js")
-    marker = config_blob.decode("utf-8", "replace").strip()
-    print(f"live: {domain_url}/ 200 :: {marker}")
+    print(f"live: {domain_url}/ 200 :: {served}")
     return 0
 
 
