@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import shutil
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -70,11 +71,33 @@ def health_payload(data):
     }
 
 
+def reset_dir(path):
+    """Remove an old export even when Windows has a transient handle on it.
+
+    OneDrive and on-access scanners briefly lock freshly written folders, which
+    makes a plain rmtree fail with WinError 5 on this machine. Retry, then fall
+    back to emptying what can be emptied; copytree overwrites the rest.
+    """
+    if not path.exists():
+        return
+    for wait in (0, 0.4, 1.2):
+        if wait:
+            time.sleep(wait)
+        shutil.rmtree(path, ignore_errors=True)
+        if not path.exists():
+            return
+    for child in list(path.iterdir()):
+        try:
+            shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
+        except OSError:
+            pass
+    print(f"warning: could not fully remove {path}; overwriting in place")
+
+
 def export(data_dir, web_dir, out_dir):
     source = json.loads((data_dir / "events.json").read_text(encoding="utf-8"))
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    shutil.copytree(web_dir, out_dir)
+    reset_dir(out_dir)
+    shutil.copytree(web_dir, out_dir, dirs_exist_ok=True)
 
     api = out_dir / "api"
     api.mkdir(parents=True, exist_ok=True)

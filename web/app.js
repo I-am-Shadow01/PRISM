@@ -13,11 +13,15 @@ function mark(e){seen[e.id]=fingerprint(e);try{localStorage.setItem('prism.read.
 // Every dropdown is a disclosure(): the markup lives here, the look lives in dropdown.css.
 function disclosure(summary,cls){const d=el('details',undefined,cls);d.append(el('summary',summary));return d;}
 function anchor(s){return extLink(s.url,s.publisher+' — '+s.title);}
-async function refresh(){
+async function refresh(fresh){
  const current=++request;
  try{
   const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
-  const feed=await get(window.PRISM_STATIC?'api/feed-'+minutes+'.json':'/api/feed?minutes='+minutes);
+  let url=window.PRISM_STATIC?'api/feed-'+minutes+'.json':'/api/feed?minutes='+minutes;
+  // A poll has to defeat the CDN/cache layer, otherwise a 10-minute max-age
+  // hides a build that was already deployed.
+  if(fresh)url+=(url.includes('?')?'&':'?')+'t='+Date.now();
+  const feed=await get(url);
   if(current!==request)return;
   data=feed;briefData=feed.brief;
   const cat=$('#category'),old=cat.value;cat.replaceChildren(el('option','ทุกหมวด'));cat.firstChild.value='';
@@ -111,9 +115,25 @@ for(const b of document.querySelectorAll('[data-tier]'))b.onclick=()=>{tier=b.da
 $('#search').addEventListener('input',render);$('#category').addEventListener('change',()=>{animate=true;render();});
 function update(){for(const b of document.querySelectorAll('[data-min]')){const active=Number(b.dataset.min)===minutes;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}for(const b of document.querySelectorAll('[data-tier]')){const active=b.dataset.tier===tier;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}}
 update();refresh();
-if(window.PRISM_STATIC){const note=$('#static-note');if(note){note.hidden=false;note.textContent='สแนปช็อตข้อมูล ณ '+window.PRISM_SNAPSHOT+' น. เวลาไทย, ไม่ใช่ฟีดสด, จัดทำเพื่อให้เปิดตรวจได้ทุกเวลา';}}
+function renderNote(){if(!window.PRISM_STATIC)return;const n=$('#static-note');if(n){n.hidden=false;n.textContent='สแนปช็อตข้อมูล ณ '+window.PRISM_SNAPSHOT+' น. เวลาไทย, ไม่ใช่ฟีดสด, ระบบสร้างใหม่ทุก 30 นาที';}}
+renderNote();
+// The page is still a snapshot, but it follows the deploy: when CI publishes a
+// new build, an open tab swaps to it without a reload.
+let build=window.PRISM_SNAPSHOT||null;
+async function followBuild(){
+ if(document.hidden||!window.PRISM_STATIC)return;
+ try{
+  const r=await fetch('static-config.js?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;
+  const m=(await r.text()).match(/PRISM_SNAPSHOT="([^"]+)"/);
+  if(!m||m[1]===build)return;
+  build=m[1];window.PRISM_SNAPSHOT=build;renderNote();
+  await refresh(true);
+ }catch(e){}
+}
 // Revalidate visible active notices once their cache/expiry limit passes.
 setInterval(()=>{if(!data||document.hidden)return;const now=Date.now();if(data.events.some(e=>e.sources.some(s=>s.alert?.state==='active'&&(now>=Date.parse(s.alert.expires)||now-Date.parse(s.alert.checked)>1800000))))refresh();},30000);
 // Pick up ordinary updates, scheduled alerts and source status without a manual reload.
 setInterval(()=>{if(!document.hidden)refresh();},300000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+setInterval(followBuild,120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();followBuild();}});

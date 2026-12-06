@@ -2,8 +2,9 @@
 
 Everything here is a draft. It must not claim users, quotes, metrics or testimonials
 that do not exist. Current honest status: working prototype with a **public demo
-link** (https://i-am-shadow01.github.io/PRISM/, a dated snapshot rebuilt daily from
-release-cleared sources), 0 human participants, 0 held-out human labels, and two
+link** (https://i-am-shadow01.github.io/PRISM/, a dated snapshot rebuilt every 30
+minutes and on every push from release-cleared sources), 0 human participants,
+0 held-out human labels, and two
 release-cleared content paths (TMD open data and CC BY-SA Wikipedia timelines).
 
 Thai recording script and slides: `docs/video-script-th.md`,

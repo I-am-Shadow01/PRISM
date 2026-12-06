@@ -1,27 +1,21 @@
 name: Refresh demo snapshot
 
-# The public demo is a real ingestion run, not a fixture. This publishes a fresh
-# one every morning (21:00 UTC = 04:00 ICT) and on demand. If any step fails the
-# previously published snapshot stays live, which is the safe failure mode.
+# The public demo is a real ingestion run, not a fixture. It rebuilds every
+# 30 minutes and on every push that changes what the site renders, so an open
+# tab can follow the deploy instead of showing a day-old snapshot. If any step
+# fails the previously published snapshot stays live, which is the safe failure
+# mode.
 
 on:
   schedule:
-    - cron: '0 21 * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
-  # A push that changes what the site renders should show up without waiting
-  # for 04:00. Vercel is not git-linked (that was what kept stealing the
-  # alias), so this workflow is the only path to production.
+  # Every push to main publishes. The team should not have to remember which
+  # paths count as "deployable": a push is the deploy. Vercel is not git-linked
+  # (that was what kept stealing the alias), so this workflow is the only path
+  # to production and it runs on any change.
   push:
     branches: [main]
-    paths:
-      - 'web/**'
-      - 'prism.py'
-      - 'engine.py'
-      - 'semantic.py'
-      - 'export_static.py'
-      - 'sources.demo.json'
-      - 'deploy/vercel_deploy.py'
-      - '.github/workflows/refresh-pages.yml'
 
 permissions:
   contents: write
@@ -56,12 +50,6 @@ jobs:
         run: python prism.py build --demo
       - name: Export the static site
         run: python export_static.py --out site
-      - name: Deploy to Vercel
-        if: env.VERCEL_TOKEN != ''
-        # The Vercel CLI silently loses the production alias when it dies part
-        # way through, so this goes through the REST API and then checks that
-        # the public domain actually serves the build it just made.
-        run: python -X utf8 deploy/vercel_deploy.py --dir site
       - name: Publish to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,3 +62,22 @@ jobs:
           git add -A
           git commit -q -m "Refresh demo snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+      # The canonical link is already published above, so a mirror failure can
+      # no longer take the demo down with it. It still turns the run red.
+      - name: Deploy to Vercel
+        id: vercel
+        if: env.VERCEL_TOKEN != ''
+        continue-on-error: true
+        # The Vercel CLI silently loses the production alias when it dies part
+        # way through, so this goes through the REST API and then proves the
+        # public domain serves this exact build, not merely something with the
+        # same title.
+        run: python -X utf8 deploy/vercel_deploy.py --dir site
+      - name: Warn when the mirror has no credentials
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::VERCEL_TOKEN is empty - skipped the Vercel mirror, Pages is still current"
+      - name: Fail the run when only the canonical link updated
+        if: steps.vercel.outcome == 'failure'
+        run: |
+          echo "::error::Pages is current but the Vercel mirror is stale - see the deploy log above"
+          exit 1

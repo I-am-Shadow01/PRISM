@@ -10,9 +10,9 @@
 - **snapshot ที่มีวันที่กำกับ** หน้าเว็บเขียนเองว่า “ไม่ใช่ฟีดสด”
 - สร้างจาก **8 แหล่งที่มีสิทธิ์เผยแพร่ชัดเจน** เท่านั้น (Wikimedia CC BY-SA 4.0,
   TMD Open Data Common G0, USGS public domain, EMSC CC BY 4.0)
-- **ลิงก์ GitHub Pages รีเฟรชเองทุกวัน 04:00 ICT** ด้วย
+- **ลิงก์ GitHub Pages รีเฟรชเองทุก 30 นาที** ด้วย
   `.github/workflows/refresh-pages.yml` ซึ่งรัน ingest จริง → build จริง → export
-  → push `gh-pages`
+  → push `gh-pages` → deploy Vercel; ทุก push เข้า `main` ก็รันทันทีเช่นกัน
 - ถ้าขั้นตอนใดล้มเหลว **snapshot เดิมยังอยู่** ไม่มีวันที่ลิงก์กลายเป็นหน้าว่าง
 
 ## Vercel: รีเฟรชเองทุกวันแล้ว
@@ -20,10 +20,11 @@
 **https://prism-khaki-three.vercel.app/** — เสิร์ฟไฟล์ชุดเดียวกับ GitHub Pages
 ผ่าน browser test ทั้ง desktop และ mobile
 
-ตั้งแต่ 6 ธ.ค. 2026 CI push ขึ้น Vercel เองทุกวันพร้อม Pages เพราะมี repo secret
-`VERCEL_TOKEN` แล้ว (token ชื่อ `prism-ci-github-actions`, scope เฉพาะโปรเจกต์
-`prism`, หมดอายุ 2027-12-06) ตรวจแล้วด้วย run `47675533303`:
-ทั้งสองโดเมนเสิร์ฟ snapshot `06/12/2026 23:51` ตรงกัน
+ตั้งแต่ 6 ธ.ค. 2026 CI build ใหม่ **ทุก 30 นาที และทุก push เข้า `main`** แล้ว deploy
+ขึ้นทั้ง Pages และ Vercel ใน run เดียวกัน (repo secret `VERCEL_TOKEN`, token ชื่อ
+`prism-ci-github-actions`, scope เฉพาะโปรเจกต์ `prism`, หมดอายุ 2027-12-06)
+หน้าเว็บที่เปิดค้างอยู่จะ poll `static-config.js` ทุก 2 นาที พอ build marker เปลี่ยน
+ก็ดึง feed ใหม่มาแสดงเองโดยไม่ต้อง reload
 
 **สิ่งที่เคยติด:** การสร้าง token ต้องยืนยันตัวตนด้วยรหัส 6 หลักจาก authenticator
 (2FA) ซึ่งคนเท่านั้นทำได้ ไม่ใช่ข้อจำกัดของแพ็กเกจ — พอสร้างเสร็จ ที่เหลือ CI
