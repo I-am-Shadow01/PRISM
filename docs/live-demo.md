@@ -1,7 +1,7 @@
 # Public demo — what the link is, and what it is not
 
 **Canonical (auto-refresh): https://i-am-shadow01.github.io/PRISM/**
-**Mirror (manual refresh): https://prism-khaki-three.vercel.app/**
+**Mirror (auto-refresh): https://prism-khaki-three.vercel.app/**
 
 ## สิ่งที่มันเป็น
 
@@ -15,13 +15,25 @@
   → push `gh-pages`
 - ถ้าขั้นตอนใดล้มเหลว **snapshot เดิมยังอยู่** ไม่มีวันที่ลิงก์กลายเป็นหน้าว่าง
 
-## Vercel: ใช้งานได้แล้ว แต่ต้องสั่งรีเฟรชเอง
+## Vercel: รีเฟรชเองทุกวันแล้ว
 
 **https://prism-khaki-three.vercel.app/** — เสิร์ฟไฟล์ชุดเดียวกับ GitHub Pages
-(snapshot `06/12/2026 19:00` ตรงกัน) ผ่าน browser test ทั้ง desktop และ mobile
+ผ่าน browser test ทั้ง desktop และ mobile
 
-ต่างจาก Pages ตรงที่ **ไม่มีตัวรีเฟรชอัตโนมัติ** เพราะบัญชีนี้สร้าง token ให้ CI
-ไม่ได้ (`vercel tokens create` ตอบ “Cannot create tokens for this app”)
+ตั้งแต่ 6 ธ.ค. 2026 CI push ขึ้น Vercel เองทุกวันพร้อม Pages เพราะมี repo secret
+`VERCEL_TOKEN` แล้ว (token ชื่อ `prism-ci-github-actions`, scope เฉพาะโปรเจกต์
+`prism`, หมดอายุ 2027-12-06) ตรวจแล้วด้วย run `47675533303`:
+ทั้งสองโดเมนเสิร์ฟ snapshot `06/12/2026 23:51` ตรงกัน
+
+**สิ่งที่เคยติด:** การสร้าง token ต้องยืนยันตัวตนด้วยรหัส 6 หลักจาก authenticator
+(2FA) ซึ่งคนเท่านั้นทำได้ ไม่ใช่ข้อจำกัดของแพ็กเกจ — พอสร้างเสร็จ ที่เหลือ CI
+ทำงานเองทั้งหมด ไม่ต้องมีคนสั่งอีก
+
+**ถ้า token หมดอายุหรือถูก revoke:** สร้างใหม่ที่
+<https://vercel.com/account/tokens> (scope = โปรเจกต์ `prism`) แล้ว
+`gh secret set VERCEL_TOKEN -R I-am-Shadow01/PRISM` — ขั้น Vercel ใน CI
+จะถูกข้ามอัตโนมัติถ้า secret ว่าง (`if: env.VERCEL_TOKEN != ''`) ลิงก์เดิมจะยัง
+เปิดได้ด้วย snapshot เก่า ไม่กลายเป็น 404
 
 ### ทำไมมันพังซ้ำ ๆ (สาเหตุจริง)
 
@@ -41,6 +53,10 @@
    ```
    (`PATCH` เปลี่ยน `productionBranch` ไม่ได้ — API ตอบ `should NOT have
    additional property link`)
+
+   **สถานะปัจจุบัน: link ถูกตัดออกแล้ว และ CI ไม่พึ่ง link นั้น** — ถ้าใครไป
+   เชื่อม Git ใน dashboard ใหม่ ต้องตั้ง Production Branch เป็น `gh-pages`
+   ก่อน ไม่งั้นอาการ 404 จะกลับมาทันที
 3. **`vercel deploy` บนเครื่องนี้ต่อ `api.vercel.com` ไม่ได้เลย** — `fetch failed`
    หรือ timeout ทุกครั้ง (ปัญหา Node/networking ของเครื่อง) และเมื่อมันล้มกลางทาง
    ก็ทิ้ง deployment เปล่าไว้ ทำให้เกิดอาการเดียวกับข้อ 2
@@ -51,13 +67,10 @@
    {"alias":"prism-khaki-three.vercel.app"}
    ```
 
-### ถ้าจะรีเฟรช Vercel ด้วยมือ
+### ถ้าจะรีเฟรช Vercel ด้วยมือ (ไม่จำเป็นแล้ว — ใช้เมื่อ CI ล่ม)
 
 ```powershell
-gh workflow run refresh-pages.yml --ref main     # ให้ Pages ได้ snapshot ใหม่ก่อน
-git archive --format=zip -o gh-pages.zip origin/gh-pages
-# แตกไฟล์ แล้ว:
-python -X utf8 deploy/vercel_deploy.py --dir <โฟลเดอร์ที่แตก>
+gh workflow run refresh-pages.yml --ref main     # รัน ingest → export → Vercel → gh-pages
 ```
 
 `deploy/vercel_deploy.py` อัปโหลดไฟล์ → สร้าง deployment → รอจน `READY` →
@@ -72,8 +85,9 @@ export — หน้า Vercel ที่ค้างหลายวันยั�
 
 ### ทำไม Pages ยังเป็นลิงก์หลัก
 
-เพราะมันรีเฟรชเองทุกวันโดยไม่ต้องมีใครสั่ง ส่วน Vercel ต้องมีคนสั่ง
-ถ้าวันส่งงานลิงก์ทั้งสองเปิดได้เหมือนกัน แต่ Pages คือลิงก์ที่ไม่ต้องดูแล
+เพราะมันเป็นที่เก็บต้นฉบับของ snapshot ที่ CI push ขึ้น (Vercel deploy จากไฟล์
+ชุดเดียวกันใน run เดียวกัน) และไม่ต้องพึ่ง token ของบัญชีใคร
+ถ้าวันส่งงานลิงก์ทั้งสองเปิดได้เหมือนกันและมีวันที่ตรงกัน
 
 ## สิ่งที่มันไม่ใช่
 
