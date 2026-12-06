@@ -1,17 +1,24 @@
 # Tier label agreement (AI-assisted, not human gold)
 
-- Items with all three labels: **104**
-- Unanimous: **73** (70.2%)
-- Three-way split (no majority): **1**
-- Fleiss' kappa over 104 fully-labelled items: **0.6494**
+- Annotators: `existing`, `gemma4-12b`, `prism-self-read`, `qwen3.5-9b`
+- Items labelled by all: **104**
+- Unanimous: **56** (53.8%)
+- No strict majority: **13**
+- Fleiss' kappa, all 4 raters, 104 items: **0.5596**
+- Fleiss' kappa excluding the tuning target, 104 items: **0.5558**
+
+The classifier's thresholds were tuned against `existing`, so the honest reference is **`prism-self-read`**, which was labelled after the tuning and from titles only.
 
 ## Pairwise agreement
 
 | Pair | n | Agree | Rate |
 | --- | --- | --- | --- |
 | existing~gemma4-12b | 104 | 85 | 81.7% |
+| existing~prism-self-read | 104 | 69 | 66.3% |
 | existing~qwen3.5-9b | 104 | 77 | 74.0% |
+| gemma4-12b~prism-self-read | 104 | 72 | 69.2% |
 | gemma4-12b~qwen3.5-9b | 104 | 87 | 83.7% |
+| prism-self-read~qwen3.5-9b | 104 | 73 | 70.2% |
 
 ## Tier distribution
 
@@ -20,17 +27,28 @@
 | existing | 48 | 46 | 10 |
 | gemma4-12b | 36 | 55 | 13 |
 | qwen3.5-9b | 33 | 62 | 9 |
-| silver majority | 36 | 56 | 11 |
+| prism-self-read | 26 | 57 | 21 |
+| silver majority | 31 | 51 | 9 |
 
-## Production classifier vs silver majority
+## Production classifier vs prism-self-read (out-of-tuning reference)
 
-n = 103, accuracy = **62.1%**
+n = 104, accuracy = **58.7%**
 
 | truth \ pred | A | B | C | recall |
 | --- | --- | --- | --- | --- |
-| A | 30 | 6 | 0 | 83% |
-| B | 26 | 30 | 0 | 54% |
-| C | 4 | 3 | 4 | 36% |
+| A | 25 | 1 | 0 | 96% |
+| B | 25 | 32 | 0 | 56% |
+| C | 11 | 6 | 4 | 19% |
+
+## Production classifier vs silver majority
+
+n = 91, accuracy = **64.8%**
+
+| truth \ pred | A | B | C | recall |
+| --- | --- | --- | --- | --- |
+| A | 27 | 4 | 0 | 87% |
+| B | 23 | 28 | 0 | 55% |
+| C | 3 | 2 | 4 | 44% |
 
 ## Production classifier vs existing
 

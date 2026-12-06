@@ -11,7 +11,7 @@ status. Status vocabulary:
 
 | Claim | Status | Evidence / caveat |
 |---|---|---|
-| PRISM groups and ranks Thai news headlines under a finite reading budget | MEASURED-SOFTWARE | `benchmark.py`, `data/benchmark.json`; 347 records → 303 events on 2026-12-05 |
+| PRISM groups and ranks Thai news headlines under a finite reading budget | MEASURED-SOFTWARE | `benchmark.py`, `data/benchmark.json`; current private snapshot 453 records → 395 events on 2026-12-06 (the 2026-12-05 snapshot was 347 → 303) |
 | The brief respects the selected budget | MEASURED-SOFTWARE | `browser_test.py` asserts summed cost ≤ 3/5/10/15 min; `test_invariants.py` adds 1,000 randomized budget checks (200 sets × 5 budgets) and 100 knapsack-vs-exhaustive comparisons; 43/43 tests pass. Evidence classes: `docs/invariants.md` |
 | Grouping is explainable and shows sources | MEASURED-SOFTWARE | Browser E2E opens evidence panel and original links; UI shows reason text; `test_invariants.py` checks `cluster()` partitions every input article exactly once across 50 randomized trials; quality is not proven |
 | Source links are http(s) and citations are reachable | MEASURED-SOFTWARE | `test_invariants.py` rejects javascript/data/file/userinfo URLs; `demo_test.py` resolves the first cited original (HTTP 200) |
@@ -35,10 +35,11 @@ status. Status vocabulary:
 | A 100× mobile speed-up was achieved | NOT MEASURED / not claimed | Measured 4.05× time and 8× API bytes; static text 2.9×; remaining time is RTT/render, not compressible payload |
 | Media RSS feeds are lawful to redistribute | BLOCKED | No reuse licence recorded; public demo must not assume it |
 | The classifier reaches macro-F1 0.6486 | AI-DIAGNOSTIC / superseded | 104 in-sample AI-labelled titles; thresholds tuned on the same set. Cross-validation returns 61–62%. Quote `docs/classification-eval-2026-12-06.md`, not this figure |
-| Three independent AI annotators agree on 70.2% of headlines (Fleiss κ 0.649) | AI-DIAGNOSTIC | `label_agreement.py`, `docs/evidence/agreement.json`; 104 items, Gemma 4 12B + Qwen 3.5 9B + existing labels. Not human gold |
-| The classifier reaches 62.1% accuracy against the silver majority | AI-DIAGNOSTIC | `docs/evidence/agreement.md`; 103 items; 68.3%/57.7%/63.5% against each annotator. Ceiling is the 70.2% annotator agreement, not 100% |
-| A public-impact item is never demoted to gossip | AI-DIAGNOSTIC | Zero A→C in every confusion matrix across all three annotators; A recall 81–88%. Measured on AI labels only |
-| Classification accuracy above 95% | NOT MEASURED / not achievable on current data | No human gold, 70.2% annotator ceiling, under-specified A/B boundary. `docs/classification-eval-2026-12-06.md` |
+| Four independent AI annotators agree unanimously on 53.8% of headlines (Fleiss κ 0.560) | AI-DIAGNOSTIC | `self_label.py`, `label_agreement.py`, `docs/evidence/agreement.json`; 104 items, Gemma 4 12B + Qwen 3.5 9B + existing labels + a title-only rule-following read. Not human gold |
+| The classifier reaches 58.7% against a read made after tuning | AI-DIAGNOSTIC | `docs/evidence/agreement.md`: out-of-tuning reference `prism-self-read`; 68.3% against the tuning target is not an accuracy figure. Tuned variant reaches 69.2% but drops A recall from 96% to 58% |
+| A public-impact item is never demoted to gossip | AI-DIAGNOSTIC | Zero A→C in every confusion matrix against all four annotators; A recall 96% against the independent read |
+| The classifier reduces noise | NOT MEASURED / contradicted | C recall is 19%: 11 of 21 low-value items on the independent read are promoted to A. Do not claim noise reduction |
+| Classification accuracy above 95% | NOT MEASURED / not achievable on current data | No human gold; four annotators agree on only 53.8%, and the A/B boundary is under-specified. `docs/classification-eval-2026-12-06.md` |
 | The classifier reduces noise by 80% | NOT MEASURED | No human noise measurement exists; do not claim |
 | PRISM saves 70% of reading time | NOT MEASURED | Harness exists, 0 participants; do not claim |
 | Comprehension is noninferior or better | NOT MEASURED | 0 participants; harness only |

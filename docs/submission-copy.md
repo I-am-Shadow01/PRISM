@@ -70,8 +70,8 @@ redistribution is not yet cleared.
 - 46/46 unit tests, desktop/mobile browser E2E, citation HTTP 200, outage fallback
 - ตรวจแหล่งซ้ำ 8 แหล่ง × 3 รอบ: 23/24 checks สำเร็จ (EMSC ตอบ 502 จากต้นทาง
   1 ครั้ง; 2 แหล่งว่างโดยชอบ)
-- ผู้ติดป้าย 3 ตัวเห็นตรงกัน 70.2% (Fleiss κ 0.649); classifier 62.1% เทียบเสียง
-  ส่วนใหญ่; **A→C = 0** ทุกการเปรียบเทียบ
+- ผู้ติดป้ายอิสระ 4 ตัวเห็นตรงกันทั้งสี่ 53.8% (Fleiss κ 0.560); classifier
+  58.7% เทียบการอ่านที่ทำหลัง tuning; A recall 96%, C recall 19%, **A→C = 0**
 - รายละเอียด: `docs/mobile-timing-2026-12-06.md`,
   `docs/source-coverage-2026-12-06.md`,
   `docs/classification-eval-2026-12-06.md`,

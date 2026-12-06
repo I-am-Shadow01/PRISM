@@ -30,7 +30,7 @@ their magnitude/region filters are PRISM choices, not official ratings.
 ```powershell
 python prism.py ingest --demo
 python prism.py build --demo
-python serve.py --demo
+python serve.py --demo --refresh-minutes 15
 # http://127.0.0.1:8769/
 ```
 

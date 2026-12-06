@@ -22,7 +22,11 @@ ANNOTATORS = {
     "existing": "data/diagnostic-labels.json",
     "gemma4-12b": "data/llm-labels-gemma4-12b.json",
     "qwen3.5-9b": "data/llm-labels-qwen3.5-9b.json",
+    "prism-self-read": "data/labels-self.json",
 }
+# The shipped classifier's thresholds were tuned against `existing`; that annotator
+# is a training target, not an independent reference.
+TUNING_SOURCE = "existing"
 
 
 def load_labels(path):
@@ -70,7 +74,7 @@ def fleiss_kappa(labels, ids):
 
 
 def majority(labels, ids):
-    """Majority tier per item plus a disputed flag for 3-way splits."""
+    """Majority tier per item; 'disputed' means no strict majority among the raters present."""
     names = sorted(labels)
     out = {}
     for i in ids:
@@ -78,7 +82,8 @@ def majority(labels, ids):
         if not votes:
             continue
         top, count = votes.most_common(1)[0]
-        out[i] = {"tier": top, "votes": dict(votes), "disputed": count == 1 and len(votes) > 1}
+        out[i] = {"tier": top, "votes": dict(votes),
+                  "disputed": count * 2 <= sum(votes.values())}
     return out
 
 
@@ -137,23 +142,31 @@ def main():
     silver = {i: votes[i]["tier"] for i in ids if not votes[i]["disputed"]}
 
     kappa, kappa_n = fleiss_kappa(labels, ids)
+    independent = {name: rows for name, rows in labels.items() if name != TUNING_SOURCE}
+    kappa_ind, kappa_ind_n = fleiss_kappa(independent, ids)
     preds = classifier_predictions()
+    reference = "prism-self-read"
 
     report = {
         "note": ("AI-assisted labels only. No human gold. Agreement bounds what any "
                  "accuracy claim can mean on this data."),
         "annotators": sorted(labels),
+        "outOfTuningReference": reference,
         "items": len(ids),
         "unanimous": len(agreed),
         "unanimousRate": round(len(agreed) / len(ids), 4) if ids else None,
         "disputed": len(disputed),
         "fleissKappa": kappa,
         "fleissKappaItems": kappa_n,
+        "fleissKappaIndependent": kappa_ind,
+        "fleissKappaIndependentItems": kappa_ind_n,
+        "fleissKappaIndependentRaters": sorted(independent),
         "pairwise": pairwise_agreement(labels),
         "labelCounts": {name: dict(Counter(rows[i] for i in ids)) for name, rows in labels.items()},
         "silverCounts": dict(Counter(silver.values())),
         "classifierVsSilver": score(preds, silver, ids),
         "classifierVsEach": {name: score(preds, rows, ids) for name, rows in labels.items()},
+        "classifierVsReference": score(preds, labels.get(reference, {}), ids),
         "disputedIds": disputed,
     }
 
@@ -176,14 +189,23 @@ def main():
 
 
 def render_markdown(report, votes):
+    raters = len(report["annotators"])
     lines = [
         "# Tier label agreement (AI-assisted, not human gold)",
         "",
-        f"- Items with all three labels: **{report['items']}**",
+        f"- Annotators: {', '.join(f'`{n}`' for n in report['annotators'])}",
+        f"- Items labelled by all: **{report['items']}**",
         f"- Unanimous: **{report['unanimous']}** ({report['unanimousRate']:.1%})",
-        f"- Three-way split (no majority): **{report['disputed']}**",
-        f"- Fleiss' kappa over {report['fleissKappaItems']} fully-labelled items: "
+        f"- No strict majority: **{report['disputed']}**",
+        f"- Fleiss' kappa, all {raters} raters, {report['fleissKappaItems']} items: "
         f"**{report['fleissKappa']}**",
+        f"- Fleiss' kappa excluding the tuning target, "
+        f"{report['fleissKappaIndependentItems']} items: "
+        f"**{report['fleissKappaIndependent']}**",
+        "",
+        f"The classifier's thresholds were tuned against `existing`, so the honest "
+        f"reference is **`{report['outOfTuningReference']}`**, which was labelled after "
+        f"the tuning and from titles only.",
         "",
         "## Pairwise agreement",
         "",
@@ -212,8 +234,14 @@ def render_markdown(report, votes):
             recall_text = f"{recall:.0%}" if recall is not None else "n/a"
             lines.append(f"| {tier} | {row['A']} | {row['B']} | {row['C']} | {recall_text} |")
 
+    reference = report["outOfTuningReference"]
+    if reference in report["classifierVsEach"]:
+        confusion_block(f"Production classifier vs {reference} (out-of-tuning reference)",
+                        report["classifierVsEach"][reference])
     confusion_block("Production classifier vs silver majority", report["classifierVsSilver"])
     for name in sorted(report["classifierVsEach"]):
+        if name == reference:
+            continue
         confusion_block(f"Production classifier vs {name}", report["classifierVsEach"][name])
 
     lines += [

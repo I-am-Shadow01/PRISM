@@ -100,6 +100,44 @@ It is treated as supplementary: retries were raised to four attempts with a 1 s
 per-host gate, and the demo asserts that the seven core sources connect while
 allowing EMSC to degrade to an honest "unavailable" row.
 
+## The Thai media feeds, measured
+
+The claim "Thai media has no reuse licence" is only half the story. The feeds also
+mostly do not work. `source_probe.py --candidates sources.media.probe.json` probed
+fourteen Thai outlets on 2026-12-06
+(`docs/evidence/media-probe.json`):
+
+| Feed | Result |
+| --- | --- |
+| Matichon | 50 items, same day |
+| Khaosod | 50 items, same day |
+| Prachachat | 30 items, same day |
+| Bangkok Post | 10 items, same day |
+| Blognone | 10 items, same day |
+| Prachatai | 10 items, 2 days old |
+| Nation Thailand | XML contains a DTD; refused by the hardened parser |
+| VOA Thai | reachable, 0 items |
+| Thai PBS, PPTV, Isra, Manager | HTTP 404 on the documented feed paths |
+| Thairath | TLS chain contains a self-signed certificate |
+| TNA (MCOT) | connection timeout |
+
+So **6 of 14 are alive and current**, and **none of the six carries a reuse
+licence**. That is the whole picture: the feeds exist and can be read, but they
+cannot be republished.
+
+PRISM therefore splits the two uses explicitly:
+
+- **Private research** (`sources.json`) ingests them for ranking and grouping work.
+  `bangkokpost` and `prachachat` were added today and verified live; the current
+  private snapshot is 453 records → 395 events. Nothing produced from these feeds
+  is published.
+- **Public demo** (`sources.demo.json`) serves only the eight release-cleared feeds.
+  A media feed must never appear there.
+
+Removing an unlicensed feed from the public demo is not a technicality. The
+competition rewards a product judges can open themselves, and a demo that
+republishes Matichon's headlines is the fastest way to lose that argument.
+
 ## Why 60 is not reachable
 
 Thailand's lawfully reusable, fresh, machine-readable news feeds number in the
@@ -107,12 +145,13 @@ single digits. The gap is not discovery effort — it is permission:
 
 - **Thai media has no reuse licence.** Matichon, Khaosod, Prachatai, Isra, Bangkok
   Post, The Nation, Thai PBS and TNA either state all rights reserved or say
-  nothing. RSS access is not a redistribution licence. Ingestion without a licence
-  is exactly what this project must not do.
+  nothing. RSS access is not a redistribution licence. Six of fourteen media feeds
+  are still alive and current (measured above), so the blocker is permission, not
+  availability — and ingestion without a licence is exactly what this project must
+  not do publicly.
 - **Government RSS is mostly broken or stale.** Of the agencies probed, only TMD's
   GDCatalog family is both current and explicitly open. Others 404, redirect,
-  return test data, or publish 2017 job notices.
-- **Open-data portals publish datasets, not news.** `data.go.th`'s 41 RSS-format
+  return test data, or publish 2017 job notices.- **Open-data portals publish datasets, not news.** `data.go.th`'s 41 RSS-format
   entries are local budget and procurement tables without publication dates.
 - **International open feeds rarely cover Thailand.** EONET and GDACS are lawful
   and genuinely empty over this region in the current window.

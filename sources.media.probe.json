@@ -1,0 +1,156 @@
+[
+  {
+    "id": "bangkokpost-topstories",
+    "publisher": "Bangkok Post",
+    "url": "https://www.bangkokpost.com/rss/data/topstories.xml",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": "https://www.bangkokpost.com/disclaimer",
+    "licenseVerified": false,
+    "note": "Public RSS. All rights reserved; no reuse licence. Fetching for private analysis is reading; republishing is not licensed."
+  },
+  {
+    "id": "nationthailand-rss",
+    "publisher": "The Nation Thailand",
+    "url": "https://www.nationthailand.com/rss",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "thaipbs-rss",
+    "publisher": "Thai PBS",
+    "url": "https://www.thaipbs.or.th/rss/news",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public broadcaster RSS. No reuse licence recorded."
+  },
+  {
+    "id": "prachatai-rss",
+    "publisher": "Prachatai",
+    "url": "https://prachatai.com/rss",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Independent outlet, CC-licensed articles per site terms; feed-level reuse not confirmed."
+  },
+  {
+    "id": "matichon-feed",
+    "publisher": "Matichon",
+    "url": "https://www.matichon.co.th/feed",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "khaosod-feed",
+    "publisher": "Khaosod",
+    "url": "https://www.khaosod.co.th/feed",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "thairath-rss",
+    "publisher": "Thairath",
+    "url": "https://www.thairath.co.th/rss/news",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "pptv-rss",
+    "publisher": "PPTV HD36",
+    "url": "https://www.pptvhd36.com/rss/news",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "isranews-rss",
+    "publisher": "Isra News",
+    "url": "https://www.isranews.org/rss",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "prachachat-feed",
+    "publisher": "Prachachat Business",
+    "url": "https://www.prachachat.net/feed",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "blognone-feed",
+    "publisher": "Blognone",
+    "url": "https://www.blognone.com/node/feed",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://www.blognone.com/about",
+    "licenseVerified": false,
+    "note": "Tech outlet; site content is CC BY-SA but the licence applies to articles, and feed-level reuse should be confirmed before publishing."
+  },
+  {
+    "id": "tna-feed",
+    "publisher": "TNA (MCOT)",
+    "url": "https://www.tna.mcot.net/feed",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "State news agency RSS. No reuse licence recorded."
+  },
+  {
+    "id": "mgronline-rss",
+    "publisher": "Manager Online",
+    "url": "https://mgronline.com/rss",
+    "kind": "rss",
+    "freshHours": 72,
+    "license": null,
+    "licenseUrl": null,
+    "licenseVerified": false,
+    "note": "Public RSS. No reuse licence recorded."
+  },
+  {
+    "id": "voathai-rss",
+    "publisher": "VOA Thai",
+    "url": "https://www.voathai.com/api/zq$omekvi_",
+    "kind": "rss",
+    "freshHours": 168,
+    "license": "VOA public domain (US government work)",
+    "licenseUrl": "https://www.voanews.com/p/6788.html",
+    "licenseVerified": false,
+    "note": "VOA material is generally public domain, but this feed was previously measured stale (newest item March 2025)."
+  }
+]

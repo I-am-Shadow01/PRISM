@@ -2,146 +2,154 @@
 
 What was asked: raise tier-classification accuracy above 95%.
 
-What the measurements show: **95% is not a reachable number on the data that
-exists.** The three-way A/B/C task has an agreement ceiling of about 70% among
-three independent AI annotators, and the shipped classifier sits at that ceiling.
-This document reports the measurements, explains why the ceiling is where it is,
-and states what would actually be needed to claim 95%.
+What the measurements show: **95% is not reachable on the data that exists**, and
+the reason is not model capacity. Four independent readers agree on only 53.8% of
+104 headlines, so there is no reference against which a 95% figure could mean
+anything.
 
-Reproduce with:
+This document reports the measurements honestly, including a held-out reading of
+PRISM's own that was made *after* the classifier was tuned.
+
+Reproduce:
 
 ```
+python -X utf8 self_label.py            # writes data/labels-self.json
 python -X utf8 label_agreement.py --json docs/evidence/agreement.json \
                                   --markdown docs/evidence/agreement.md
 ```
 
 ## What is being measured
 
-104 headlines from `data/baseline-events.json`. Three independent labellers:
+104 headlines from `data/baseline-events.json`, four labellers:
 
 | Labeller | Kind | A | B | C |
 | --- | --- | --- | --- | --- |
-| `existing` | AI-assisted, used to tune the shipped classifier | 48 | 46 | 10 |
-| `gemma4-12b` | Local LLM, Gemma 4 12B, temperature 0 | 36 | 55 | 13 |
-| `qwen3.5-9b` | Local LLM, Qwen 3.5 9B, temperature 0 | 33 | 62 | 9 |
+| `existing` | AI-assisted, and the target the thresholds were tuned against | 48 | 46 | 10 |
+| `gemma4-12b` | Local LLM, temperature 0 | 36 | 55 | 13 |
+| `qwen3.5-9b` | Local LLM, temperature 0 | 33 | 62 | 9 |
+| `prism-self-read` | Careful title-only read under a written rule, **after** tuning | 26 | 57 | 21 |
 
-**None of these is human ground truth.** There are zero human-labelled items in
-this project. Every figure below is agreement between AI annotators.
+**None of these is human gold.** There are zero human-labelled items in this
+project.
 
-## Result 1 — the annotators disagree on 30% of headlines
+`prism-self-read` matters because it is the only labeller that was not available
+when the thresholds were chosen. Measuring against `existing` is measuring the
+tuning target, which is why the 68.3% figure that used to be quoted was
+misleading.
+
+## Result 1 — four readers agree on half the headlines
 
 | Measure | Value |
 | --- | --- |
-| All three agree | 73 / 104 (70.2%) |
-| Three-way split, no majority | 1 |
-| Fleiss' kappa (3 raters, 104 items) | **0.649** |
+| Unanimous, all four | 56 / 104 (53.8%) |
+| No strict majority | 13 |
+| Fleiss' kappa, four raters | **0.560** |
+| Fleiss' kappa, excluding the tuning target | 0.556 |
 
-Pairwise agreement:
+Pairwise agreement spans 66–84%:
 
 | Pair | Agreement |
 | --- | --- |
+| gemma4-12b ~ qwen3.5-9b | 83.7% |
 | existing ~ gemma4-12b | 81.7% |
 | existing ~ qwen3.5-9b | 74.0% |
-| gemma4-12b ~ qwen3.5-9b | 83.7% |
+| prism-self-read ~ qwen3.5-9b | 70.2% |
+| gemma4-12b ~ prism-self-read | 69.2% |
+| existing ~ prism-self-read | 66.3% |
 
-κ = 0.649 is "substantial" agreement, not near-perfect. Two capable models reading
-the same headline reach different tiers roughly one time in six.
+The two LLM annotators agree most with each other and least with a careful
+human-style rule-following read. That gap is the definition problem: "clear public
+consequence" is a judgement, and the two models share a bias toward calling things
+A that a stricter rule does not.
 
-The disagreement is structured, and it is almost entirely the A/B boundary:
-Gemma and Qwen agree on C items far more reliably than on whether an item carries
-a concrete public consequence. That is a definition problem, not a model problem.
+Tier distribution shows the same thing. The independent readers assign C to 13, 9
+and 21 items respectively; `existing` assigns C to 10.
 
-## Result 2 — the shipped classifier sits at the ceiling, not above it
-
-Against the silver majority (majority of the three, 103 items with a majority):
+## Result 2 — the classifier against an out-of-tuning read
 
 | Truth \ predicted | A | B | C | Recall |
 | --- | --- | --- | --- | --- |
-| A (36) | 30 | 6 | 0 | **83%** |
-| B (56) | 26 | 30 | 0 | 54% |
-| C (11) | 4 | 3 | 4 | 36% |
+| A (26) | 25 | 1 | 0 | **96%** |
+| B (57) | 25 | 32 | 0 | 56% |
+| C (21) | 11 | 6 | 4 | **19%** |
 
-**Accuracy 62.1%.** Against each annotator individually: 68.3% (existing), 57.7%
-(Gemma), 63.5% (Qwen).
+**Accuracy 58.7%.** For reference, always predicting B scores 54.8% on this
+reference, so the classifier adds about four points.
 
-Two things matter more than the headline number:
+The error profile is the important part:
 
-- **A→C suppression is zero.** In every comparison, against every annotator, no
-  public-impact item was ever demoted to gossip. The classifier's errors are
-  over-inclusion — it promotes B items to A — never under-inclusion of A. For a
-  brief that must not hide a warning, that is the correct failure direction.
-- **The B/C boundary is barely learned.** B recall 54%, C recall 36%. The
-  classifier is, in effect, an A-detector with a weak fallback.
+- **It does not miss warnings.** A recall 96%, and **A→C = 0**: no public-impact
+  item was demoted to gossip, against any of the four readers.
+- **It over-promotes noise.** 11 of 21 C items are labelled A. Promotional,
+  celebrity and engagement content ("celebrity brand collaboration", "restaurant
+  opening", "horoscope column") matches the A prototypes and lands in the brief.
+- **The C boundary is barely learned.** C recall 19%. The classifier is effectively
+  a two-class A-detector with a B fallback.
 
-## Result 3 — baselines and alternatives, all measured
+For a product whose promise is a *finite attention budget*, over-promotion is the
+expensive failure: it spends the reader's three minutes on content they did not
+need, while a missed warning costs them information they did.
 
-| Approach | Accuracy vs silver | Note |
-| --- | --- | --- |
-| Always predict B | 54.4% | The trivial baseline |
-| Shipped prototype classifier | 62.1% | What is deployed |
-| Prototype thresholds, tuned by 5-fold CV | 61.2% | Tuning does not help |
-| kNN on E5 embeddings (leave-one-out) | **70.9%** | Best measured |
-| Binary A-vs-rest, tuned, 5-fold CV | 73.8% | Base rate 65.0% |
-| Binary C-vs-rest, tuned, 5-fold CV | 92.2% | Base rate 89.3% |
+## Result 3 — the A-recall trade-off, measured
 
-Two readings:
+Tuning the A/B threshold on the three other annotators (never on `prism-self-read`)
+gives `tab = 0.025` instead of `0`:
 
-1. The 70.9% kNN figure is essentially the 70.2% unanimity rate. **The classifier
-   has reached the label ceiling.** Further modelling effort cannot move the
-   number, because the remaining 30% is annotator disagreement rather than error.
-2. The binary decompositions look strong only because the classes are imbalanced.
-   C-vs-rest at 92.2% against an 89.3% base rate is +3 points. Collapsing the task
-   does not create accuracy.
+| Setting | Accuracy vs silver-3 | Accuracy vs held-out read | A recall | C recall | A→C |
+| --- | --- | --- | --- | --- | --- |
+| Shipped (`tc .035`, `tab 0`) | 62.1% | **58.7%** | **96%** | 19% | 0 |
+| Tuned on the other three (`tab .025`) | 70.9% | **69.2%** | **58%** | 19% | 0 |
 
-The earlier development figure of ~71% (macro-F1 0.6486 against `existing`) was
-in-sample: those thresholds were selected on the same 104 labels. Cross-validation
-returns it to 61–62%. The higher number should not be quoted.
+The tuned setting genuinely generalises — it was never fitted to the held-out read,
+and it gains 10.6 points there. But the gain comes almost entirely from pushing A
+items down to B: **11 of 26 public-impact headlines lose their priority**. In a
+four-card brief that is the difference between a flood warning appearing and not.
 
-## Why 95% cannot be claimed
+The shipped setting is therefore kept deliberately. It is not the more accurate
+classifier; it is the one that fails in the safer direction. That choice is
+recorded here so it is not mistaken for an oversight.
 
-Three independent reasons, any one of which is sufficient:
+## Result 4 — what 95% would require
 
-1. **No gold labels.** Accuracy is defined against a reference. The only references
-   available are AI annotators that disagree with each other on 30% of items, so
-   "95% accurate" has no referent.
-2. **The ceiling is ~70%.** Where annotators split, no prediction can be scored as
-   simply right or wrong. A classifier cannot exceed the agreement of the labels it
-   is scored against.
-3. **The taxonomy is under-specified.** "Clear public consequence" is a judgement
-   call. Gemma and Qwen apply it differently, and the shipped prototypes encode a
-   third reading.
+Three independent reasons the number cannot be produced today:
 
-A 95% figure would require roughly 1,000 human-labelled items with two independent
-reviewers and adjudication, a rubric with countable decision rules rather than
-adjectives, and a held-out split frozen before any tuning.
+1. **No gold labels.** Accuracy needs a reference. The best available references
+   disagree with each other on 46% of items.
+2. **The ceiling is agreement, not 100%.** Where four readers split, no prediction
+   can be scored as simply right or wrong.
+3. **The taxonomy is under-specified.** The disagreement concentrates on A/B and on
+   what counts as C, not on anything a better model would fix.
 
-## What is defensibly claimed today
+A 95% claim would need roughly 1,000 human-labelled items, two independent
+reviewers plus adjudication, a rubric with countable decision rules, and a
+held-out split frozen before any tuning.
 
-These hold across every comparison above and are safe to state:
+## What is defensibly claimed
 
-- **Zero A→C suppression.** No public-impact item was demoted to gossip in any
-  measurement.
-- **A recall 83%** against the silver majority; 81–88% against each annotator.
-- **Latency**: full build of 26 articles into 17 events takes ~1.7 s on CPU.
+- **Zero A→C suppression** against every reader, every setting measured.
+- **A recall 96%** against the independent read; 81–88% against the others.
+- **Build latency** ~1.7 s for 26 articles into 17 events on CPU.
 - **Cost**: zero paid inference; all labelling ran on local models.
 
-These do not hold and must not be stated:
+These must not be claimed:
 
-- Any accuracy figure above ~71%.
+- Any accuracy figure above ~71%, or any figure without naming its reference.
 - Any comparison to human judgement.
-- Any claim that the classifier understands the news rather than matching
-  character n-grams and embeddings against hand-written prototypes.
+- That the classifier reduces noise — the measured C recall is 19%.
 
 ## The next experiment worth running
 
-The disagreement is concentrated on A/B, and the rubric uses adjectives where it
-needs tests. A tightened rubric would replace "clear public consequence" with
-countable rules — does the item change what an ordinary person outside the story
-must do, avoid, pay, or know to stay safe — plus explicit tie-breaks for single
-arrests, forecasts, and celebrity news.
+The bottleneck is C, and it is a prototype-coverage problem rather than a model
+problem. C prototypes currently describe gossip, horoscopes and engagement bait;
+they do not describe promotional, corporate-event or celebrity-merchandise content,
+which is exactly what leaks into A.
 
-If three annotators using that rubric agree materially better than 70%, the rubric
-was the problem and the ceiling rises. If they do not, the labels are intrinsically
-noisy at this granularity and the product should present tiers as a ranking signal
-rather than a verdict. Either outcome is worth knowing, and neither requires a
-human panel to measure.
+Adding C prototypes for those categories is a targeted change that should raise C
+recall without touching the A boundary. It needs a fresh held-out read afterwards,
+because `prism-self-read` has now been used once and is no longer clean for this
+purpose.
+
+The second experiment is the rubric. Replacing "clear public consequence" with
+countable tests, and giving explicit tie-breaks for single arrests, forecasts and
+celebrity news, would tell us whether the 53.8% agreement is a definition failure
+or an intrinsic ceiling.

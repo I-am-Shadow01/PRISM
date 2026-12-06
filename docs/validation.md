@@ -9,8 +9,9 @@ historical rather than repeated as current evidence.
 
 `python prism.py ingest` against the configured feeds produced:
 
-- 347 retained metadata records from 8 configured sources; 6 sources connected.
-- 303 semantic events: A 191 / B 103 / C 9; 39 events contain more than one source.
+- 453 retained metadata records from 10 configured sources; 9 sources connected
+  (Isra returns no usable items).
+- 395 semantic events: A 238 / B 148 / C 9; 43 events contain more than one source.
 - 5 source families have at least one retained article: Matichon, Khaosod,
   Prachatai, TMD CAP (private research only) and TMD open-data daily forecast.
 - Isra returned an empty RSS channel; Thailand.go.th returned only stale

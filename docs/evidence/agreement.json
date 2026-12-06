@@ -3,29 +3,53 @@
   "annotators": [
     "existing",
     "gemma4-12b",
+    "prism-self-read",
     "qwen3.5-9b"
   ],
+  "outOfTuningReference": "prism-self-read",
   "items": 104,
-  "unanimous": 73,
-  "unanimousRate": 0.7019,
-  "disputed": 1,
-  "fleissKappa": 0.6494,
+  "unanimous": 56,
+  "unanimousRate": 0.5385,
+  "disputed": 13,
+  "fleissKappa": 0.5596,
   "fleissKappaItems": 104,
+  "fleissKappaIndependent": 0.5558,
+  "fleissKappaIndependentItems": 104,
+  "fleissKappaIndependentRaters": [
+    "gemma4-12b",
+    "prism-self-read",
+    "qwen3.5-9b"
+  ],
   "pairwise": {
     "existing~gemma4-12b": {
       "n": 104,
       "agree": 85,
       "rate": 0.8173
     },
+    "existing~prism-self-read": {
+      "n": 104,
+      "agree": 69,
+      "rate": 0.6635
+    },
     "existing~qwen3.5-9b": {
       "n": 104,
       "agree": 77,
       "rate": 0.7404
     },
+    "gemma4-12b~prism-self-read": {
+      "n": 104,
+      "agree": 72,
+      "rate": 0.6923
+    },
     "gemma4-12b~qwen3.5-9b": {
       "n": 104,
       "agree": 87,
       "rate": 0.8365
+    },
+    "prism-self-read~qwen3.5-9b": {
+      "n": 104,
+      "agree": 73,
+      "rate": 0.7019
     }
   },
   "labelCounts": {
@@ -43,45 +67,50 @@
       "A": 33,
       "B": 62,
       "C": 9
+    },
+    "prism-self-read": {
+      "B": 57,
+      "C": 21,
+      "A": 26
     }
   },
   "silverCounts": {
-    "B": 56,
-    "A": 36,
-    "C": 11
+    "B": 51,
+    "A": 31,
+    "C": 9
   },
   "classifierVsSilver": {
-    "n": 103,
-    "accuracy": 0.6214,
+    "n": 91,
+    "accuracy": 0.6484,
     "confusionTruthToPred": {
       "A": {
-        "A": 30,
-        "B": 6,
+        "A": 27,
+        "B": 4,
         "C": 0
       },
       "B": {
-        "A": 26,
-        "B": 30,
+        "A": 23,
+        "B": 28,
         "C": 0
       },
       "C": {
-        "A": 4,
-        "B": 3,
+        "A": 3,
+        "B": 2,
         "C": 4
       }
     },
     "perClass": {
       "A": {
-        "support": 36,
-        "recall": 0.8333
+        "support": 31,
+        "recall": 0.871
       },
       "B": {
-        "support": 56,
-        "recall": 0.5357
+        "support": 51,
+        "recall": 0.549
       },
       "C": {
-        "support": 11,
-        "recall": 0.3636
+        "support": 9,
+        "recall": 0.4444
       }
     }
   },
@@ -190,9 +219,91 @@
           "recall": 0.4444
         }
       }
+    },
+    "prism-self-read": {
+      "n": 104,
+      "accuracy": 0.5865,
+      "confusionTruthToPred": {
+        "A": {
+          "A": 25,
+          "B": 1,
+          "C": 0
+        },
+        "B": {
+          "A": 25,
+          "B": 32,
+          "C": 0
+        },
+        "C": {
+          "A": 11,
+          "B": 6,
+          "C": 4
+        }
+      },
+      "perClass": {
+        "A": {
+          "support": 26,
+          "recall": 0.9615
+        },
+        "B": {
+          "support": 57,
+          "recall": 0.5614
+        },
+        "C": {
+          "support": 21,
+          "recall": 0.1905
+        }
+      }
+    }
+  },
+  "classifierVsReference": {
+    "n": 104,
+    "accuracy": 0.5865,
+    "confusionTruthToPred": {
+      "A": {
+        "A": 25,
+        "B": 1,
+        "C": 0
+      },
+      "B": {
+        "A": 25,
+        "B": 32,
+        "C": 0
+      },
+      "C": {
+        "A": 11,
+        "B": 6,
+        "C": 4
+      }
+    },
+    "perClass": {
+      "A": {
+        "support": 26,
+        "recall": 0.9615
+      },
+      "B": {
+        "support": 57,
+        "recall": 0.5614
+      },
+      "C": {
+        "support": 21,
+        "recall": 0.1905
+      }
     }
   },
   "disputedIds": [
-    "46d75b4c3aefa99a5835"
+    "06b191b8898a0bb406b0",
+    "18b2754ffce786a85498",
+    "35200e1934bd01ec8c03",
+    "40be3c7c6f9b36e51b60",
+    "46d75b4c3aefa99a5835",
+    "6301218c1ae737ae9c2b",
+    "6846019e50e6f047a91b",
+    "6a2f20e4977b31961b33",
+    "80f73ae7f3bd7e4ba6b6",
+    "9fdd6c60f75d69f54d84",
+    "ad3cc5734056a4cdf6d8",
+    "be743dd5b02045ec6396",
+    "fdf2c0cc065d25bedd2b"
   ]
 }

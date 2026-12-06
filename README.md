@@ -36,10 +36,14 @@ Release-cleared demo (separate data directory; private research data untouched):
 ```
 python prism.py ingest --demo
 python prism.py build --demo
-python serve.py --demo
+python serve.py --demo --refresh-minutes 15
 ```
 
-Optional refresh: `python serve.py --refresh-minutes 15`.
+`--refresh-minutes 15` is the minimum and is what makes the demo live: a background
+worker re-runs ingest and build every 15 minutes, and every request re-derives
+alert state, freshness and ordering from the stored timestamps. Without the flag the
+server serves the snapshot as-is. Ingestion itself is always live - every source in
+the registry is fetched on each run; nothing is a committed fixture.
 Study harness: http://127.0.0.1:8769/study.html (voluntary; local export only).
 Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.html
 (requires a reviewed packet; no packet is committed).
@@ -57,17 +61,19 @@ python benchmark.py --runs 3          # latency + ranking-proxy output
 python diagnostic.py                  # AI-assisted development diagnostic
 ```
 
-Current measured state (2026-12-05): 347 retained records, 8 configured sources,
-303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
-three 3-run batches, 5-minute brief 0.011–0.016 s, 46/46 tests, desktop/mobile
-browser checks pass. Mobile payload measured 2026-12-06: 589,386 → 73,680
+Current measured state (2026-12-06): 453 retained records, 10 configured sources
+(9 connected), 395 semantic events (A 238 / B 148 / C 9) with 43 multi-source
+events, warm build 5.7 s, 46/46 tests, desktop/mobile browser checks pass. The
+2026-12-05 fixture was 347 records / 303 events; reports dated that day describe
+that snapshot. Mobile payload measured 2026-12-06: 589,386 → 73,680
 bytes gzip (8.0×); median first card 13,679 → 3,375 ms (4.05×) at 400 kbps/400 ms
 CDP emulation. Release-cleared demo: 26 records → 17 events, 8 feeds from 4
 publishers, 3-minute brief = 4 events / 180 s; repeated live source check 23/24
-(EMSC returns 502 upstream about one run in four). Tier labels are AI-assisted:
-three annotators agree on 70.2% of 104 headlines (Fleiss κ 0.649), the shipped
-classifier scores 62.1% against their majority, and no public-impact item was ever
-demoted to gossip. These are software measurements, not human evidence. See
+(EMSC returns 502 upstream about one run in four). Tier labels are AI-assisted and
+genuinely ambiguous: four independent readers agree unanimously on 53.8% of 104
+headlines (Fleiss κ 0.560). Against the one reading made after tuning, the shipped
+classifier scores 58.7%, with A recall 96%, C recall 19% and **zero** public-impact
+items demoted to gossip. These are software measurements, not human evidence. See
 `docs/validation.md`, `docs/benchmark-2026-12-05.md`,
 `docs/mobile-timing-2026-12-06.md`, `docs/source-coverage-2026-12-06.md`,
 `docs/classification-eval-2026-12-06.md`,

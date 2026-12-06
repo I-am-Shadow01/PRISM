@@ -18,6 +18,26 @@
     "parserVersion": 1
   },
   {
+    "id": "bangkokpost",
+    "publisher": "Bangkok Post",
+    "type": "media",
+    "url": "https://www.bangkokpost.com/rss/data/topstories.xml",
+    "usage": "Metadata-only private prototype; all rights reserved, no reuse licence. Verified live 2026-12-06 (10 items, same day). Must never be served in the public demo",
+    "method": "RSS",
+    "researchOnly": true,
+    "parserVersion": 1
+  },
+  {
+    "id": "prachachat",
+    "publisher": "ประชาชาติธุรกิจ",
+    "type": "media",
+    "url": "https://www.prachachat.net/feed",
+    "usage": "Metadata-only private prototype; no reuse licence recorded. Verified live 2026-12-06 (30 items, same day). Must never be served in the public demo",
+    "method": "RSS",
+    "researchOnly": true,
+    "parserVersion": 1
+  },
+  {
     "id": "prachatai",
     "publisher": "ประชาไท",
     "type": "media",

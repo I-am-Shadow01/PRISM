@@ -167,7 +167,7 @@ accumulated success rate.
 - No formal verification or exhaustive search over real data.
 - No held-out human evaluation, comprehension or time-saving result (0
   participants; 0 human labels).
-- No scale proof: pairwise grouping is quadratic; 303 events is the tested size.
+- No scale proof: pairwise grouping is quadratic; 395 events is the tested size.
 - No CAP signature validation or production security certification.
 - No guarantee that external sources remain live, unchanged or lawfully
   reusable; demo licensing is a recorded snapshot, not a perpetual grant.
