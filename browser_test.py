@@ -1,6 +1,5 @@
 """Local end-to-end smoke with actual ingested data. No human-study claim."""
 import json, subprocess, sys, time, urllib.request, re
-from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from prism import ROOT,DATA
 BASE="http://127.0.0.1:8769"

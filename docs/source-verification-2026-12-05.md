@@ -85,3 +85,35 @@ Genuinely release-cleared candidates: **1** — TMD's GDCatalog datasets served 
 - **Parser defects to fix before any TMD RSS use:** colon-offset `pubDate` (`+07:00`) yields a missing date; earthquake feed has no link/date fields at all.
 - **Stale feeds:** `thailand` (Sep 8) and `tmd-warning-news` (Apr 2025) are not usable as freshness sources.
 - **Licensing caveat:** G0/Open Data Common imposes no attribution, but PRISM should still display the publisher for user trust. DGA platform terms do not override the SOC/DDC "Other/none" record fields without confirmation.
+
+## Addendum — 2026-12-06: Wikipedia timelines cleared for the demo
+
+This addendum does not retroactively change the 2026-12-05 verdicts above. It
+records a new reuse path used only by the separate demo registry.
+
+- **Wikimedia Terms of Use** — https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use.
+  Observed text: text submitted to Wikimedia projects is licensed under
+  **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**
+  (and GFDL; reusers may comply with either). The Terms also require attribution
+  and note that reusers are responsible for lawful reuse.
+- **Thai Wikipedia page** `ประเทศไทยใน พ.ศ. 2569` —
+  `https://th.wikipedia.org/w/api.php?action=parse&page=...&prop=text|revid`.
+  Observed 2026-12-06: HTTP 200, revision `13450102`, 13 usable December items,
+  each with a cited external source. The page is live and community-edited;
+  revisions change during the day. The adapter pins the revision in every row URL
+  (`oldid=...`) and extracts up to three cited originals.
+- **English Wikipedia page** `2026 in Thailand` — revision `1389422155`, one usable
+  December item on 2026-12-06. The adapter only allows the `th.wikipedia.org` and
+  `en.wikipedia.org` API hosts and the `action=parse` endpoint.
+- **Reuse implemented:** summary text is shortened; the UI credits the publisher,
+  links the licence, links the pinned revision, and says the text was summarised
+  and shortened. Cited articles are linked, not copied.
+- **Operational caveat:** a live wiki page can be edited or deleted after
+  ingestion. The cached snapshot still serves with its real age; this is not a
+  guarantee of future availability. The page must be re-checked before recording
+  the final video.
+
+Release-cleared demo verdict: **Thai/English Wikipedia timeline text (CC BY-SA
+4.0) + TMD open data (Open Data Common G0)** are usable with attribution. Media
+RSS, TMD CAP RSS and the earlier candidates remain **not cleared** for public
+redistribution.

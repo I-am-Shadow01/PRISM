@@ -17,3 +17,12 @@ nav{margin:14px 0 8px}.toolbar{margin:8px 0;gap:8px}.notice{margin:8px 0}
 #study select{width:100%;font:inherit;padding:8px;border:1px solid #b9c9bf;border-radius:8px;background:#fff}
 .study-list{display:grid;gap:5px}.study-row{display:grid;gap:3px;border-bottom:1px solid #dce1d8;padding:9px 0;font-size:13px}.study-row span,.study-row small{color:#58706b;font-size:12px}
 @media(max-width:600px){.mast{height:50px}.brand{font-size:19px}.intro{padding:16px 0 10px;grid-template-columns:1fr;gap:0}.intro h1{font-size:27px;line-height:1.18}.intro .lead{font-size:13px;line-height:1.4;margin:6px 0}.intro .eyebrow{font-size:10px}.budget{padding:12px;gap:8px}.budget h2{font-size:16px}.budget p{margin:2px 0}.options{gap:5px}.options button,nav button{padding:7px 10px;font-size:12px}.metrics{gap:5px;margin-top:8px}.metric{padding:6px 8px}.metric strong{font-size:19px}.toolbar{flex-wrap:nowrap;align-items:end}.toolbar .search-label{flex-basis:0;min-width:0;flex:2}.toolbar label{flex:1;min-width:0}.toolbar input,.toolbar select{font-size:12px;padding:8px}.notice{font-size:11px}.feed-head h2{font-size:17px}}
+
+/* Provenance and licence details for release-cleared sources */
+.summary-text{color:#3f544d;font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+.citations{margin:8px 0;padding:8px 10px;background:#f2f6f0;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
+.citations strong{display:block;margin-bottom:4px;color:#285849}
+.citations a{display:block;margin:2px 0}
+.licence{font-size:11px;color:#58706b;margin:6px 0}
+.event .attribution .quiet{display:inline;font-size:11px}
+.evidence li{overflow-wrap:anywhere}

@@ -3,12 +3,11 @@ Not a human-annotated or independently held-out benchmark.
 """
 import json
 from collections import Counter
-from pathlib import Path
 import time
 import hashlib
 import itertools
 from engine import tier_from_scores,MERGE_THRESHOLD
-from prism import ROOT,DATA,cluster,classify,grams,cosine,PROTOTYPES
+from prism import DATA,classify,PROTOTYPES
 from semantic import Encoder
 import numpy as np
 

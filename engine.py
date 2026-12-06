@@ -2,10 +2,8 @@
 import hashlib
 import sqlite3
 import datetime as dt
-import math
-from collections import Counter
 import numpy as np
-from prism import DATA, PROTOTYPES, grams, cosine, parse_date, classify, alert_key, reference_key
+from prism import DATA, PROTOTYPES, grams, cosine, alert_key, reference_key
 from semantic import Encoder, REV
 
 MODEL = "multilingual-e5-small-q8:" + REV
@@ -180,7 +178,7 @@ def build(articles):
         cost=max(30,min(75,round(25+len(first["title"])*.18+5*min(len(group),4))))
         event={"id":first["id"],"title":first["title"],"tier":tier,"score":round(utility,2),
                "reason":reason,"costSeconds":cost,"minutes":round(cost/60,2),"sources":[rows[i] for i in group],
-               "published":first["published"],"fresh":relevant,"categories":topics,
+               "published":first["published"],"datePrecision":first.get("datePrecision"),"fresh":relevant,"categories":topics,
                "uncertainty":"จัดกลุ่มและจำแนกจากพาดหัว ไม่ได้ตรวจสอบเนื้อหาหรือความจริงของข้อกล่าวอ้าง",
                "related":[]}
         events.append(event)

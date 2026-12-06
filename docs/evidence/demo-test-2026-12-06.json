@@ -1,0 +1,58 @@
+{
+  "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
+  "feed": {
+    "updated": "2026-12-06T03:18:26.880330+00:00",
+    "events": 14,
+    "brief": 4,
+    "briefCostSeconds": 180,
+    "sources": [
+      {
+        "id": "wiki-th-timeline",
+        "count": 13,
+        "license": "CC BY-SA 4.0",
+        "freshness": "recent"
+      },
+      {
+        "id": "wiki-en-thailand",
+        "count": 1,
+        "license": "CC BY-SA 4.0",
+        "freshness": "recent"
+      },
+      {
+        "id": "tmd-open-warning",
+        "count": 0,
+        "license": "Open Data Common (G0)",
+        "freshness": "empty"
+      },
+      {
+        "id": "tmd-open-daily",
+        "count": 1,
+        "license": "Open Data Common (G0)",
+        "freshness": "recent"
+      }
+    ]
+  },
+  "timingsMs": {
+    "firstCardMs": 296,
+    "switchTo3MinMs": 238,
+    "openProvenanceMs": 223
+  },
+  "citation": {
+    "url": "https://www.naewna.com/n/top-stories/230169",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "groupedEvent": {
+    "id": "df266c188cb5472b6e8d",
+    "reports": 2,
+    "publishers": [
+      "วิกิพีเดียภาษาไทย"
+    ]
+  },
+  "outage": {
+    "eventsStillServed": 14,
+    "freshEvents": 14,
+    "unavailableSources": 4
+  },
+  "pageErrors": []
+}

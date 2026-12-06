@@ -1,0 +1,32 @@
+{
+  "health": {
+    "status": "ready",
+    "updated": "2026-12-05T15:16:57.175451+00:00",
+    "eventCount": 303,
+    "freshCount": 296,
+    "sources": 8
+  },
+  "checks": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "passed": true,
+      "pageErrors": [],
+      "accessibility": [],
+      "keyboardBudget": true
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "pageErrors": [],
+      "accessibility": [],
+      "keyboardBudget": true
+    }
+  },
+  "note": "Automated browser interaction, not human participant data"
+}

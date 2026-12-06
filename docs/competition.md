@@ -42,8 +42,9 @@ complete-link grouping and related suggestions → separate category and value
 labels → score plus 0/1 knapsack → static Thai interface served by loopback HTTP.
 
 CAP notices use sender/identifier/sent identity, effective/expiry checks and
-explicit references. The TMD open-data adapter is the only release-cleared
-source path. No paid inference, accounts, telemetry, generated article facts or
+explicit references. Release-cleared paths are the TMD open-data adapter and
+CC BY-SA Wikipedia timelines (demo mode); media RSS and TMD CAP RSS are private
+research only. No paid inference, accounts, telemetry, generated article facts or
 full texts. Source links are not independent claim verification.
 
 ## Pitch

@@ -12,10 +12,16 @@ the licence records. Full measured detail: `docs/source-verification-2026-12-05.
   reproduction, distribution and modification without restrictions; commercial
   use is allowed and attribution is not required. The active registry now has a
   bounded `TMD-OPEN-DATA` adapter for `WeatherWarningNews` and `DailyForecast`.
-  These are the only sources marked `releaseCleared: true`.
+  These are the only sources marked `releaseCleared: true` in the private
+  registry (`sources.json`).
 - **TMD RSS is still not cleared.** The website policy sections 3.3/3.5/4.2/6.1
   restrict reproduction and deep links. `tmd-cap` remains private-research only
   and is labelled as such in `sources.json`.
+
+**2026-12-06 update:** a second release-cleared path was added for the demo
+only — Thai/English Wikipedia timelines under CC BY-SA 4.0, with revision-pinned
+attribution and cited original links. It is in `sources.demo.json`, not the
+private media registry. See `docs/demo-release-cleared.md`.
 - **Isra regressed to an empty channel** (HTTP 200, 891 bytes, zero items).
   It must not be counted as operational.
 - **Parliament was unreachable today** (TLS/TCP timeouts from this network), so

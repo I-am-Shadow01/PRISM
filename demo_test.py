@@ -1,0 +1,168 @@
+"""Release-cleared demo E2E: provenance, mobile task timing, feed-outage behaviour.
+
+This script records software behaviour only. It is not human-participant evidence.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright, expect
+
+import prism
+import serve
+
+prism.DATA = (prism.ROOT / "data-demo").resolve()
+os.environ["PRISM_SOURCES"] = str(prism.ROOT / "sources.demo.json")
+BASE = "http://127.0.0.1:8772"
+UA = "PRISM-demo-test/0.1 (https://github.com/I-am-Shadow01/PRISM)"
+
+
+def http_json(path):
+    return json.loads(urllib.request.urlopen(BASE + path, timeout=5).read())
+
+
+def resolve(url):
+    """Prove at least one cited original is reachable from this machine."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return {"url": url, "status": r.status, "contentType": r.headers.get("content-type")}
+
+
+def outage_snapshot():
+    """A cached snapshot must remain readable when every source is down."""
+    data = json.loads((prism.DATA / "events.json").read_text(encoding="utf-8"))
+    for source in data["sourceStatus"]:
+        source["ok"] = False
+        source["checked"] = "2026-12-01T00:00:00+00:00"
+        source["lastPublished"] = "2026-12-01T00:00:00+00:00"
+    served = serve.current_data(data, current=None)
+    return {
+        "eventsStillServed": len(served["events"]),
+        "freshEvents": sum(1 for e in served["events"] if e["fresh"]),
+        "unavailableSources": sum(1 for s in served["sourceStatus"] if s["freshness"] == "unavailable"),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--skip-ingest", action="store_true")
+    args = parser.parse_args()
+    out = prism.DATA / "evidence"
+    out.mkdir(parents=True, exist_ok=True)
+    if not args.skip_ingest:
+        for command in ("ingest", "build"):
+            subprocess.run([sys.executable, "prism.py", command, "--demo"], cwd=prism.ROOT, check=True,
+                           stdout=subprocess.DEVNULL)
+    server = subprocess.Popen([sys.executable, "serve.py", "--demo", "--port", "8772"],
+                              cwd=prism.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(80):
+            if server.poll() is not None:
+                raise RuntimeError("Server exited: " + str(server.returncode))
+            try:
+                http_json("/api/health")
+                break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            raise RuntimeError("Server not ready")
+
+        feed = http_json("/api/feed?minutes=3")
+        assert feed["total"] > 0
+        assert all(s.get("releaseCleared") for s in feed["sourceStatus"]), "demo must expose only cleared sources"
+        assert all(s.get("license") for s in feed["sourceStatus"]), "every demo source needs a licence label"
+        assert sum(e["costSeconds"] for e in feed["brief"]) <= 180
+        assert all(e["fresh"] and e["tier"] != "C" for e in feed["brief"])
+        articles = [s for e in feed["events"] for s in e["sources"]]
+        assert all(prism.safe_url(s["url"]) for s in articles), "all source links must be http(s)"
+        cited = [c for s in articles for c in s.get("citations", [])]
+        assert cited, "the release-cleared demo must expose original-source citations"
+        assert all(prism.safe_url(c["url"]) for c in cited), "citation links must be http(s)"
+        multi = [e for e in feed["events"] if len(e["sources"]) > 1]
+        assert multi, "the demo must show at least one grouped event"
+        citation_check = resolve(cited[0]["url"])
+
+        timings = {}
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel="chrome", headless=True)
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            start = time.perf_counter()
+            page.goto(BASE + "/", wait_until="domcontentloaded")
+            page.locator(".event").first.wait_for()
+            timings["firstCardMs"] = round((time.perf_counter() - start) * 1000)
+
+            start = time.perf_counter()
+            page.locator("[data-min='3']").click()
+            expect(page.locator("#reading-cost")).to_have_text(re.compile(r"ประมาณ 3 นาที"), timeout=5000)
+            timings["switchTo3MinMs"] = round((time.perf_counter() - start) * 1000)
+
+            # Open the first Wikipedia-backed card and follow its provenance.
+            wiki_card = page.locator(".event", has=page.locator(".citations")).first
+            start = time.perf_counter()
+            wiki_card.locator("details.evidence summary").click()
+            expect(wiki_card.locator(".citations a").first).to_be_visible(timeout=5000)
+            timings["openProvenanceMs"] = round((time.perf_counter() - start) * 1000)
+            licence = wiki_card.locator(".licence").inner_text()
+            assert "CC BY-SA 4.0" in licence
+            cite_href = wiki_card.locator(".citations a").first.get_attribute("href")
+            assert cite_href.startswith("http")
+            assert wiki_card.locator(".citations a").first.get_attribute("target") == "_blank"
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert not errors, errors
+            page.screenshot(path=str(out / "demo-mobile-provenance.png"), full_page=False)
+
+            # A grouped event must expose its multiple reports, not just a count.
+            page.locator("[data-tier='all']").click()
+            grouped = page.locator("#event-" + multi[0]["id"])
+            grouped.locator("details.evidence > summary").click()
+            assert grouped.locator("details.evidence ol > li").count() == len(multi[0]["sources"])
+            expected_reports = len(multi[0]["sources"])
+
+            # Slow feed: loading state must be visible, then the same cached data appears.
+            slow = browser.new_page(viewport={"width": 390, "height": 844})
+            slow.route("**/api/feed?*", lambda route: (time.sleep(2), route.continue_()))
+            slow.goto(BASE + "/", wait_until="commit")
+            expect(slow.locator("#fresh")).to_have_text("กำลังโหลดข้อมูล...")
+            slow.locator(".event").first.wait_for(timeout=10000)
+            slow.close()
+
+            # Refresh failure after a successful load must not erase the feed.
+            before = page.locator(".event").count()
+            page.route("**/api/feed?*", lambda route: route.abort())
+            page.evaluate("refresh()")
+            expect(page.locator("#fresh")).to_contain_text("อัปเดตไม่สำเร็จ")
+            assert page.locator(".event").count() == before
+            page.unroute("**/api/feed?*")
+            browser.close()
+
+        outage = outage_snapshot()
+        assert outage["eventsStillServed"] > 0
+        assert outage["unavailableSources"] == len(feed["sourceStatus"])
+        result = {
+            "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
+            "feed": {"updated": feed["updated"], "events": feed["total"],
+                     "brief": len(feed["brief"]), "briefCostSeconds": sum(e["costSeconds"] for e in feed["brief"]),
+                     "sources": [{"id": s["id"], "count": s["count"], "license": s.get("license"),
+                                  "freshness": s["freshness"]} for s in feed["sourceStatus"]]},
+            "timingsMs": timings,
+            "citation": citation_check,
+            "groupedEvent": {"id": multi[0]["id"], "reports": expected_reports,
+                             "publishers": sorted({s["publisher"] for s in multi[0]["sources"]})},
+            "outage": outage,
+            "pageErrors": errors,
+        }
+        (out / "demo-test.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps(result, ensure_ascii=False))
+    finally:
+        server.terminate()
+
+
+if __name__ == "__main__":
+    main()

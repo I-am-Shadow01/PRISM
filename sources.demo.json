@@ -1,0 +1,59 @@
+[
+  {
+    "id": "wiki-th-timeline",
+    "publisher": "วิกิพีเดียภาษาไทย",
+    "type": "encyclopedia",
+    "method": "WIKIPEDIA-TIMELINE",
+    "url": "https://th.wikipedia.org/w/api.php",
+    "page": "ประเทศไทยใน พ.ศ. 2569",
+    "month": "ธันวาคม",
+    "year": 2026,
+    "releaseCleared": true,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usage": "Community-written timeline reused with attribution and a link to the licence; each item links to the original sources it cites. Summaries are shortened and grouped by PRISM.",
+    "parserVersion": 1
+  },
+  {
+    "id": "wiki-en-thailand",
+    "publisher": "วิกิพีเดียภาษาอังกฤษ",
+    "type": "encyclopedia",
+    "method": "WIKIPEDIA-TIMELINE",
+    "url": "https://en.wikipedia.org/w/api.php",
+    "page": "2026 in Thailand",
+    "apiHost": "en.wikipedia.org",
+    "month": "December",
+    "year": 2026,
+    "releaseCleared": true,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usage": "Community-written timeline reused with attribution and a link to the licence; each item links to the original sources it cites. Summaries are shortened and grouped by PRISM.",
+    "parserVersion": 1
+  },
+  {
+    "id": "tmd-open-warning",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/WeatherWarningNews/v2/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; metadata-only; attribution shown for trust.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "WeatherWarningNews",
+    "releaseCleared": true,
+    "license": "Open Data Common (G0)",
+    "licenseUrl": "https://data.go.th/pages/opendata-license",
+    "parserVersion": 1
+  },
+  {
+    "id": "tmd-open-daily",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/DailyForecast/v2/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; metadata-only; attribution shown for trust.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "DailyForecast",
+    "releaseCleared": true,
+    "license": "Open Data Common (G0)",
+    "licenseUrl": "https://data.go.th/pages/opendata-license",
+    "parserVersion": 1
+  }
+]

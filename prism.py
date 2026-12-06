@@ -19,10 +19,20 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
+DATA = Path(os.environ.get("PRISM_DATA", ROOT / "data")).resolve()
 UTC = dt.timezone.utc
 TMD_OPEN_HOST = "data.tmd.go.th"
 TMD_OPEN_PATHS = {"/api/WeatherWarningNews/v2/", "/api/DailyForecast/v2/"}
+WIKI_API_HOST = "th.wikipedia.org"
+WIKI_API_HOSTS = {"th.wikipedia.org", "en.wikipedia.org"}
+WIKI_API_PATH = "/w/api.php"
+WIKI_MONTHS = {"มกราคม": 1, "กุมภาพันธ์": 2, "มีนาคม": 3, "เมษายน": 4,
+               "พฤษภาคม": 5, "มิถุนายน": 6, "กรกฎาคม": 7, "สิงหาคม": 8,
+               "กันยายน": 9, "ตุลาคม": 10, "พฤศจิกายน": 11, "ธันวาคม": 12}
+WIKI_MONTHS_BY_NUM = {v:k for k,v in WIKI_MONTHS.items()}
+EN_MONTHS = {"January":1,"February":2,"March":3,"April":4,"May":5,"June":6,
+             "July":7,"August":8,"September":9,"October":10,"November":11,"December":12}
+WIKI_MONTH_WORDS = {**WIKI_MONTHS, **EN_MONTHS}
 
 def now():
     return dt.datetime.now(UTC).isoformat()
@@ -169,7 +179,8 @@ def fetch_tmd_open(source):
     """Release-cleared TMD open-data adapter (Open Data Common, G0)."""
     start=time.monotonic()
     checked=now()
-    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,"releaseCleared":True}
+    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,"releaseCleared":True,
+            "license":source.get("license"),"licenseUrl":source.get("licenseUrl")}
     articles=[]
     try:
         data=json_get(source["url"])
@@ -206,7 +217,8 @@ def fetch_tmd_open(source):
                     alert["error"]="Missing effect window"
                 articles.append({"id":hashlib.sha256(identity.encode()).hexdigest()[:20],"title":title,"url":url,
                                  "published":published,"publisher":source["publisher"],"sourceId":source["id"],
-                                 "sourceType":source["type"],"alert":alert})
+                                 "sourceType":source["type"],"license":source.get("license"),
+                                 "licenseUrl":source.get("licenseUrl"),"alert":alert})
         elif dataset=="DailyForecast":
             doc=data.get("DailyForecast") or {}
             title=clean("พยากรณ์อากาศ"+(doc.get("Date") or "ประจำวัน"))
@@ -214,7 +226,8 @@ def fetch_tmd_open(source):
             identity=source["url"]+"|"+(published or "")
             articles.append({"id":hashlib.sha256(identity.encode()).hexdigest()[:20],"title":title,"url":source["url"],
                              "published":published,"publisher":source["publisher"],"sourceId":source["id"],
-                             "sourceType":source["type"]})
+                             "sourceType":source["type"],"license":source.get("license"),
+                             "licenseUrl":source.get("licenseUrl")})
         else:
             raise ValueError("Unknown TMD open-data dataset")
         status.update(ok=True,count=len(articles),lastSuccess=now(),
@@ -227,9 +240,166 @@ def fetch_tmd_open(source):
     status["latencyMs"]=round((time.monotonic()-start)*1000)
     return articles,status
 
+def wiki_json_get(url):
+    """Bounded MediaWiki parse request for an allowed Wikipedia language host."""
+    p=urllib.parse.urlsplit(url)
+    q=urllib.parse.parse_qs(p.query)
+    if p.scheme!="https" or p.netloc not in WIKI_API_HOSTS or p.path!=WIKI_API_PATH:
+        raise ValueError("Unexpected Wikipedia API URL")
+    if q.get("action")!=["parse"] or q.get("format")!=["json"]:
+        raise ValueError("Unexpected Wikipedia API action")
+    opener=urllib.request.build_opener(NoRedirect)
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)","Accept":"application/json"}),timeout=20) as r:
+        raw=r.read(3_000_001)
+    if len(raw)>3_000_000 or b"\x00" in raw:
+        raise ValueError("Unsafe or oversized Wikipedia response")
+    return json.loads(raw.decode("utf-8"))
+
+WIKI_DATE_PREFIX = re.compile(
+    r"^\s*(\d{1,2})\s*(?:[–—-]\s*(\d{1,2})\s*)?(" + "|".join(WIKI_MONTH_WORDS) + r")\s*[–—:-]?\s*")
+WIKI_REF_ID = re.compile(r'<li id="cite(?:&#95;|_)note-([^"]+)"[^>]*>(.*?)</li>', re.S)
+WIKI_REF_LINK = re.compile(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', re.S)
+
+def wiki_section(text,month):
+    """Return the HTML between the month heading and the next heading."""
+    m=re.search(r'<h[23][^>]*\bid="'+re.escape(month)+r'"',text)
+    if not m:
+        return None
+    nxt=re.search(r'<h[23][\s>]',text[m.end():])
+    return text[m.start():m.end()+nxt.start() if nxt else len(text)]
+
+def wiki_references(text):
+    refs={}
+    for key,body in WIKI_REF_ID.findall(text):
+        links=[]
+        for url,label in WIKI_REF_LINK.findall(body):
+            url=clean(url)
+            if not safe_url(url) or "wikipedia.org" in url or "wikimedia.org" in url:
+                continue
+            label=clean(re.sub(r"<[^>]+>"," ",label))
+            item={"url":canonical(url),"title":label[:160] or urllib.parse.urlsplit(url).hostname,
+                  "publisher":(urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")}
+            if all(x["url"]!=item["url"] for x in links):
+                links.append(item)
+        if links:
+            refs[key]=links
+    return refs
+
+def wiki_headline(text):
+    """Lead clause for grouping and cards; the full summary stays in the evidence."""
+    for sep in ("：", ":"):
+        i=text.find(sep)
+        if 8<=i<=140:
+            return text[:i].strip()
+    first=re.split(r"(?<=[.!?])\s+",text,1)[0]
+    if len(first)>140:
+        first=first[:140].rsplit(" ",1)[0].rstrip(" ,;")
+    return first.strip().rstrip(".!?")
+
+def fetch_wikipedia(source):
+    """Release-cleared Thai Wikipedia timeline adapter (CC BY-SA 4.0).
+
+    The community-written summary is reused with attribution; each item keeps
+    links to the original sources it cites so readers can inspect provenance.
+    """
+    start=time.monotonic()
+    checked=now()
+    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,
+            "releaseCleared":True,"license":source.get("license"),"licenseUrl":source.get("licenseUrl")}
+    articles=[]
+    try:
+        page=source.get("page")
+        if not page:
+            raise ValueError("Missing Wikipedia page")
+        params={"action":"parse","page":page,"prop":"text|revid","format":"json",
+                "formatversion":"2","disableeditsection":"1"}
+        api_host=source.get("apiHost") or WIKI_API_HOST
+        if api_host not in WIKI_API_HOSTS:
+            raise ValueError("Unapproved Wikipedia host")
+        url=f"https://{api_host}{WIKI_API_PATH}?"+urllib.parse.urlencode(params)
+        data=wiki_json_get(url)
+        parsed=data.get("parse") or {}
+        text=parsed.get("text") or ""
+        revid=parsed.get("revid")
+        if not text or not revid:
+            raise ValueError("Wikipedia page has no parsed content")
+        year_match=re.search(r"พ\.ศ\.\s*(\d{4})",page)
+        year=source.get("year") or (int(year_match.group(1))-543 if year_match else dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).year)
+        month=source.get("month") or WIKI_MONTHS_BY_NUM[dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).month]
+        if month not in WIKI_MONTH_WORDS:
+            raise ValueError("Unknown month")
+        section=wiki_section(text,month)
+        if not section:
+            raise ValueError("Month section not found")
+        refs=wiki_references(text)
+        permalink=f"https://{api_host}/w/index.php?oldid={revid}"
+        last_day=1
+        seen=set()
+        for index,raw in enumerate(re.findall(r'<li[^>]*>(.*?)</li>',section,flags=re.S)):
+            body=re.sub(r"<sup[^>]*>.*?</sup>"," ",raw,flags=re.S)
+            body=re.sub(r"<style[^>]*>.*?</style>"," ",body,flags=re.S)
+            plain=clean(re.sub(r"<[^>]+>"," ",body))
+            plain=clean(re.sub(r"\[\s*\d+\s*\]"," ",plain))
+            match=WIKI_DATE_PREFIX.match(plain)
+            if match:
+                last_day=int(match.group(1))
+                month_num=WIKI_MONTH_WORDS[match.group(3)]
+                title=plain[match.end():].strip(" –—-:")
+            else:
+                month_num=WIKI_MONTH_WORDS[month]
+                title=plain.strip(" –—-:")
+            if len(title)<20:
+                continue
+            summary=title[:800]
+            headline=wiki_headline(title)
+            title=headline[:220].rstrip()+"…" if len(headline)>220 else headline
+            if len(title)<12:
+                continue
+            day=last_day
+            try:
+                published=dt.datetime(year,month_num,day,12,0,tzinfo=dt.timezone(dt.timedelta(hours=7))).isoformat()
+            except ValueError:
+                continue
+            keys=re.findall(r'href="#cite(?:&#95;|_)note-([^"]+)"',raw)
+            # A revision permalink is shared by every item; the cite_ref anchor
+            # makes each row a distinct URL that scrolls to its own claim.
+            anchor=f"#cite_ref-{keys[0]}" if keys else f"#item-{index}"
+            item_url=permalink+anchor
+            identity=f"{page}|{revid}|{index}|{summary}"
+            if summary in seen:
+                continue
+            seen.add(summary)
+            citations=[]
+            for key in keys:
+                for citation in refs.get(key,[]):
+                    if all(c["url"]!=citation["url"] for c in citations):
+                        citations.append(citation)
+                if len(citations)>=3:
+                    break
+            articles.append({"id":hashlib.sha256(identity.encode()).hexdigest()[:20],"title":title,
+                             "summary":summary,"url":item_url,"published":published,"datePrecision":"day",
+                             "freshWindowHours":168,
+                             "publisher":source["publisher"],"sourceId":source["id"],
+                             "sourceType":source["type"],"license":source.get("license"),
+                             "licenseUrl":source.get("licenseUrl"),"revision":revid,
+                             "citations":citations})
+        if not articles:
+            raise ValueError("No usable timeline items")
+        status.update(ok=True,count=len(articles),lastSuccess=now(),
+                      lastPublished=max((a["published"] for a in articles),default=None),
+                      missingDates=0,freshWindowHours=168,page=page,revision=revid,month=month)
+        if not any(a["citations"] for a in articles):
+            status["citationsMissing"]=True
+    except Exception as e:
+        status.update(ok=False,error=str(e)[:300])
+    status["latencyMs"]=round((time.monotonic()-start)*1000)
+    return articles,status
+
 def fetch(source):
     if source.get("method")=="TMD-OPEN-DATA":
         return fetch_tmd_open(source)
+    if source.get("method")=="WIKIPEDIA-TIMELINE":
+        return fetch_wikipedia(source)
     start = time.monotonic()
     status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0,"releaseCleared":bool(source.get("releaseCleared"))}
     articles = []
@@ -288,8 +458,11 @@ def write_json(path, obj):
         if os.path.exists(temp):
             os.unlink(temp)
 
+def source_path():
+    return Path(os.environ.get("PRISM_SOURCES", ROOT/"sources.json")).resolve()
+
 def ingest():
-    sources = json.loads((ROOT/"sources.json").read_text(encoding="utf-8"))
+    sources = json.loads(source_path().read_text(encoding="utf-8"))
     old = load()
     prior = {s["id"]:s for s in old["sourceStatus"]}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -445,7 +618,11 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("command",choices=["ingest","build"])
     p.add_argument("--engine",choices=["semantic","lexical"],default="semantic")
+    p.add_argument("--demo",action="store_true",help="Use the release-cleared demo registry and data-demo directory")
     a=p.parse_args()
+    if a.demo:
+        DATA=ROOT/"data-demo"
+        os.environ["PRISM_SOURCES"]=str(ROOT/"sources.demo.json")
     snapshot=ingest() if a.command=="ingest" else load()
     start=time.perf_counter()
     if a.engine=="semantic":

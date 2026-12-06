@@ -6,10 +6,11 @@ const modeNames={brief:'สรุปสำหรับคุณ',A:'ข้อม
 let seen={};
 try{seen=JSON.parse(localStorage.getItem('prism.read.v1')||'{}')||{};}catch{}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function fmt(s){if(!s)return 'ไม่ทราบวันเผยแพร่';const d=new Date(s);return Number.isNaN(+d)?'ไม่ทราบวันเผยแพร่':d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});}
+function fmt(s,precision){if(!s)return 'ไม่ทราบวันเผยแพร่';const d=new Date(s);if(Number.isNaN(+d))return 'ไม่ทราบวันเผยแพร่';return d.toLocaleString('th-TH',precision==='day'?{dateStyle:'medium',timeZone:'Asia/Bangkok'}:{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});}
+function extLink(url,text){const a=el('a',text);try{const u=new URL(url);if(['http:','https:'].includes(u.protocol)){a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}return a;}
 function fingerprint(e){return e.sources.map(s=>[s.id,s.title,s.published,s.alert?.state,s.alert?.messageType,s.alert?.identifier,s.alert?.expires,s.alert?.checked,(s.revisions||[]).map(r=>r.title).join('~')].join(':')).sort().join('|');}
 function mark(e){seen[e.id]=fingerprint(e);try{localStorage.setItem('prism.read.v1',JSON.stringify(seen));}catch{}}
-function anchor(s){const a=el('a',s.publisher+' — '+s.title);try{const u=new URL(s.url);if(['http:','https:'].includes(u.protocol)){a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}return a;}
+function anchor(s){return extLink(s.url,s.publisher+' — '+s.title);}
 async function refresh(){
  const current=++request;
  try{
@@ -20,12 +21,17 @@ async function refresh(){
   const cat=$('#category'),old=cat.value;cat.replaceChildren(el('option','ทุกหมวด'));cat.firstChild.value='';
   for(const c of [...new Set(data.events.flatMap(e=>e.categories||[]))].sort((a,b)=>a.localeCompare(b,'th'))){const o=el('option',c);o.value=c;cat.append(o);}
   cat.value=old;render();
- }catch(err){if(current===request)$('#feed').replaceChildren(el('p','โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'));}
+ }catch(err){
+  if(current!==request)return;
+  if(!data){$('#feed').replaceChildren(el('p','โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'));return;}
+  $('#fresh').textContent='อัปเดตไม่สำเร็จ · กำลังแสดงข้อมูลล่าสุด '+fmt(data.updated);
+  $('#fresh').classList.add('stale');
+ }
 }
 function cardFor(e){
  const card=el('article',undefined,'event');card.id='event-'+e.id;
  const meta=el('div',undefined,'meta');
- meta.append(el('span',tierNames[e.tier],'tier tier-'+e.tier),el('span',fmt(e.published)),el('span',e.sources.length+' รายการต้นทาง'));
+ meta.append(el('span',tierNames[e.tier],'tier tier-'+e.tier),el('span',fmt(e.published,e.datePrecision)),el('span',e.sources.length+' รายการต้นทาง'));
  if(!e.fresh)meta.append(el('span','ข้อมูลเก่าหรือเวลาไม่ชัดเจน','stale'));
  if(seen[e.id]!==fingerprint(e))meta.append(el('span',seen[e.id]?'มีข้อมูลใหม่':'ยังไม่อ่าน','new'));
  const active=e.sources.find(s=>s.alert&&s.alert.state==='active');
@@ -37,12 +43,26 @@ function cardFor(e){
  }
  card.append(meta,el('h3',e.title));
  const tags=el('div',undefined,'tags');for(const c of e.categories||[])tags.append(el('span',c));card.append(tags);
- const attribution=el('p','รายงานจาก '+[...new Set(e.sources.map(s=>s.publisher))].join(' · '),'attribution');card.append(attribution);
+ const attribution=el('p','รายงานจาก '+[...new Set(e.sources.map(s=>s.publisher))].join(' · '),'attribution');
+ const licences=[...new Set(e.sources.map(s=>s.license).filter(Boolean))];
+ if(licences.length)attribution.append(el('span',' · เนื้อหาต้นฉบับ '+licences.join(', '),'quiet'));
+ card.append(attribution);
  const details=el('details',undefined,'evidence');details.append(el('summary','หลักฐานต้นทางและเหตุผลการจัดอันดับ'));
  details.append(el('p',e.reason),el('p',e.uncertainty,'quiet'));
  const list=el('ol');
  for(const s of e.sources){
-  const item=el('li');item.append(anchor(s),el('div',fmt(s.published),'quiet'));
+  const item=el('li');item.append(anchor(s),el('div',fmt(s.published,s.datePrecision),'quiet'));
+  if(s.summary&&s.summary!==s.title)item.append(el('p',s.summary,'summary-text'));
+  if(s.citations?.length){
+   const refs=el('div',undefined,'citations');refs.append(el('strong','แหล่งอ้างอิงต้นทาง'));
+   for(const c of s.citations)refs.append(extLink(c.url,(c.publisher?c.publisher+' — ':'')+c.title));
+   item.append(refs);
+  }
+  if(s.license){
+   const licence=el('p',undefined,'licence');
+   licence.append(document.createTextNode('สรุปและตัดทอนจาก '+s.publisher+' ภายใต้ '),extLink(s.licenseUrl,s.license),document.createTextNode(' · ต้นฉบับคือลิงก์ด้านบน'));
+   item.append(licence);
+  }
   if(s.alert){
    const states={active:'อยู่ในช่วงประกาศ',expired:'หมดอายุ',unknown:'ยังยืนยันสถานะปัจจุบันไม่ได้',scheduled:'ยังไม่เริ่มมีผล',inactive:'ไม่ใช่ประกาศที่มีผล'};
    item.append(el('p','สถานะประกาศ: '+(states[s.alert.state]||'ไม่ทราบ')+' · หมดอายุ '+fmt(s.alert.expires)));
@@ -80,7 +100,7 @@ function render(){
  $('#reading-cost').textContent=tier==='brief'?'ประมาณ '+Math.ceil(events.reduce((n,e)=>n+(e.costSeconds||60),0)/60)+' นาที · '+events.length+' กลุ่ม':events.length+' กลุ่มข่าว';
  for(const e of events)feed.append(cardFor(e));
  feed.append(el('div',events.length?'อ่านครบแล้ว · '+events.length+' กลุ่มข่าว':'ไม่มีข้อมูลในกลุ่มนี้','end'));
- const src=$('#sources');src.replaceChildren();for(const s of data.sourceStatus){const item=el('div',undefined,'source-row');const labels={recent:'มีข้อมูลภายใน 72 ชั่วโมง',stale:'เนื้อหาล่าสุดเกิน 72 ชั่วโมง',unverified:'ยังไม่ได้ตรวจสอบล่าสุด',unavailable:'ไม่พร้อมใช้งาน'};item.append(el('strong',s.publisher),el('span',s.ok?(s.empty?'เชื่อมต่อได้ แต่ยังไม่มีรายการ':'เชื่อมต่อสำเร็จ '+s.count+' รายการ'):'เชื่อมต่อไม่ได้',s.ok?'quiet':'stale'),el('span',labels[s.freshness]||'ไม่ทราบสถานะ','quiet'),el('span',s.releaseCleared?'ข้อมูลเปิด (Open Data Common)':'รอตรวจสิทธิ์การนำไปใช้',s.releaseCleared?'quiet':'stale'),el('span',s.checkAgeMinutes==null?'ยังไม่มีเวลาตรวจ':'ตรวจล่าสุด '+s.checkAgeMinutes+' นาทีที่แล้ว','quiet'),el('span','เผยแพร่ล่าสุด '+fmt(s.lastPublished),'quiet'));src.append(item);}
+ const src=$('#sources');src.replaceChildren();for(const s of data.sourceStatus){const item=el('div',undefined,'source-row');const labels={recent:'มีข้อมูลภายใน '+(Math.round((s.freshWindowHours||72)/24))+' วัน',stale:'เนื้อหาล่าสุดเกิน '+(Math.round((s.freshWindowHours||72)/24))+' วัน',empty:'เชื่อมต่อได้ แต่ยังไม่มีรายการใหม่',unverified:'ยังไม่ได้ตรวจสอบล่าสุด',unavailable:'ไม่พร้อมใช้งาน'};item.append(el('strong',s.publisher),el('span',s.ok?(s.empty?'เชื่อมต่อได้ แต่ยังไม่มีรายการ':'เชื่อมต่อสำเร็จ '+s.count+' รายการ'):'เชื่อมต่อไม่ได้',s.ok?'quiet':'stale'),el('span',labels[s.freshness]||'ไม่ทราบสถานะ','quiet'),el('span',s.releaseCleared?(s.license||'ข้อมูลเปิด (Open Data Common)'):'รอตรวจสิทธิ์การนำไปใช้',s.releaseCleared?'quiet':'stale'),el('span',s.checkAgeMinutes==null?'ยังไม่มีเวลาตรวจ':'ตรวจล่าสุด '+s.checkAgeMinutes+' นาทีที่แล้ว','quiet'),el('span','เผยแพร่ล่าสุด '+fmt(s.lastPublished),'quiet'));src.append(item);}
 }
 for(const b of document.querySelectorAll('[data-min]'))b.onclick=()=>{minutes=Number(b.dataset.min);tier='brief';update();refresh();};
 for(const b of document.querySelectorAll('[data-tier]'))b.onclick=()=>{tier=b.dataset.tier;update();render();};

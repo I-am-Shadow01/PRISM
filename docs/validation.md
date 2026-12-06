@@ -21,17 +21,30 @@ historical rather than repeated as current evidence.
 - Warm semantic build: 3.330 s median / 3.490 s p95 in the latest batch
   (3.33–3.97 s median across three batches); lexical: 3.332 s median.
   A 5-minute brief computed in 0.011–0.016 s. See `docs/benchmark-2026-12-05.md`.
-- RSS success is not source reliability and is not a reuse licence. The TMD
-  open-data API is the only release-cleared source in the registry; the media
-  feeds and TMD CAP RSS are not release-cleared. See
-  `docs/source-verification-2026-12-05.md`.
+- RSS success is not source reliability and is not a reuse licence. In this
+  private registry, the TMD open-data API is the only release-cleared source;
+  the media feeds and TMD CAP RSS are not release-cleared. The separate demo
+  registry adds CC BY-SA 4.0 Wikipedia timelines. See
+  `docs/source-verification-2026-12-05.md` and `docs/demo-release-cleared.md`.
 
 ## Tests and browser checks
 
-- `python -m unittest` — 25 tests, OK. This includes the six previously red
-  security/reliability regressions, the randomized knapsack comparison against
-  exhaustive search, CAP identity/reference cases, TMD open-data adapter cases
-  and the verified-scheduled-alert briefing case.
+- `python -m unittest` — 37 tests, OK (2026-12-06). This includes the six
+  previously red security/reliability regressions, the randomized knapsack
+  comparison against exhaustive search, CAP identity/reference cases, TMD
+  open-data adapter cases, the verified-scheduled-alert briefing case, and new
+  invariant tests for budgets, clustering partition, link safety, demo licensing,
+  Wikipedia parsing and outage freshness.
+- `python demo_test.py` — release-cleared demo: 15 records → 14 events, all four
+  sources licence-labelled, 3-minute brief = 4 events / 180 s, first cited
+  original resolved HTTP 200, grouped event with 2 reports, gzip and refresh
+  failure behaviour checked. Synthetic browser run, not participant data.
+  Reports: `data-demo/evidence/demo-test.json` and
+  `docs/evidence/demo-test-2026-12-06.json`.
+- `python mobile_timing.py --runs 2` — same 303-event snapshot at 400 kbps /
+  400 ms CDP emulation: 589,376 → 73,687 wire bytes (8.0×); median first card
+  13,658 → 3,376 ms (4.05×). The demo snapshot improved 2,954 → 2,403 ms (1.23×).
+  Full record and caveats: `docs/mobile-timing-2026-12-06.md`.
 - `python browser_test.py` — Playwright with installed Chrome passed desktop
   1440×900 and mobile 390×844 against 303 real events: API health, four budgets,
   C/all/delta tabs, evidence links, search, read-to-delta, consent and two study

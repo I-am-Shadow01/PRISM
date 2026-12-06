@@ -9,7 +9,7 @@ This is not a comprehensive penetration test or certification.
 ## Fix status — 2026-12-05
 
 All six reproduced defects are fixed and their regression tests now pass
-(`python -m unittest -v test_security`: 6/6 OK; full suite 25/25 OK). Verified fixes:
+(`python -m unittest -v test_security`: 6/6 OK; full suite 37/37 OK on 2026-12-06). Verified fixes:
 
 | Defect | Fix |
 |---|---|
@@ -26,6 +26,12 @@ Cancel preservation on failed fetch, bounded CAP child requests, 7-day ordinary
 retention with per-source caps, retained-vs-fetched source counts, `/api/feed`
 single-generation reads, corrupt-snapshot 503 handling, health freshness count,
 UI CAP-state/revision fingerprints and periodic visible refresh.
+
+Follow-up on 2026-12-06: `--refresh-minutes` now runs both ingest and semantic
+build (ingest alone left the served `events.json` stale forever); a browser
+refresh failure keeps the last rendered feed and prints "อัปเดตไม่สำเร็จ" instead
+of blanking it. Regression coverage: `test_invariants.py::test_refresh_rebuilds_events_after_ingest`
+and the refresh-failure step in `demo_test.py`.
 
 Residual risks from the list below remain: no CAP signature validation, no
 cross-process ingestion transaction, no server-side generation ID, and no

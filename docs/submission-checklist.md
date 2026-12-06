@@ -37,8 +37,11 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 - [ ] Real-user evidence separated from AI-assisted labels and software tests
       (`docs/claim-ledger.md`).
 - [ ] Source licensing decision recorded for everything the judge-accessible demo
-      serves. Only TMD open data is release-cleared; media RSS and TMD CAP RSS are
-      not. **Blocked for a public demo.**
+      serves. A release-cleared demo path exists (`sources.demo.json`: Thai/English
+      Wikipedia CC BY-SA 4.0 + TMD open data G0), but media RSS and TMD CAP RSS
+      remain uncleared and are excluded. **Public deployment still blocked.**
+- [ ] Mobile demo task verified: 3-minute budget → grouped card → provenance.
+      `demo_test.py` passes on the release-cleared demo; `docs/demo-release-cleared.md`.
 
 ## Video and hand-in
 
@@ -55,10 +58,16 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 ## Reproducibility and honesty
 
 - [ ] Private repo committed, tests green, no secrets.
-- [ ] `python -m unittest` → 25/25 OK.
+- [ ] `python -m unittest` → 37/37 OK.
 - [ ] `python browser_test.py` → desktop and mobile pass on current data,
       including accessibility labels and keyboard budget selection. Bounded
       results: `docs/accessibility-2026-12-06.md`.
+- [ ] `python demo_test.py` → release-cleared demo: all sources licensed, 3-minute
+      brief ≤180 s, citation resolves, grouped event, gzip + refresh checks.
+      Report: `docs/evidence/demo-test-2026-12-06.json`.
+- [ ] `python mobile_timing.py --runs 3` → same-snapshot before/after under
+      400 kbps/400 ms; current record: 4.05× time, 8× bytes
+      (`docs/mobile-timing-2026-12-06.md`). 100× not claimed.
 - [ ] `python research_study_test.py` → 4 sequences / 8 rounds on the synthetic
       fixture (software check only, not participants).
 - [ ] `python benchmark.py` → reproducible latency/ranking-proxy output.
@@ -66,14 +75,16 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       fabricated participants, quotes, metrics or testimonials.
 - [ ] Limitations slide: 0 participants, no human gold, no held-out result yet,
       headline-only, no fact-checking, no CAP signature validation, quadratic
-      grouping, one release-cleared source family.
+      grouping, demo has only one same-publisher multi-report event.
 
 ## Current blockers (honest)
 
 1. Registration/seat state cannot be verified from outside the login wall.
 2. No public deployment authorization; a judge-openable link is still required
    for full product marks.
-3. Media feed reuse terms unresolved; only TMD open data is release-cleared.
+3. Media feed reuse terms unresolved; the release-cleared demo now uses
+   Wikipedia timelines and TMD open data only, but general-news coverage is not
+   cleared.
 4. 0 real users tested; the 30% and 10% rubric evidence is not yet earned.
 5. No held-out human evaluation; earliest eligible cohort is 2026-12-09 ICT,
    one day before hand-in, so it is not expected before submission.

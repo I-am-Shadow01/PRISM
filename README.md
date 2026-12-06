@@ -23,11 +23,21 @@ from merged events. Neither classification nor clustering verifies facts.
 
 Source status separates connectivity, check age and content age. CAP notices use
 sender/identifier/sent identity, effective/expiry checks and explicit reference
-chains; a stale or unverified notice fails closed. The TMD open-data adapter
-(`data.tmd.go.th`, Open Data Common G0) is the only release-cleared source path.
-Media RSS feeds and TMD CAP RSS are **not** release-cleared, so a public demo is
-blocked until their terms are resolved. See `docs/source-verification-2026-12-05.md`.
+chains; a stale or unverified notice fails closed. The release-cleared path uses
+TMD open data (`data.tmd.go.th`, Open Data Common G0) and Thai/English Wikipedia
+timelines (CC BY-SA 4.0, revision-pinned, with cited original links). Media RSS
+feeds and TMD CAP RSS are **not** release-cleared, so a public general-news demo
+is blocked until their terms are resolved. See
+`docs/source-verification-2026-12-05.md` and `docs/demo-release-cleared.md`.
 Do not rely on this prototype for safety decisions.
+
+Release-cleared demo (separate data directory; private research data untouched):
+
+```
+python prism.py ingest --demo
+python prism.py build --demo
+python serve.py --demo
+```
 
 Optional refresh: `python serve.py --refresh-minutes 15`.
 Study harness: http://127.0.0.1:8769/study.html (voluntary; local export only).
@@ -37,8 +47,10 @@ Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.
 ## Validation
 
 ```
-python -m unittest -v                 # 25 tests
+python -m unittest -v                 # 37 tests
 python browser_test.py                # live desktop + mobile E2E (Playwright/Chrome)
+python demo_test.py                   # release-cleared demo: licence, provenance, outage
+python mobile_timing.py --runs 3      # 400 kbps/400 ms before/after on one snapshot
 python research_study_test.py         # 4 sequences / 8 rounds on synthetic fixture
 python benchmark.py --runs 3          # latency + ranking-proxy output
 python diagnostic.py                  # AI-assisted development diagnostic
@@ -46,10 +58,13 @@ python diagnostic.py                  # AI-assisted development diagnostic
 
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
 303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
-three 3-run batches, 5-minute brief 0.011–0.016 s, 25/25 tests, desktop/mobile
-browser checks pass. These are
-software measurements, not human evidence. See `docs/validation.md` and
-`docs/benchmark-2026-12-05.md`.
+three 3-run batches, 5-minute brief 0.011–0.016 s, 37/37 tests, desktop/mobile
+browser checks pass. Mobile API payload measured 2026-12-06: 589,376 → 73,687
+bytes gzip (8.0×); median first card 13,658 → 3,376 ms (4.05×) at 400 kbps/400 ms
+CDP emulation. Release-cleared demo: 15 records → 14 events, 3-minute brief =
+4 events / 180 s. These are software measurements, not human evidence. See
+`docs/validation.md`, `docs/benchmark-2026-12-05.md`,
+`docs/mobile-timing-2026-12-06.md` and `docs/demo-release-cleared.md`.
 
 The earlier 120-article / 112-semantic / 117-lexical figures are not reproducible
 from a stored artifact and must not be cited as current evidence.
@@ -73,8 +88,9 @@ reviewers and an adjudicator are still required.
 - Recruit ≥3 non-team target users; scripts, consent language and a logging
   table are in `docs/recruitment-kit.md`; record date/place/action/words and a
   concrete before → after change; obtain consent before filming.
-- Resolve media source reuse terms or restrict the public demo to release-cleared
-  sources; obtain explicit authorization before public deployment.
+- Resolve media source reuse terms or keep any public demo limited to the
+  release-cleared registry (`sources.demo.json`); explicit authorization is still
+  required before public deployment.
 - Capture a held-out snapshot on/after 2026-12-09 and run the blind protocol
   post-deadline; do not claim a held-out result before it exists.
 - Record the ≤3 min video and complete the hand-in only with authorization.

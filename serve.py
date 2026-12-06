@@ -1,21 +1,21 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
+import gzip
 import json
+import os
 from urllib.parse import urlsplit,parse_qs
-from prism import DATA,brief
+import prism
 import datetime as dt
 import threading
 import subprocess
 import sys
 import logging
-from collections import Counter
 
 def current_data(data, current=None):
     """Never serve a cached alert as active after expiry or a stale fetch."""
     current=current or dt.datetime.now(dt.timezone.utc)
     check_limit=30*60
-    content_limit=72*3600
     def age(value):
         if not value:return float("inf")
         try:return (current-dt.datetime.fromisoformat(value)).total_seconds()
@@ -25,9 +25,11 @@ def current_data(data, current=None):
         # Connectivity, check age and content age are separate signals.
         if not s.get("ok"):
             s["freshness"]="unavailable"
+        elif s.get("count")==0:
+            s["freshness"]="empty"
         elif age(s.get("checked"))>check_limit:
             s["freshness"]="unverified"
-        elif age(s.get("lastPublished"))>content_limit:
+        elif age(s.get("lastPublished"))>(s.get("freshWindowHours") or 72)*3600:
             s["freshness"]="stale"
         else:
             s["freshness"]="recent"
@@ -66,7 +68,7 @@ def current_data(data, current=None):
         ordinary=[a for a in event["sources"] if not a.get("alert")]
         scheduled=any(a.get("alert",{}).get("state")=="scheduled" for a in event["sources"])
         # A verified upcoming warning is current information, not stale noise.
-        event["fresh"]=active or scheduled or any(-3600<=age(a["published"])<=content_limit for a in ordinary)
+        event["fresh"]=active or scheduled or any(-3600<=age(a["published"])<=(a.get("freshWindowHours") or 72)*3600 for a in ordinary)
     data["events"].sort(key=lambda e:(e["score"],e["published"] or ""),reverse=True)
     return data
 
@@ -75,17 +77,20 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a,directory=str(Path(__file__).parent/"web"),**kw)
     def send_json(self,obj,status=200):
         body=json.dumps(obj,ensure_ascii=False).encode()
+        headers=[("Content-Type","application/json; charset=utf-8"),
+                 ("Cache-Control","no-store"),("X-Content-Type-Options","nosniff")]
+        if "gzip" in self.headers.get("Accept-Encoding","").lower():
+            body=gzip.compress(body,6)
+            headers+= [("Content-Encoding","gzip"),("Vary","Accept-Encoding")]
         self.send_response(status)
-        self.send_header("Content-Type","application/json; charset=utf-8")
-        self.send_header("Cache-Control","no-store")
-        self.send_header("X-Content-Type-Options","nosniff")
+        for key,value in headers:self.send_header(key,value)
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
         p=urlsplit(self.path)
         if p.path in ("/api/events","/api/brief","/api/feed","/api/health"):
             try:
-                f=DATA/"events.json"
+                f=prism.DATA/"events.json"
                 data=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"events":[],"sourceStatus":[],"updated":None}
                 data=current_data(data)
             except (OSError,ValueError,KeyError,TypeError):
@@ -100,9 +105,9 @@ class Handler(SimpleHTTPRequestHandler):
                 status="ready" if fresh else "degraded" if events else "empty"
                 data={"status":status,"updated":data["updated"],"eventCount":len(events),"freshCount":fresh,"sources":len(data["sourceStatus"])}
             elif p.path=="/api/feed":
-                data.update(total=len(events),selectedMinutes=minutes,events=events,brief=brief(events,minutes))
+                data.update(total=len(events),selectedMinutes=minutes,events=events,brief=prism.brief(events,minutes))
             else:
-                data.update(total=len(events),selectedMinutes=minutes,events=brief(events,minutes) if p.path=="/api/brief" else events)
+                data.update(total=len(events),selectedMinutes=minutes,events=prism.brief(events,minutes) if p.path=="/api/brief" else events)
             self.send_json(data)
         else:
             super().do_GET()
@@ -110,18 +115,29 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Security-Policy","default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         super().end_headers()
 
+def refresh_once(demo=False):
+    """Ingest and rebuild; ingest alone would leave the served events stale."""
+    script=str(Path(__file__).with_name("prism.py"))
+    for command in ("ingest","build"):
+        subprocess.run([sys.executable,script,command]+(["--demo"] if demo else []),
+                       timeout=180,check=True)
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--port",type=int,default=8769)
     p.add_argument("--refresh-minutes",type=int,default=0,help="Optional local refresh worker; minimum 15 minutes")
+    p.add_argument("--demo",action="store_true",help="Serve only the release-cleared demo registry and data-demo directory")
     args=p.parse_args()
+    if args.demo:
+        prism.DATA=prism.ROOT/"data-demo"
+        os.environ["PRISM_SOURCES"]=str(prism.ROOT/"sources.demo.json")
     if args.refresh_minutes:
         if args.refresh_minutes<15:p.error("Refresh interval must be at least 15 minutes")
         def refresh_loop():
             wait=threading.Event()
             while not wait.wait(args.refresh_minutes*60):
                 try:
-                    subprocess.run([sys.executable,str(Path(__file__).with_name("prism.py")),"ingest"],timeout=180,check=True)
+                    refresh_once(args.demo)
                 except (subprocess.SubprocessError,OSError):
                     logging.exception("Refresh failed; previous event snapshot remains")
         threading.Thread(target=refresh_loop,daemon=True,name="prism-refresh").start()
