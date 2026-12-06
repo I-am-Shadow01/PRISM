@@ -5,13 +5,19 @@ No item below is claimed as done. Dates assume a start on 2026-12-11.
 
 ## Target customer (hypothesis to confirm in week 1)
 
-> Thai university students and early-career professionals who need to follow
-> public-interest news in under ten minutes a day, and who currently scroll a
-> chronological social feed and miss official warnings or repeated coverage.
+> Thai university students who follow public-interest news from a phone every day,
+> have under ten minutes at a time, and currently scroll a chronological feed that
+> gives no stopping point and no signal about what is important or unverified.
 
-Why this group: they are reachable, heavy mobile readers, and already use a
-finite daily routine (commute, lunch). The hypothesis is not yet validated by
-real interviews, so week 1 exists to confirm, narrow or replace it.
+One group only. "Early-career professionals" and "all news" were deliberately cut:
+combined, the sentence is too broad to test. The one-sentence statement, the
+interview questions that would falsify it, and the honesty rules live in
+`docs/problem-statement.md`.
+
+Why this group: reachable within the hackathon window, already has the reading
+habit, and is directly exposed to the infinite-feed problem in the Aether brief.
+The hypothesis is not yet validated by real interviews, so week 1 exists to
+confirm, narrow or replace it.
 
 ## Week 1 (11–17 Dec) — customer truth before features
 
