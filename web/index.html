@@ -1,12 +1,18 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRISM · Thailand Intelligence</title><link rel="stylesheet" href="style.css"><script src="static-config.js"></script><script src="app.js" defer></script></head>
-<body><header><div class="shell mast"><a class="brand" href="./"><span class="mark" aria-hidden="true">◈</span> PRISM</a><span class="quiet">THAILAND INTELLIGENCE</span><span class="prototype">ต้นแบบวิจัย</span></div></header>
-<main class="shell"><div id="static-note" class="notice" hidden></div><section class="intro"><div class="intro-main"><p class="eyebrow">THE DAILY SIGNAL / ประเทศไทย</p><h1>รู้เรื่องสำคัญ<br>ในเวลาที่คุณเลือก</h1><p class="lead">รับรู้สิ่งที่เกิดขึ้น เข้าใจที่มาของข้อมูล แล้วใช้เวลาที่เหลือกับสิ่งที่สำคัญสำหรับคุณ</p><div id="fresh" class="quiet" role="status">กำลังโหลดข้อมูล...</div></div><div class="intro-note"><span class="mark-large" aria-hidden="true">◈</span><p>ข่าวสำคัญควรเข้าถึงได้ง่าย<br>โดยไม่ต้องเลื่อนฟีดทั้งวัน</p></div></section>
-<section class="budget"><div><p class="eyebrow">ATTENTION BUDGET</p><h2>เวลาที่มีวันนี้</h2><p>เลือกเวลาโดยประมาณสำหรับอ่านการ์ด ไม่รวมบทความต้นทาง</p></div><div class="options" aria-label="เวลาอ่าน"><button data-min="3">3 นาที</button><button data-min="5" class="active">5 นาที</button><button data-min="10">10 นาที</button><button data-min="15">15 นาที</button></div></section>
-<section class="metrics" id="metrics"></section>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRISM · Thailand Intelligence</title><meta name="description" content="ต้นแบบวิจัยที่จัดกลุ่มพาดหัวข่าวไทยเป็นเหตุการณ์ และเลือกสิ่งที่ควรอ่านตามเวลาที่คุณมี"><link rel="preload" href="fonts/noto-serif-thai-thai.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><script src="static-config.js"></script><script src="app.js" defer></script></head>
+<body><a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<div class="app">
+<aside class="rail" aria-label="เมนูหลัก">
+<header class="rail-brand"><a class="brand" href="./">PRISM</a><span class="quiet">Thailand Intelligence</span><span class="prototype">ต้นแบบวิจัย</span></header>
+<section class="budget"><h2>เวลาที่มีวันนี้</h2><p>เลือกเวลาโดยประมาณสำหรับอ่านการ์ด ไม่รวมบทความต้นทาง</p><div class="options" aria-label="เวลาอ่าน"><button data-min="3">3 นาที</button><button data-min="5" class="active">5 นาที</button><button data-min="10">10 นาที</button><button data-min="15">15 นาที</button></div></section>
 <nav aria-label="ประเภทข่าว"><button data-tier="brief" class="active">สรุปตามเวลา</button><button data-tier="A">มีประโยชน์</button><button data-tier="B">ข่าวทั่วไป</button><button data-tier="C">ลดความสำคัญ</button><button data-tier="delta">เปลี่ยนแปลง</button><button data-tier="all">ทั้งหมด</button></nav>
+</aside>
+<main class="stage" id="main"><div class="shell"><div id="static-note" class="notice" hidden></div><section class="intro"><div class="intro-main"><h1>รู้เรื่องสำคัญ<br>ในเวลาที่คุณเลือก</h1><p class="lead">รับรู้สิ่งที่เกิดขึ้น เข้าใจที่มาของข้อมูล แล้วใช้เวลาที่เหลือกับสิ่งที่สำคัญสำหรับคุณ</p><div id="fresh" class="quiet" role="status">กำลังโหลดข้อมูล…</div></div></section>
+<section class="metrics" id="metrics"></section>
 <div class="toolbar"><label class="search-label" for="search">ค้นหา<input id="search" type="search" placeholder="ชื่อเรื่อง แหล่งข่าว หรือประเด็น"></label><label for="category">หมวดข่าว<select id="category"><option value="">ทุกหมวด</option></select></label></div>
-<div class="notice">PRISM จัดกลุ่มและจำแนกจากพาดหัวด้วยโมเดลภาษา ประเด็นที่ไม่แน่ใจจะไม่ถูกกรองเป็นข่าวคุณค่าต่ำ เปิดดูต้นฉบับก่อนนำข้อมูลไปใช้</div>
+<div class="notice">ระบบจัดกลุ่มและจำแนกจากพาดหัวด้วยโมเดลภาษา ประเด็นที่ไม่แน่ใจจะไม่ถูกกรองเป็นข่าวคุณค่าต่ำ เปิดดูต้นฉบับก่อนนำข้อมูลไปใช้</div>
 <div class="feed-head"><h2 id="section-title">สรุปสำหรับคุณ</h2><span id="reading-cost" class="quiet"></span></div>
-<section id="feed" aria-live="polite"></section><details class="source-panel"><summary>สถานะของแหล่งข้อมูลและความสด</summary><div id="sources"></div></details><footer>PRISM · Information utility over engagement <a href="study.html">ทดลองใช้งานและวัดผล</a></footer></main></body></html>
+<section id="feed" aria-live="polite"></section><details class="source-panel"><summary>สถานะของแหล่งข้อมูลและความสด</summary><div id="sources"></div></details><footer>PRISM, information utility over engagement <a href="study.html">ทดลองใช้งานและวัดผล</a></footer></div></main>
+</div>
+</body></html>

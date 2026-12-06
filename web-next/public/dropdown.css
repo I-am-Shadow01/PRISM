@@ -1,0 +1,42 @@
+/* dropdown.css, the one place every dropdown is styled.
+ *
+ * Any <details> (disclosure) and any <select> (picker) on the site inherits this, so a change here applies everywhere:
+ * the evidence and related panels, the source-status panel, the headline history, the category filter and the study
+ * forms. Do not restyle a dropdown anywhere else; add a class to the component instead.
+ *
+ * Markup comes from one helper per stack: <Disclosure> and <Select> in web-next/app/ui, disclosure() in web/app.js.
+ * Needs the design tokens (--space-*, --color-*, --dur-*, --ease-out, --radius-*, --shadow-sheet) from the page stylesheet.
+ */
+@keyframes dd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Select dropdowns (the category filter): the list unrolls from the field and rolls back up. Needs a browser with
+   customizable selects (Chrome/Edge 135+); elsewhere the native list is used unchanged. A clip-path wipe plus a small
+   slide, with no fade and no layout movement. */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { align-items: center; gap: var(--space-xs); }
+  select::picker-icon { flex: none; content: ""; inline-size: 0.5em; block-size: 0.5em; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform var(--dur-short) var(--ease-out); }
+  select:open::picker-icon { transform: rotate(-135deg) translateY(-2px); }
+  select::picker(select) { margin-block: var(--space-2xs); padding: var(--space-2xs); max-block-size: min(20rem, 60dvh); background: var(--color-paper-hi); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-card); box-shadow: var(--shadow-sheet); transform-origin: top center; clip-path: inset(0 0 0 0); transition: clip-path var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), overlay var(--dur-long) allow-discrete, display var(--dur-long) allow-discrete; }
+  select:not(:open)::picker(select) { clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+  @starting-style { select:open::picker(select) { clip-path: inset(0 0 100% 0); transform: translateY(-6px); } }
+  select option { display: flex; align-items: center; min-block-size: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-control); transition: background-color var(--dur-micro) var(--ease-out); }
+  select option:hover, select option:focus-visible { background: var(--color-paper-3); }
+  select option:checked { background: var(--color-paper-2); font-weight: 500; }
+  select option::checkmark { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { select::picker(select), select::picker-icon { transition-duration: 0.01ms !important; } }
+
+/* Dropdowns: the panel eases open and shut and a chevron turns. ::details-content and interpolate-size need a recent
+   browser; older ones fall back to the fade-in below and toggle instantly. The panel's own height has to change to open,
+   so this is the one place block-size is transitioned (a disclosure cannot open any other way). */
+:root { interpolate-size: allow-keywords; }
+details { margin: 0; }
+details > summary { display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; flex: none; inline-size: 0.5em; block-size: 0.5em; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out); }
+details[open] > summary::before { transform: rotate(45deg); }
+details::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-long) var(--ease-out), content-visibility var(--dur-long) allow-discrete; }
+details[open]::details-content { block-size: auto; }
+@supports not selector(::details-content) { details[open] > :not(summary) { animation: dd-rise var(--dur-short) var(--ease-out) both; } }
+@media (prefers-reduced-motion: reduce) { details::details-content, details > summary::before { transition-duration: 0.01ms !important; } }
