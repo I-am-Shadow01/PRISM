@@ -44,15 +44,10 @@
       const on = b.dataset.modeSet === current;
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
     }
-    // Narrow screens show one button that steps through the three modes; its name says where it is now.
-    const c = document.getElementById('mode-cycle');
-    if (c) { c.dataset.cur = current; c.setAttribute('aria-label', t('prefs.theme') + ': ' + t('theme.' + current)); c.title = c.getAttribute('aria-label'); }
   }
 
   window.PRISM_I18N = { t, get lang() { return lang; } };
   for (const b of document.querySelectorAll('[data-mode-set]')) b.onclick = () => setMode(b.dataset.modeSet);
-  const cy = document.getElementById('mode-cycle');
-  if (cy) cy.onclick = () => setMode({ system: 'light', light: 'dark', dark: 'system' }[cy.dataset.cur]);
   const lb = document.getElementById('lang'); if (lb) lb.onclick = () => setLang(lang === 'th' ? 'en' : 'th');
   apply(); markMode();
 }());

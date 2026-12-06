@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: Studio (by request) · job: try · draw: none (redesign of an existing app)
- * hero: none · nav: sidebar from 60rem, stacked block below · footer: colophon line · imagery: none · signature: the attention budget set as the sidebar's first control
+ * hero: none · nav: sidebar from 60rem, hamburger panel below · footer: colophon line · imagery: none · signature: the attention budget set as the sidebar's first control
  * axes: light+dark/roman-serif/cool · modes: light+dark · posture: restrained · contrast: pass · fold: n/a · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a sidebar app shell is the category default; the cool proof paper, one orange selection guide and Thai set in Noto Serif Thai carry the difference */
 
@@ -77,7 +77,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
 /* Shell: a sidebar from 60rem, one stacked block below it */
 .app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
-.rail { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); animation: fade var(--dur-long) var(--ease-out) both; }
+.rail { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); animation: fade var(--dur-long) var(--ease-out) both; }
 .rail-brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-md); }
 .brand { font: 400 var(--text-3xl)/1 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); text-decoration: none; }
 .prototype { margin-left: auto; padding: 2px var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
@@ -86,7 +86,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .budget p { margin: var(--space-2xs) 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.6; }
 .options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
 .options button { padding: 0 var(--space-xs); }
-nav { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+nav { display: flex; flex-direction: column; gap: 2px; }
+nav button { justify-content: flex-start; padding: 0 var(--space-md); border: 0; border-left: 2px solid transparent; border-radius: 0; font-size: var(--text-md); font-weight: 400; }
+nav button:hover { background: var(--color-paper-3); }
+nav button.active { background: var(--color-paper-hi); border-left-color: var(--color-accent); color: var(--color-ink); font-weight: 500; }
+
+/* The menu: on wide screens its contents are simply the sidebar; below 60rem they sit in a panel behind the toggle */
+.menu-toggle { display: none; }
+.rail-menu { display: contents; }
 
 /* Colour mode and language: icon segments and one text button, sharing the button rules above */
 .prefs { display: flex; align-items: center; gap: var(--space-xs); }
@@ -96,23 +103,16 @@ nav { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .seg button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
 .seg button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .seg button:focus-visible { position: relative; outline-offset: -3px; }
-.seg svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.seg svg, .menu-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .lang { padding: 0 var(--space-sm); }
-.cycle { display: none; min-width: 44px; padding: 0; }
-.cycle svg { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cycle[data-cur="system"] [data-icon="system"], .cycle[data-cur="light"] [data-icon="light"], .cycle[data-cur="dark"] [data-icon="dark"] { display: block; }
 
 @media (min-width: 60rem) {
   .app { grid-template-columns: var(--rail) minmax(0, 1fr); }
-  .rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; gap: var(--space-lg); padding: var(--space-xl) var(--space-lg); border-bottom: 0; border-right: var(--rule-hair) solid var(--color-rule); }
+  .rail { height: 100dvh; overflow-y: auto; gap: var(--space-lg); padding: var(--space-xl) var(--space-lg); border-bottom: 0; border-right: var(--rule-hair) solid var(--color-rule); }
   .rail-brand { flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
   .brand { font-size: 2.25rem; }
   .prototype { margin-left: 0; }
   .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  nav { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
-  nav button { justify-content: flex-start; padding: 0 var(--space-md); border: 0; border-left: 2px solid transparent; border-radius: 0; font-size: var(--text-md); font-weight: 400; }
-  nav button:hover { background: var(--color-paper-3); }
-  nav button.active { background: var(--color-paper-hi); border-left-color: var(--color-accent); color: var(--color-ink); font-weight: 500; }
 }
 
 /* The reading column */
@@ -199,22 +199,19 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: va
   .actions { flex-wrap: wrap; }
 }
 
-/* Narrow screens: the stacked controls must not push the first card below the fold */
+/* Narrow screens: a slim sticky bar (brand and menu button); the controls open as a panel under it */
 @media (max-width: 59.99rem) {
-  .rail { gap: var(--space-xs); padding: var(--space-sm) var(--space-md); }
+  html { scroll-padding-top: 5rem; }
+  .rail { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); }
   .brand { font-size: var(--text-2xl); }
-  .rail { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--space-sm); }
   .rail-brand { flex: 1 1 auto; min-width: 0; }
   .rail-brand .quiet { display: none; }
-  .prefs { flex: none; }
-  .seg { display: none; }
-  .cycle { display: inline-flex; }
-  .budget { flex: 1 1 100%; padding: var(--space-sm); }
+  .menu-toggle { display: inline-flex; gap: var(--space-xs); flex: none; }
+  .menu-toggle .i-close, .rail[data-open] .menu-toggle .i-open { display: none; }
+  .rail[data-open] .menu-toggle .i-close { display: block; }
+  .rail-menu { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; gap: var(--space-md); max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-md); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); visibility: hidden; clip-path: inset(0 0 100% 0); transform: translateY(-6px); transition: clip-path var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), visibility var(--dur-long); }
+  .rail[data-open] .rail-menu { visibility: visible; clip-path: inset(0 0 0 0); transform: none; }
   .budget h2 { font-size: var(--text-md); }
-  .budget p { margin: 0 0 var(--space-xs); font-size: var(--text-xs); line-height: 1.6; }
-  nav { flex: none; width: calc(100% + 2 * var(--space-md)); flex-wrap: nowrap; margin-inline: calc(-1 * var(--space-md)); padding: 0 var(--space-md) 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-md); scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
-  nav button { flex: none; scroll-snap-align: start; }
   .intro { padding: var(--space-sm) 0 var(--space-2xs); }
   .intro h1 { max-width: none; font-size: var(--text-xl); line-height: 1.4; }
   .intro .lead { display: none; }

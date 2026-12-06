@@ -2,6 +2,7 @@ window.PRISM_DICT={
 "th":{
 "skip":"ข้ามไปยังเนื้อหา",
 "rail.label":"เมนูหลัก",
+"menu":"เมนู",
 "proto":"ต้นแบบวิจัย",
 "prefs.theme":"ธีมสี",
 "theme.system":"ตามระบบ",
@@ -97,6 +98,7 @@ window.PRISM_DICT={
 "en":{
 "skip":"Skip to content",
 "rail.label":"Main menu",
+"menu":"Menu",
 "proto":"Research prototype",
 "prefs.theme":"Colour theme",
 "theme.system":"Match system",

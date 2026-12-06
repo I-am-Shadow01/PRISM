@@ -32,6 +32,8 @@ export default function PrismApp() {
   // never on typing or on a background refresh: the keyed wrapper remounts only on a choice.
   const [animKey, setAnimKey] = useState(0);
   const [animating, setAnimating] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false); // the hamburger panel below 60rem; wide screens ignore it
+  const railRef = useRef<HTMLElement>(null);
 
   const requestRef = useRef(0);
   const minutesRef = useRef(minutes);
@@ -85,6 +87,17 @@ export default function PrismApp() {
     return () => { clearInterval(alertTimer); clearInterval(refreshTimer); document.removeEventListener('visibilitychange', onVisible); };
   }, [refresh]);
 
+  // Close the menu on Escape, on a click outside the rail, and when the screen grows to the sidebar layout.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setMenuOpen(false); document.getElementById('menu-toggle')?.focus(); } };
+    const onClick = (ev: MouseEvent) => { if (railRef.current && !railRef.current.contains(ev.target as Node)) setMenuOpen(false); };
+    const wide = matchMedia('(min-width: 60rem)');
+    const onWide = () => setMenuOpen(false);
+    document.addEventListener('keydown', onKey); document.addEventListener('click', onClick); wide.addEventListener('change', onWide);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('click', onClick); wide.removeEventListener('change', onWide); };
+  }, [menuOpen]);
+
   const hasData = data !== null;
   useEffect(() => {
     // Restart the window when the first data arrives too, so a slow first fetch still animates in.
@@ -119,7 +132,7 @@ export default function PrismApp() {
   }, [focused, events]);
 
   const choose = (next: { minutes?: number; tier?: Mode; category?: string }) => {
-    setFocused(null);
+    setFocused(null); setMenuOpen(false); // choosing a time or a type is why the menu was opened, so show the result
     if (next.minutes !== undefined) { setMinutes(next.minutes); setTier('brief'); }
     if (next.tier !== undefined) setTier(next.tier);
     if (next.category !== undefined) setCategory(next.category);
@@ -161,12 +174,18 @@ export default function PrismApp() {
     <>
       <a className="skip" href="#main">{t('skip')}</a>
       <div className="app">
-        <aside className="rail" aria-label={t('rail.label')}>
+        <aside className="rail" ref={railRef} data-open={menuOpen ? '' : undefined} aria-label={t('rail.label')}>
           <header className="rail-brand">
             <a className="brand" href={BASE + '/'}>PRISM</a>
             <span className="quiet">Thailand Intelligence</span>
             <span className="prototype">{t('proto')}</span>
           </header>
+          <button type="button" className="menu-toggle" id="menu-toggle" aria-expanded={menuOpen} aria-controls="rail-menu" onClick={() => setMenuOpen((o) => !o)}>
+            <svg className="i-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <svg className="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <span>{t('menu')}</span>
+          </button>
+          <div className="rail-menu" id="rail-menu">
           <PrefsBar />
           <section className="budget">
             <h2>{t('budget.title')}</h2>
@@ -182,6 +201,7 @@ export default function PrismApp() {
               <button key={key} type="button" data-tier={key} className={key === tier ? 'active' : undefined} aria-pressed={key === tier} onClick={() => choose({ tier: key })}>{t('tab.' + key)}</button>
             ))}
           </nav>
+          </div>
         </aside>
         <main className="stage" id="main">
           <div className="shell">

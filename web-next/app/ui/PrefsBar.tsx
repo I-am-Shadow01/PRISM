@@ -6,7 +6,6 @@ import { MODE_KEY } from '@/lib/t';
 
 type Mode = 'system' | 'light' | 'dark';
 const MODES: Mode[] = ['system', 'light', 'dark'];
-const STEP: Record<Mode, Mode> = { system: 'light', light: 'dark', dark: 'system' };
 
 // Same drawings as web/index.html: a screen, a sun, a moon.
 const ICON: Record<Mode, React.ReactNode> = {
@@ -34,7 +33,6 @@ export default function PrefsBar() {
     try { if (next === 'system') localStorage.removeItem(MODE_KEY); else localStorage.setItem(MODE_KEY, next); } catch { /* private mode */ }
     setModeState(next);
   };
-  const name = t('prefs.theme') + ': ' + t('theme.' + mode);
   const next = lang === 'th' ? 'en' : 'th';
 
   return (
@@ -45,10 +43,6 @@ export default function PrefsBar() {
             aria-label={t('theme.' + m)} title={t('theme.' + m)} onClick={() => setMode(m)}><Icon mode={m} /></button>
         ))}
       </div>
-      <button type="button" id="mode-cycle" className="cycle" data-cur={mode} aria-label={name} title={name}
-        onClick={() => setMode(STEP[mode])}>
-        {MODES.map((m) => <svg key={m} data-icon={m} viewBox="0 0 24 24" aria-hidden="true">{ICON[m]}</svg>)}
-      </button>
       {/* Names the language it switches to, in that language */}
       <button type="button" id="lang" className="lang" lang={next} onClick={() => setLang(next)}>{next === 'en' ? 'English' : 'ไทย'}</button>
     </div>
