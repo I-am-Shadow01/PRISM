@@ -73,7 +73,12 @@ publishers, 3-minute brief = 4 events / 180 s; repeated live source check 23/24
 genuinely ambiguous: four independent readers agree unanimously on 53.8% of 104
 headlines (Fleiss κ 0.560). Against the one reading made after tuning, the shipped
 classifier scores 58.7%, with A recall 96%, C recall 19% and **zero** public-impact
-items demoted to gossip. These are software measurements, not human evidence. See
+items demoted to gossip. That last figure describes the tier step only: budget
+limits, staleness and grouping can still keep an item out of the brief, so it is
+not a promise that every warning appears. The release-cleared demo has no C items
+at all (A 11 / B 6), so it cannot demonstrate the noise filter; that limitation is
+stated rather than papered over. These are software measurements, not human
+evidence. See
 `docs/validation.md`, `docs/benchmark-2026-12-05.md`,
 `docs/mobile-timing-2026-12-06.md`, `docs/source-coverage-2026-12-06.md`,
 `docs/classification-eval-2026-12-06.md`,

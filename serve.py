@@ -152,8 +152,12 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--port",type=int,default=8769)
     p.add_argument("--refresh-minutes",type=int,default=0,help="Optional local refresh worker; minimum 15 minutes")
+    p.add_argument("--host",default="127.0.0.1",help="Bind address. Loopback by default; use 0.0.0.0 only behind a tunnel or on a network you control")
     p.add_argument("--demo",action="store_true",help="Serve only the release-cleared demo registry and data-demo directory")
     args=p.parse_args()
+    if args.host not in ("127.0.0.1","localhost","::1"):
+        logging.warning("Binding to %s: PRISM has no authentication, so anyone who can reach this port can read the feed. "
+                        "Only do this behind a tunnel you control, and stop the server when the demo is over.",args.host)
     if args.demo:
         prism.DATA=prism.ROOT/"data-demo"
         os.environ["PRISM_SOURCES"]=str(prism.ROOT/"sources.demo.json")
@@ -167,4 +171,4 @@ if __name__=="__main__":
                 except (subprocess.SubprocessError,OSError):
                     logging.exception("Refresh failed; previous event snapshot remains")
         threading.Thread(target=refresh_loop,daemon=True,name="prism-refresh").start()
-    ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
+    ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
