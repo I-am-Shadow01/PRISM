@@ -1,7 +1,7 @@
 {
   "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
   "feed": {
-    "updated": "2026-12-06T03:25:18.759256+00:00",
+    "updated": "2026-12-06T03:30:46.878593+00:00",
     "events": 14,
     "brief": 4,
     "briefCostSeconds": 180,
@@ -33,15 +33,37 @@
     ]
   },
   "timingsMs": {
-    "firstCardMs": 268,
-    "switchTo3MinMs": 269,
-    "openProvenanceMs": 229
+    "firstCardMs": 246,
+    "switchTo3MinMs": 276,
+    "openProvenanceMs": 218
   },
   "citation": {
     "url": "https://www.naewna.com/n/top-stories/230169",
     "status": 200,
     "contentType": "text/html; charset=UTF-8"
   },
+  "staticAssets": [
+    {
+      "path": "/",
+      "encoding": "gzip",
+      "wireBytes": 1534
+    },
+    {
+      "path": "/app.js",
+      "encoding": "gzip",
+      "wireBytes": 4373
+    },
+    {
+      "path": "/style.css",
+      "encoding": "gzip",
+      "wireBytes": 2199
+    },
+    {
+      "path": "/app.js",
+      "encoding": null,
+      "wireBytes": 12702
+    }
+  ],
   "groupedEvent": {
     "id": "df266c188cb5472b6e8d",
     "reports": 2,

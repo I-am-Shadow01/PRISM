@@ -66,7 +66,7 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       brief ≤180 s, citation resolves, grouped event, gzip + refresh checks.
       Report: `docs/evidence/demo-test-2026-12-06.json`.
 - [ ] `python mobile_timing.py --runs 3` → same-snapshot before/after under
-      400 kbps/400 ms; current record: 4.01× time, 8× bytes
+      400 kbps/400 ms; current record: 4.08× time, 8× API bytes
       (`docs/mobile-timing-2026-12-06.md`). 100× not claimed.
 - [ ] `python research_study_test.py` → 4 sequences / 8 rounds on the synthetic
       fixture (software check only, not participants).

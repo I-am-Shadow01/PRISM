@@ -43,7 +43,7 @@ historical rather than repeated as current evidence.
   `docs/evidence/demo-test-2026-12-06.json`.
 - `python mobile_timing.py --runs 2` — same 303-event snapshot at 400 kbps /
   400 ms CDP emulation: 589,386 → 73,680 wire bytes (8.0×); median first card
-  13,650 → 3,405 ms (4.01×). The demo snapshot improved 3,406 → 2,378 ms (1.43×).
+  13,663 → 3,345 ms (4.08×). The demo snapshot improved 2,925 → 1,842 ms (1.59×) after static text assets were gzipped too.
   Full record and caveats: `docs/mobile-timing-2026-12-06.md`.
 - `python browser_test.py` — Playwright with installed Chrome passed desktop
   1440×900 and mobile 390×844 against 303 real events: API health, four budgets,

@@ -2,6 +2,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
 import gzip
+import io
 import json
 import os
 from urllib.parse import urlsplit,parse_qs
@@ -73,8 +74,30 @@ def current_data(data, current=None):
     return data
 
 class Handler(SimpleHTTPRequestHandler):
+    GZIP_STATIC={".html",".js",".css",".svg",".json",".txt"}
     def __init__(self,*a,**kw):
         super().__init__(*a,directory=str(Path(__file__).parent/"web"),**kw)
+    def send_head(self):
+        """Gzip small text assets; HTML/JS/CSS are part of the mobile bottleneck."""
+        path=Path(self.translate_path(self.path))
+        if path.is_dir() and self.path.split("?",1)[0].endswith("/"):
+            path=path/"index.html"
+        if (self.command in ("GET","HEAD") and path.suffix.lower() in self.GZIP_STATIC
+                and path.is_file() and not self.headers.get("Range")
+                and "gzip" in self.headers.get("Accept-Encoding","").lower()):
+            try: raw=path.read_bytes()
+            except OSError: return super().send_head()
+            body=gzip.compress(raw,6,mtime=0)
+            self.send_response(200)
+            self.send_header("Content-Type",self.guess_type(str(path)))
+            self.send_header("Content-Encoding","gzip")
+            self.send_header("Content-Length",str(len(body)))
+            self.send_header("Last-Modified",self.date_time_string(path.stat().st_mtime))
+            self.send_header("Vary","Accept-Encoding")
+            self.send_header("Cache-Control","no-cache")
+            self.end_headers()
+            return None if self.command=="HEAD" else io.BytesIO(body)
+        return super().send_head()
     def send_json(self,obj,status=200):
         body=json.dumps(obj,ensure_ascii=False).encode()
         headers=[("Content-Type","application/json; charset=utf-8"),

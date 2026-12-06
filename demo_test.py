@@ -3,6 +3,7 @@
 This script records software behaviour only. It is not human-participant evidence.
 """
 import argparse
+import gzip
 import json
 import os
 import re
@@ -48,6 +49,18 @@ def outage_snapshot():
     }
 
 
+def static_asset(path, encoding):
+    """Static text assets must round-trip byte-for-byte and honour gzip."""
+    req = urllib.request.Request(BASE + path, headers={"Accept-Encoding": encoding, "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        body = r.read()
+        returned = r.headers.get("Content-Encoding")
+    raw = gzip.decompress(body) if returned == "gzip" else body
+    name = "index.html" if path == "/" else path.lstrip("/")
+    return {"path": path, "encoding": returned, "wireBytes": len(body),
+            "matches": raw == (prism.ROOT / "web" / name).read_bytes()}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-ingest", action="store_true")
@@ -85,6 +98,10 @@ def main():
         assert all(prism.safe_url(c["url"]) for c in cited), "citation links must be http(s)"
         multi = [e for e in feed["events"] if len(e["sources"]) > 1]
         assert multi, "the demo must show at least one grouped event"
+        assets = [static_asset(path, "gzip") for path in ("/", "/app.js", "/style.css")]
+        assert all(a["encoding"] == "gzip" and a["matches"] for a in assets), assets
+        identity_asset = static_asset("/app.js", "identity")
+        assert identity_asset["encoding"] is None and identity_asset["matches"]
         citation_check = resolve(cited[0]["url"])
 
         timings = {}
@@ -153,6 +170,10 @@ def main():
                                   "freshness": s["freshness"]} for s in feed["sourceStatus"]]},
             "timingsMs": timings,
             "citation": citation_check,
+            "staticAssets": [{"path": a["path"], "encoding": a["encoding"], "wireBytes": a["wireBytes"]}
+                             for a in assets] + [{"path": identity_asset["path"],
+                                                  "encoding": identity_asset["encoding"],
+                                                  "wireBytes": identity_asset["wireBytes"]}],
             "groupedEvent": {"id": multi[0]["id"], "reports": expected_reports,
                              "publishers": sorted({s["publisher"] for s in multi[0]["sources"]})},
             "outage": outage,

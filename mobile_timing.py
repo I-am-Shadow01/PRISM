@@ -1,7 +1,8 @@
 """Measure first-card time under a throttled mobile profile.
 
-Compares an uncompressed API response with the gzip response on the same
-snapshot. CDP network emulation, not a physical phone or real cellular network.
+Compares uncompressed responses with gzip responses for API JSON and text
+assets on the same snapshot. CDP network emulation, not a physical phone or
+real cellular network.
 """
 import argparse
 import json
@@ -70,7 +71,7 @@ def main():
         ratio = round(identity["medianMs"] / gzip["medianMs"], 2)
         result = {
             "note": "Chrome CDP emulation at 400 kbps and 400 ms RTT; not a physical phone. "
-                    "Same snapshot, identity vs gzip API encoding.",
+                    "Same snapshot, identity vs gzip for API JSON and text assets.",
             "demo": args.demo,
             "network": {"latencyMs": 400, "downloadKbps": 400},
             "identity": identity, "gzip": gzip,
