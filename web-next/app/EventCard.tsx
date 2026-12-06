@@ -1,12 +1,9 @@
-import { fingerprint, fmt, safeHref } from '@/lib/format';
+import { fingerprint, safeHref } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import type { PrismEvent, Source } from '@/lib/types';
 import Disclosure from './ui/Disclosure';
 
-const tierNames = { A: 'มีประโยชน์', B: 'ข่าวทั่วไป', C: 'ลดความสำคัญ' } as const;
-const alertStates: Record<string, string> = {
-  active: 'อยู่ในช่วงประกาศ', expired: 'หมดอายุ', unknown: 'ยังยืนยันสถานะปัจจุบันไม่ได้',
-  scheduled: 'ยังไม่เริ่มมีผล', inactive: 'ไม่ใช่ประกาศที่มีผล',
-};
+const ALERT_STATES = ['active', 'expired', 'unknown', 'scheduled', 'inactive'];
 
 function ExtLink({ url, children }: { url?: string; children: React.ReactNode }) {
   const href = safeHref(url);
@@ -14,6 +11,7 @@ function ExtLink({ url, children }: { url?: string; children: React.ReactNode })
 }
 
 function SourceItem({ s }: { s: Source }) {
+  const { t, fmt } = useI18n();
   return (
     <li>
       <ExtLink url={s.url}>{s.publisher + ' — ' + s.title}</ExtLink>
@@ -21,25 +19,25 @@ function SourceItem({ s }: { s: Source }) {
       {s.summary && s.summary !== s.title && <p className="summary-text">{s.summary}</p>}
       {s.citations && s.citations.length > 0 && (
         <div className="citations">
-          <strong>แหล่งอ้างอิงต้นทาง</strong>
+          <strong>{t('cite.title')}</strong>
           {s.citations.map((c, i) => <ExtLink key={i} url={c.url}>{(c.publisher ? c.publisher + ' — ' : '') + c.title}</ExtLink>)}
         </div>
       )}
       {s.license && (
         <p className="licence">
-          {'สรุปและตัดทอนจาก ' + s.publisher + ' ภายใต้ '}
+          {t('licence.a', { p: s.publisher })}
           <ExtLink url={s.licenseUrl}>{s.license}</ExtLink>
-          {', ต้นฉบับคือลิงก์ด้านบน'}
+          {t('licence.b')}
         </p>
       )}
       {s.alert && (
         <>
-          <p>{'สถานะประกาศ: ' + (alertStates[s.alert.state ?? ''] || 'ไม่ทราบ') + ', หมดอายุ ' + fmt(s.alert.expires)}</p>
-          {s.alert.areas && s.alert.areas.length > 0 && <p>{'พื้นที่ตามประกาศ: ' + s.alert.areas.join(', ')}</p>}
+          <p>{t('alert.status', { s: t(ALERT_STATES.includes(s.alert.state ?? '') ? 'alert.' + s.alert.state : 'alert.other'), t: fmt(s.alert.expires) })}</p>
+          {s.alert.areas && s.alert.areas.length > 0 && <p>{t('alert.areas', { a: s.alert.areas.join(', ') })}</p>}
         </>
       )}
       {s.revisions && s.revisions.length > 0 && (
-        <Disclosure summary="ประวัติการเปลี่ยนพาดหัว">
+        <Disclosure summary={t('card.history')}>
           {s.revisions.map((r, i) => <p key={i}>{fmt(r.observed) + ' — ' + r.title}</p>)}
         </Disclosure>
       )}
@@ -51,6 +49,7 @@ export default function EventCard(
   { e, seenFp, onRead, onFocusRelated }:
   { e: PrismEvent; seenFp: string | undefined; onRead: (e: PrismEvent) => void; onFocusRelated: (id: string) => void },
 ) {
+  const { t, fmt } = useI18n();
   const fp = fingerprint(e);
   const isRead = seenFp === fp;
   const active = e.sources.find((s) => s.alert && s.alert.state === 'active');
@@ -61,42 +60,42 @@ export default function EventCard(
     <article className="event" id={'event-' + e.id}>
       {active?.alert && (
         <div className="alert">
-          <strong>ประกาศเตือนภัยจากกรมอุตุนิยมวิทยา</strong>
-          <span>{'มีผลตามเวลาที่ต้นทางระบุถึง ' + fmt(active.alert.expires) + ', ตรวจประกาศล่าสุดก่อนตัดสินใจ'}</span>
-          {active.alert.areas && active.alert.areas.length > 0 && <span>{'พื้นที่ตามประกาศ: ' + active.alert.areas.join(', ')}</span>}
-          <span className="quiet">{'ตรวจต้นทางล่าสุด ' + fmt(active.alert.checked)}</span>
+          <strong>{t('alert.title')}</strong>
+          <span>{t('alert.valid', { t: fmt(active.alert.expires) })}</span>
+          {active.alert.areas && active.alert.areas.length > 0 && <span>{t('alert.areas', { a: active.alert.areas.join(', ') })}</span>}
+          <span className="quiet">{t('alert.checked', { t: fmt(active.alert.checked) })}</span>
         </div>
       )}
       <div className="meta">
-        <span className={'tier tier-' + e.tier}>{tierNames[e.tier]}</span>
+        <span className={'tier tier-' + e.tier}>{t('tier.' + e.tier)}</span>
         <span>{fmt(e.published, e.datePrecision)}</span>
-        <span>{e.sources.length + ' รายการต้นทาง'}</span>
-        {!e.fresh && <span className="stale">ข้อมูลเก่าหรือเวลาไม่ชัดเจน</span>}
-        {!isRead && <span className="new">{seenFp ? 'มีข้อมูลใหม่' : 'ยังไม่อ่าน'}</span>}
+        <span>{t('card.sources', { n: e.sources.length })}</span>
+        {!e.fresh && <span className="stale">{t('card.stale')}</span>}
+        {!isRead && <span className="new">{seenFp ? t('card.updated') : t('card.unread')}</span>}
       </div>
       <h3>{e.title}</h3>
       <div className="tags">{(e.categories || []).map((c) => <span key={c}>{c}</span>)}</div>
       <p className="attribution">
-        {'รายงานจาก ' + publishers.join(', ')}
-        {licences.length > 0 && <span className="quiet">{', เนื้อหาต้นฉบับ ' + licences.join(', ')}</span>}
+        {t('card.reportedBy', { p: publishers.join(', ') })}
+        {licences.length > 0 && <span className="quiet">{t('card.licence', { l: licences.join(', ') })}</span>}
       </p>
-      <Disclosure className="evidence" summary="หลักฐานต้นทางและเหตุผลการจัดอันดับ">
+      <Disclosure className="evidence" summary={t('card.evidence')}>
         <p>{e.reason}</p>
         <p className="quiet">{e.uncertainty}</p>
         <ol>{e.sources.map((s) => <SourceItem key={s.id} s={s} />)}</ol>
-        <p className="quiet">จำนวนรายการต้นทางไม่ได้หมายถึงจำนวนหลักฐานที่เป็นอิสระ</p>
+        <p className="quiet">{t('card.evidenceNote')}</p>
       </Disclosure>
       {e.related && e.related.length > 0 && (
-        <Disclosure className="related" summary={'ประเด็นที่อาจเกี่ยวข้อง (' + e.related.length + ')'}>
+        <Disclosure className="related" summary={t('card.related', { n: e.related.length })}>
           {e.related.map((r) => (
             <button key={r.id} type="button" className="related-link" onClick={() => onFocusRelated(r.id)}>{r.title}</button>
           ))}
-          <p className="quiet">ระบบพบความคล้ายคลึงของพาดหัว ยังไม่ยืนยันว่าเป็นเหตุการณ์เดียวกัน</p>
+          <p className="quiet">{t('card.relatedNote')}</p>
         </Disclosure>
       )}
       <div className="actions">
-        <span className="quiet">{'ประมาณ ' + (e.costSeconds || 60) + ' วินาที'}</span>
-        <button type="button" onClick={() => onRead(e)}>{isRead ? 'อ่านแล้ว' : 'ทำเครื่องหมายว่าอ่านแล้ว'}</button>
+        <span className="quiet">{t('card.cost', { n: e.costSeconds || 60 })}</span>
+        <button type="button" onClick={() => onRead(e)}>{isRead ? t('card.read') : t('card.markRead')}</button>
       </div>
     </article>
   );

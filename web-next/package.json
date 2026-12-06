@@ -4,7 +4,10 @@
   "private": true,
   "description": "Next.js (static export) port of the PRISM web UI. Lives beside web/, which stays canonical until the switch is authorized.",
   "scripts": {
+    "sync": "node scripts/sync-from-web.mjs",
+    "predev": "node scripts/sync-from-web.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-from-web.mjs",
     "build": "next build",
     "typecheck": "tsc --noEmit"
   },

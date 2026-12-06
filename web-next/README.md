@@ -43,3 +43,11 @@ python export_static.py --web web-next/out --out site
   scripts. The live recording path therefore stays on `web/`.
 - The GitHub Actions workflow still builds from `web/`. Switching the public demo is a workflow change
   and needs explicit authorization.
+
+## One source for style, wording and the pre-paint script
+
+`web/` owns `style.css`, `dropdown.css`, `dict.js` (every Thai and English string), `prefs.js` and the study pages.
+`scripts/sync-from-web.mjs` copies them into this app and runs before `dev` and `build`, so a change is made once, in `web/`.
+Do not edit `app/globals.css`, `app/ui/dropdown.css`, `lib/dict.json` or the copies in `public/` by hand.
+
+Language and colour mode: `lib/i18n.tsx` holds the language, `app/ui/PrefsBar.tsx` holds both controls. The study pages stay Thai.
