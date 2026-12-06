@@ -7,6 +7,7 @@ import datetime as dt
 import json
 import random
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -86,12 +87,16 @@ class LinkInvariants(unittest.TestCase):
 
     def test_demo_registry_is_release_cleared_and_licensed(self):
         sources = json.loads((prism.ROOT / "sources.demo.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(sources), 6)
+        self.assertEqual({s["id"] for s in sources}, {
+            "wiki-th-timeline", "wiki-en-thailand", "tmd-open-warning",
+            "tmd-open-daily", "tmd-open-seismic", "usgs-earthquake"})
         self.assertTrue(sources)
         for source in sources:
             self.assertTrue(source.get("releaseCleared"), source["id"])
             self.assertTrue(source.get("license"), source["id"])
             self.assertTrue(source.get("licenseUrl", "").startswith("https://"), source["id"])
-            self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA"})
+            self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA", "USGS-EARTHQUAKE"})
 
 
 class WikiParserInvariants(unittest.TestCase):
@@ -118,6 +123,133 @@ class WikiParserInvariants(unittest.TestCase):
         refs = prism.wiki_references(self.HTML)
         self.assertEqual(refs["1"][0]["url"], "https://example.com/story")
         self.assertEqual(len(refs["1"]), 1)
+
+
+class SeismicInvariants(unittest.TestCase):
+    def setUp(self):
+        self.now = mock.patch.object(prism, "now", return_value="2026-12-06T05:00:00+00:00")
+        self.now.start()
+        self.addCleanup(self.now.stop)
+
+    def test_tmd_seismic_filters_region_magnitude_and_age(self):
+        payload = [
+            {"DateTimeUTC": "2026-12-06 03:22:16.000", "DateTimeThai": "2026-12-06 10:22:16.000",
+             "OriginThai": "ประเทศเมียนมา (Myanmar)", "Magnitude": "3.1", "Depth": "10",
+             "Latitude": "20.5", "Longitude": "99.9"},
+            {"DateTimeUTC": "2026-12-05 20:35:43.000", "OriginThai": "ประเทศลาว (Laos)",
+             "Magnitude": "1.2", "Depth": "10", "Latitude": "22.0", "Longitude": "102.2"},
+            {"DateTimeUTC": "2026-12-05 12:00:00.000", "OriginThai": "ประเทศไทย",
+             "Magnitude": "4.0", "Depth": "5", "Latitude": "10.0", "Longitude": "100.0"},
+            {"DateTimeUTC": "2026-11-20 12:00:00.000", "OriginThai": "ประเทศลาว (Laos)",
+             "Magnitude": "3.0", "Depth": "10", "Latitude": "10.0", "Longitude": "100.0"},
+            {"DateTimeUTC": "2026-12-04 10:00:00.000", "OriginThai": "ประเทศจีน (China)",
+             "Magnitude": "2.5", "Depth": "10", "Latitude": "30.0", "Longitude": "100.0"},
+            {"DateTimeUTC": "2026-12-04 10:00:00.000", "OriginThai": "ไม่ทราบ",
+             "Magnitude": "2.5", "Depth": "1", "Latitude": "5.0", "Longitude": "96.0"},
+            {"DateTimeUTC": "2026-12-04 10:00:00.000", "OriginThai": "ต่ำกว่าเกณฑ์",
+             "Magnitude": "2.0", "Depth": "1", "Latitude": "10.0", "Longitude": "100.0"},
+            {"OriginThai": "ไม่มีวันที่", "Magnitude": "3.0", "Latitude": "10", "Longitude": "100"},
+        ]
+        source = {"id": "tmd-open-seismic", "publisher": "กรมอุตุนิยมวิทยา", "type": "government",
+                  "url": "https://data.tmd.go.th/api/DailySeismicEvent/v1/?uid=demo&ukey=demokey&format=json",
+                  "dataset": "DailySeismicEvent", "minMagnitude": 2.5, "days": 7,
+                  "minLatitude": 5, "maxLatitude": 21, "minLongitude": 96, "maxLongitude": 106,
+                  "license": "Open Data Common (G0)", "licenseUrl": "https://data.go.th/pages/opendata-license"}
+        with mock.patch.object(prism, "json_get", return_value=payload):
+            rows, status = prism.fetch_tmd_open(source)
+        self.assertTrue(status["ok"], status)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual({r["title"] for r in rows}, {
+            "แผ่นดินไหวขนาด 3.1 ประเทศเมียนมา (Myanmar)",
+            "แผ่นดินไหวขนาด 4 ประเทศไทย",
+            "แผ่นดินไหวขนาด 2.5 ไม่ทราบ",
+        })
+        self.assertTrue(all(r["url"].startswith(source["url"] + "#quake-") for r in rows))
+        self.assertEqual(len({r["id"] for r in rows}), 3)
+        self.assertTrue(all(r["license"] == "Open Data Common (G0)" for r in rows))
+        self.assertIn("เวลาไทย 2026-12-06 10:22:16", rows[0]["summary"])
+        self.assertEqual(status["freshWindowHours"], 72)
+
+    def test_usgs_events_keep_citation_and_reject_unsafe_url(self):
+        payload = {"features": [
+            {"id": "us1", "properties": {"mag": 5.1, "place": "75 km NNW of Phôngsali, Laos",
+                                         "time": 1795850000000,
+                                         "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us1",
+                                         "tsunami": 0},
+             "geometry": {"coordinates": [101.0, 21.0, 10]}},
+            {"id": "us2", "properties": {"mag": 4.2, "place": "unsafe",
+                                         "time": 1795850000000, "url": "javascript:alert(1)"},
+             "geometry": {"coordinates": [100.0, 10.0, 5]}},
+        ]}
+        source = {"id": "usgs-earthquake", "publisher": "USGS", "type": "government",
+                  "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+                  "days": 7, "minMagnitude": 4.0, "minLatitude": 5, "maxLatitude": 21,
+                  "minLongitude": 96, "maxLongitude": 106,
+                  "license": "USGS public domain",
+                  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"}
+        with mock.patch.object(prism, "usgs_json_get", return_value=payload):
+            rows, status = prism.fetch_usgs(source)
+        self.assertTrue(status["ok"], status)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("แผ่นดินไหวขนาด 5.1", rows[0]["title"])
+        self.assertEqual(rows[0]["citations"][0]["url"],
+                         "https://earthquake.usgs.gov/earthquakes/eventpage/us1")
+        self.assertEqual(rows[0]["license"], "USGS public domain")
+
+    def test_usgs_empty_region_is_a_successful_empty_check(self):
+        source = {"id": "usgs-earthquake", "publisher": "USGS", "type": "government",
+                  "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+                  "license": "USGS public domain",
+                  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"}
+        with mock.patch.object(prism, "usgs_json_get", return_value={"features": []}):
+            rows, status = prism.fetch_usgs(source)
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["empty"])
+        self.assertEqual(rows, [])
+
+
+class TierCapInvariants(unittest.TestCase):
+    def test_cap_only_downgrades_and_never_caps_active_alerts(self):
+        self.assertEqual(prism.capped_tier("A", [{"tierCap": "B"}]), "B")
+        self.assertEqual(prism.capped_tier("C", [{"tierCap": "B"}]), "C")
+        self.assertEqual(prism.capped_tier("A", [{"tierCap": "A"}]), "A")
+        self.assertEqual(prism.capped_tier("A", [{"tierCap": "B"}], is_active=True), "A")
+        self.assertEqual(prism.capped_tier("A", [{}]), "A")
+
+
+class RetryInvariants(unittest.TestCase):
+    class Response:
+        def __init__(self, body):
+            self.body = body
+            self.headers = {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size=-1):
+            return self.body[:size] if size >= 0 else self.body
+
+    def test_transient_429_is_retried_but_404_is_not(self):
+        error_429 = urllib.error.HTTPError("https://example.com/x", 429, "rate limited",
+                                           {"Retry-After": "0"}, None)
+        response = self.Response(b"{}")
+        with mock.patch.object(prism, "_open_once", side_effect=[error_429, response]) as opener, \
+             mock.patch.object(prism.time, "sleep") as sleep, \
+             mock.patch.dict(prism.HOST_MIN_INTERVAL, {"example.com": 0}):
+            raw, _ = prism.bounded_get("https://example.com/x", {}, attempts=2)
+        self.assertEqual(raw, b"{}")
+        self.assertEqual(opener.call_count, 2)
+        sleep.assert_called_with(0.0)
+
+        error_404 = urllib.error.HTTPError("https://example.com/x", 404, "missing", {}, None)
+        with mock.patch.object(prism, "_open_once", side_effect=error_404) as opener, \
+             mock.patch.dict(prism.HOST_MIN_INTERVAL, {"example.com": 0}):
+            with self.assertRaises(urllib.error.HTTPError):
+                prism.bounded_get("https://example.com/x", {}, attempts=3)
+        self.assertEqual(opener.call_count, 1)
 
 
 class OutageInvariants(unittest.TestCase):

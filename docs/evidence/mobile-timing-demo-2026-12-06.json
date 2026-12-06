@@ -1,5 +1,5 @@
 {
-  "note": "Chrome CDP emulation at 400 kbps and 400 ms RTT; not a physical phone. Same snapshot, identity vs gzip API encoding.",
+  "note": "Chrome CDP emulation at 400 kbps and 400 ms RTT; not a physical phone. Same snapshot, identity vs gzip for API JSON and text assets.",
   "demo": true,
   "network": {
     "latencyMs": 400,
@@ -7,19 +7,19 @@
   },
   "identity": {
     "runs": [
-      3418,
-      2925,
-      2925
+      3399,
+      3400,
+      3417
     ],
-    "medianMs": 2925
+    "medianMs": 3400
   },
   "gzip": {
     "runs": [
-      1833,
-      1848,
-      1842
+      1841,
+      1854,
+      1835
     ],
-    "medianMs": 1842
+    "medianMs": 1841
   },
-  "improvementFactor": 1.59
+  "improvementFactor": 1.85
 }

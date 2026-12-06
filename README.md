@@ -24,12 +24,12 @@ from merged events. Neither classification nor clustering verifies facts.
 Source status separates connectivity, check age and content age. CAP notices use
 sender/identifier/sent identity, effective/expiry checks and explicit reference
 chains; a stale or unverified notice fails closed. The release-cleared path uses
-TMD open data (`data.tmd.go.th`, Open Data Common G0) and Thai/English Wikipedia
-timelines (CC BY-SA 4.0, revision-pinned, with cited original links). Media RSS
-feeds and TMD CAP RSS are **not** release-cleared, so a public general-news demo
-is blocked until their terms are resolved. See
-`docs/source-verification-2026-12-05.md` and `docs/demo-release-cleared.md`.
-Do not rely on this prototype for safety decisions.
+TMD open data (`data.tmd.go.th`, Open Data Common G0), Thai/English Wikipedia
+timelines (CC BY-SA 4.0, revision-pinned, with cited original links) and the USGS
+earthquake API (public domain). Media RSS feeds and TMD CAP RSS are **not**
+release-cleared, so a public general-news demo is blocked until their terms are
+resolved. See `docs/source-verification-2026-12-05.md` and
+`docs/demo-release-cleared.md`. Do not rely on this prototype for safety decisions.
 
 Release-cleared demo (separate data directory; private research data untouched):
 
@@ -47,10 +47,11 @@ Controlled comprehension/evidence harness: http://127.0.0.1:8769/research-study.
 ## Validation
 
 ```
-python -m unittest -v                 # 38 tests
+python -m unittest -v                 # 43 tests
 python browser_test.py                # live desktop + mobile E2E (Playwright/Chrome)
 python demo_test.py                   # release-cleared demo: licence, provenance, outage
 python mobile_timing.py --runs 3      # 400 kbps/400 ms before/after on one snapshot
+python source_health.py --runs 3      # repeated live fetch success per demo source
 python research_study_test.py         # 4 sequences / 8 rounds on synthetic fixture
 python benchmark.py --runs 3          # latency + ranking-proxy output
 python diagnostic.py                  # AI-assisted development diagnostic
@@ -58,13 +59,15 @@ python diagnostic.py                  # AI-assisted development diagnostic
 
 Current measured state (2026-12-05): 347 retained records, 8 configured sources,
 303 semantic events (A 191 / B 103 / C 9), warm build 3.3–4.0 s median across
-three 3-run batches, 5-minute brief 0.011–0.016 s, 38/38 tests, desktop/mobile
+three 3-run batches, 5-minute brief 0.011–0.016 s, 43/43 tests, desktop/mobile
 browser checks pass. Mobile payload measured 2026-12-06: 589,386 → 73,680
-bytes gzip (8.0×); median first card 13,663 → 3,345 ms (4.08×) at 400 kbps/400 ms
-CDP emulation. Release-cleared demo: 15 records → 14 events, 3-minute brief =
-4 events / 180 s. These are software measurements, not human evidence. See
-`docs/validation.md`, `docs/benchmark-2026-12-05.md`,
-`docs/mobile-timing-2026-12-06.md` and `docs/demo-release-cleared.md`.
+bytes gzip (8.0×); median first card 13,679 → 3,375 ms (4.05×) at 400 kbps/400 ms
+CDP emulation. Release-cleared demo: 18 records → 16 events, 6 sources, 3-minute
+brief = 4 events / 180 s; repeated live source check 18/18. These are software
+measurements, not human evidence. See `docs/validation.md`,
+`docs/benchmark-2026-12-05.md`, `docs/mobile-timing-2026-12-06.md`,
+`docs/evidence/source-health-2026-12-06.json` and
+`docs/demo-release-cleared.md`.
 
 The earlier 120-article / 112-semantic / 117-lexical figures are not reproducible
 from a stored artifact and must not be cited as current evidence.

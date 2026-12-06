@@ -29,24 +29,29 @@ historical rather than repeated as current evidence.
 
 ## Tests and browser checks
 
-- `python -m unittest` — 38 tests, OK (2026-12-06). This includes the six
+- `python -m unittest` — 43 tests, OK (2026-12-06). This includes the six
   previously red security/reliability regressions, the randomized knapsack
   comparison against exhaustive search, CAP identity/reference cases, TMD
-  open-data adapter cases, the verified-scheduled-alert briefing case, and new
-  invariant tests for budgets (1,000 randomized checks), clustering partition
-  (50 randomized trials), link safety, demo licensing, Wikipedia parsing and
-  outage freshness. Evidence classes and unproven assumptions:
-  `docs/invariants.md`.
-- `python demo_test.py` — release-cleared demo: 15 records → 14 events, all four
+  open-data adapter cases, the verified-scheduled-alert briefing case, retry and
+  tier-cap cases, and new invariant tests for budgets (1,000 randomized checks),
+  clustering partition (50 randomized trials), link safety, demo licensing,
+  Wikipedia parsing and outage freshness. Evidence classes and unproven
+  assumptions: `docs/invariants.md`.
+- `python demo_test.py` — release-cleared demo: 18 records → 16 events, all six
   sources licence-labelled, 3-minute brief = 4 events / 180 s, first cited
   original resolved HTTP 200, grouped event with 2 reports, gzip static/API
   round-trip, slow load, refresh failure, and a browser-visible total-outage
-  state with real check age. Synthetic browser run, not participant data.
-  Reports: `data-demo/evidence/demo-test.json` and
+  state with real check age for all six sources. Synthetic browser run, not
+  participant data. Reports: `data-demo/evidence/demo-test.json` and
   `docs/evidence/demo-test-2026-12-06.json`.
-- `python mobile_timing.py --runs 2` — same 303-event snapshot at 400 kbps /
+- `python source_health.py --runs 3` — 6 sources × 3 runs = 18/18 successful
+  checks; TMD warnings and USGS were connected but empty on this run. This is
+  connectivity/parser success, not content quality or a guarantee for other
+  networks. Report: `docs/evidence/source-health-2026-12-06.json`.
+- `python mobile_timing.py --runs 3` — same 303-event snapshot at 400 kbps /
   400 ms CDP emulation: 589,386 → 73,680 wire bytes (8.0×); median first card
-  13,663 → 3,345 ms (4.08×). The demo snapshot improved 2,925 → 1,842 ms (1.59×) after static text assets were gzipped too.
+  13,679 → 3,375 ms (4.05×). The demo snapshot improved 3,400 → 1,841 ms (1.85×)
+  after static text assets were gzipped too.
   Full record and caveats: `docs/mobile-timing-2026-12-06.md`.
 - `python browser_test.py` — Playwright with installed Chrome passed desktop
   1440×900 and mobile 390×844 against 303 real events: API health, four budgets,

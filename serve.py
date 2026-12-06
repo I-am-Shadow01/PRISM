@@ -126,7 +126,10 @@ class Handler(SimpleHTTPRequestHandler):
             if p.path=="/api/health":
                 fresh=sum(1 for e in events if e.get("fresh"))
                 status="ready" if fresh else "degraded" if events else "empty"
-                data={"status":status,"updated":data["updated"],"eventCount":len(events),"freshCount":fresh,"sources":len(data["sourceStatus"])}
+                sources_ok=sum(1 for s in data["sourceStatus"] if s.get("ok"))
+                data={"status":status,"updated":data["updated"],"eventCount":len(events),"freshCount":fresh,
+                      "sources":len(data["sourceStatus"]),"sourcesOk":sources_ok,
+                      "sourceSuccessRate":round(sources_ok/len(data["sourceStatus"]),3) if data["sourceStatus"] else None}
             elif p.path=="/api/feed":
                 data.update(total=len(events),selectedMinutes=minutes,events=events,brief=prism.brief(events,minutes))
             else:

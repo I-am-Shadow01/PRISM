@@ -21,7 +21,9 @@ the licence records. Full measured detail: `docs/source-verification-2026-12-05.
 **2026-12-06 update:** a second release-cleared path was added for the demo
 only — Thai/English Wikipedia timelines under CC BY-SA 4.0, with revision-pinned
 attribution and cited original links. It is in `sources.demo.json`, not the
-private media registry. See `docs/demo-release-cleared.md`.
+private media registry. The demo also now includes TMD `DailySeismicEvent` under
+the same G0 licence and the USGS earthquake API (public domain), both with fixed
+regional filters. See `docs/demo-release-cleared.md`.
 
 **2026-12-06 demo-source probe (none added):** VOA Thai RSS endpoints are
 reachable, but every feed checked had its newest item in March 2025 or earlier,
@@ -30,6 +32,21 @@ not relied on). Thai Wikinews returned zero recent main-namespace changes and it
 main page exposed no current article links. Global Voices Thai returns 404 and
 the Thai feed is empty; English Thailand coverage is sparse. None of these was
 added to `sources.demo.json`.
+- **BenarNews Thai and English were checked and rejected for freshness.** The
+  reuse terms are explicit but conditional: non-commercial reuse with the credit
+  “Copyright ©2015-2024, BenarNews. Used with the permission of BenarNews.”
+  The Thai and English home pages observed on 2026-12-06 still led with
+  March–April 2025 stories, so the feed cannot support a December 2026 demo.
+- **NASA EONET and GDACS were checked and rejected for content.** EONET returned
+  0 open events in a Thailand bounding box over 90 days; GDACS returned no
+  Thailand events for 1 Nov–6 Dec 2026 (HTTP 204) and no clear reuse statement
+  was found on the pages checked.
+- **TMD `DailySeismicEvent` and the USGS earthquake API were added.** TMD is the
+  same Open Data Common (G0) GDCatalog family as the existing TMD adapters.
+  USGS states that most USGS information is in the U.S. public domain; the demo
+  uses metadata and event links only, with no endorsement implied. Both adapters
+  filter by a fixed Thailand-region box, magnitude and a 7-day window; those are
+  PRISM choices, not official ratings.
 - **Isra regressed to an empty channel** (HTTP 200, 891 bytes, zero items).
   It must not be counted as operational.
 - **Parliament was unreachable today** (TLS/TCP timeouts from this network), so

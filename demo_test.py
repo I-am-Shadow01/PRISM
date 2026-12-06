@@ -102,8 +102,17 @@ def main():
         assert feed["total"] > 0
         assert all(s.get("releaseCleared") for s in feed["sourceStatus"]), "demo must expose only cleared sources"
         assert all(s.get("license") for s in feed["sourceStatus"]), "every demo source needs a licence label"
+        assert len(feed["sourceStatus"]) == 6, "demo should expose all six release-cleared sources"
+        assert {"tmd-open-seismic", "usgs-earthquake"} <= {s["id"] for s in feed["sourceStatus"]}
+        assert all(isinstance(s.get("successRate"), (int, float)) for s in feed["sourceStatus"])
         assert sum(e["costSeconds"] for e in feed["brief"]) <= 180
         assert all(e["fresh"] and e["tier"] != "C" for e in feed["brief"])
+        assert not any(s["sourceId"].startswith("tmd-open-seismic")
+                       for e in feed["brief"] for s in e["sources"]), "tier-capped seismic must not enter the brief"
+        health = http_json("/api/health")
+        assert health["sources"] == 6
+        assert health["sourcesOk"] >= 4, "core demo sources should connect"
+        assert isinstance(health["sourceSuccessRate"], (int, float))
         articles = [s for e in feed["events"] for s in e["sources"]]
         assert all(prism.safe_url(s["url"]) for s in articles), "all source links must be http(s)"
         cited = [c for s in articles for c in s.get("citations", [])]
@@ -202,7 +211,12 @@ def main():
             "feed": {"updated": feed["updated"], "events": feed["total"],
                      "brief": len(feed["brief"]), "briefCostSeconds": sum(e["costSeconds"] for e in feed["brief"]),
                      "sources": [{"id": s["id"], "count": s["count"], "license": s.get("license"),
-                                  "freshness": s["freshness"]} for s in feed["sourceStatus"]]},
+                                  "freshness": s["freshness"], "successRate": s.get("successRate")}
+                                 for s in feed["sourceStatus"]]},
+            "sourceHealth": {"sources": health["sources"], "sourcesOk": health["sourcesOk"],
+                             "sourceSuccessRate": health["sourceSuccessRate"]},
+            "seismicInBrief": any(s["sourceId"].startswith("tmd-open-seismic")
+                                  for e in feed["brief"] for s in e["sources"]),
             "timingsMs": timings,
             "citation": citation_check,
             "staticAssets": [{"path": a["path"], "encoding": a["encoding"], "wireBytes": a["wireBytes"]}

@@ -5,7 +5,8 @@ This file separates what is **argued from the implementation**, what is
 and what is **not proven**. Randomized tests are evidence over the sampled
 inputs, not a proof for every possible input. No formal verification was done.
 
-Reproduce: `python -m unittest -v test_invariants test_security`.
+Reproduce: `python -m unittest -v test_invariants test_security`; live source
+checks: `python source_health.py --runs 3`.
 
 ## 1. Budget invariant
 
@@ -80,8 +81,8 @@ content fresh; an empty source with an old check is unverified.
 - `test_empty_source_with_old_check_is_unverified_not_recent`
 - `test_cached_events_survive_source_outage_with_age_visible`
 - `test_recent_check_but_old_content_is_stale`
-- `demo_test.py` browser outage step: all 4 demo sources show “ไม่พร้อมใช้งาน”
-  and “ตรวจล่าสุด …”, header shows 0/4, cards remain visible.
+- `demo_test.py` browser outage step: all 6 demo sources show “ไม่พร้อมใช้งาน”
+  and “ตรวจล่าสุด …”, header shows 0/6, cards remain visible.
 - Policy choices (30-minute check limit, 72 h ordinary window, 168 h for
   day-precision Wikipedia rows) are product decisions, not measured truths.
 
@@ -106,7 +107,9 @@ carries a licence and an HTTPS licence URL, and uses only the allowlisted
 adapters.
 
 **Evidence class: DATA INVARIANT + EXTERNAL LICENCE RECORD.**
-- `test_demo_registry_is_release_cleared_and_licensed` checks all 4 entries.
+- `test_demo_registry_is_release_cleared_and_licensed` checks all 6 entries and
+  the allowlisted methods (`WIKIPEDIA-TIMELINE`, `TMD-OPEN-DATA`,
+  `USGS-EARTHQUAKE`).
 - `demo_test.py` checks every served source is licence-labelled at runtime.
 - The underlying terms are external facts recorded in
   `docs/source-verification-2026-12-05.md` and `docs/demo-release-cleared.md`;
@@ -120,14 +123,45 @@ original (HTTP 200), switch views, mark read, and keep reading during a total
 source outage.
 
 **Evidence class: E2E on one dataset and one machine.**
-- `demo_test.py`: 15 records → 14 events, 4 cards / 180 s, citation HTTP 200,
+- `demo_test.py`: 18 records → 16 events, 4 cards / 180 s, citation HTTP 200,
   grouped event with 2 reports, gzip round-trip, slow load, refresh failure,
-  outage UI.
+  outage UI for 6 sources.
 - `browser_test.py`: desktop 1440×900 and mobile 390×844, 0 page errors.
 - Not proof for other devices, browsers, networks or datasets, and not human
   evidence.
 
-## 8. What is not proven
+## 8. Tier cap
+
+**Statement:** a source can declare `tierCap` so its items cannot be promoted
+above that tier; an active official alert is never capped.
+
+**Evidence class: ARGUED + REGRESSION.**
+- `prism.capped_tier` only downgrades (`A`→`B`, `B`→`C`), never upgrades, and
+  returns the original tier when `is_active=True`.
+- `test_invariants.py::TierCapInvariants` covers downgrade, no-upgrade, active
+  alert exemption and no-cap cases.
+- Current use: TMD and USGS seismic metadata carry `tierCap: "B"` so minor
+  regional earthquakes do not enter the 3-minute brief. This is a product policy,
+  not a claim that those earthquakes are unimportant or that tier B is correct
+  for every reader.
+
+## 9. Source retry and health
+
+**Statement:** transient HTTP/network failures are retried with bounded backoff;
+permanent 4xx are not; per-host request starts are paced; source status exposes
+accumulated success rate.
+
+**Evidence class: REGRESSION + LIVE MEASUREMENT.**
+- `test_invariants.py::RetryInvariants` checks a 429 is retried once and a 404 is
+  not retried.
+- `source_health.py --runs 3` on 2026-12-06: 6 sources × 3 runs = **18/18
+  successful checks**; 2 sources were legitimately empty. Artifact:
+  `docs/evidence/source-health-2026-12-06.json`.
+- **Not proven:** success on other networks, future source changes, content
+  freshness, or that a 200 response is truthful. Retry does not fix a wrong
+  payload.
+
+## 10. What is not proven
 
 - No formal verification or exhaustive search over real data.
 - No held-out human evaluation, comprehension or time-saving result (0
@@ -139,7 +173,7 @@ source outage.
 - No guarantee that the same ranking is correct for every reader; costs and
   weights are provisional.
 
-## 9. Counterexample search performed
+## 11. Counterexample search performed
 
 We looked for: budget overflow, duplicate selected IDs, dropped/duplicated
 articles, non-partition groups, accepted active schemes, userinfo URLs,
@@ -147,7 +181,7 @@ cross-sender cancellation, stale alerts marked active, and cached events
 disappearing during outage. None was found in the tests above. A found
 counterexample would be added here and fixed with a regression test.
 
-## 10. Historical defects → regression tests
+## 12. Historical defects → regression tests
 
 These were reproduced before being fixed (see `docs/security-audit.md`). Each
 row is a specific regression, not a universal proof.

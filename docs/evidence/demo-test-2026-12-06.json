@@ -1,8 +1,8 @@
 {
   "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
   "feed": {
-    "updated": "2026-12-06T03:58:09.022766+00:00",
-    "events": 14,
+    "updated": "2026-12-06T04:31:12.128985+00:00",
+    "events": 16,
     "brief": 4,
     "briefCostSeconds": 180,
     "sources": [
@@ -10,32 +10,56 @@
         "id": "wiki-th-timeline",
         "count": 13,
         "license": "CC BY-SA 4.0",
-        "freshness": "recent"
+        "freshness": "recent",
+        "successRate": 1.0
       },
       {
         "id": "wiki-en-thailand",
         "count": 1,
         "license": "CC BY-SA 4.0",
-        "freshness": "recent"
+        "freshness": "recent",
+        "successRate": 1.0
       },
       {
         "id": "tmd-open-warning",
         "count": 0,
         "license": "Open Data Common (G0)",
-        "freshness": "empty"
+        "freshness": "empty",
+        "successRate": 1.0
       },
       {
         "id": "tmd-open-daily",
         "count": 1,
         "license": "Open Data Common (G0)",
-        "freshness": "recent"
+        "freshness": "recent",
+        "successRate": 1.0
+      },
+      {
+        "id": "tmd-open-seismic",
+        "count": 3,
+        "license": "Open Data Common (G0)",
+        "freshness": "recent",
+        "successRate": 1.0
+      },
+      {
+        "id": "usgs-earthquake",
+        "count": 0,
+        "license": "USGS public domain",
+        "freshness": "empty",
+        "successRate": 1.0
       }
     ]
   },
+  "sourceHealth": {
+    "sources": 6,
+    "sourcesOk": 6,
+    "sourceSuccessRate": 1.0
+  },
+  "seismicInBrief": false,
   "timingsMs": {
-    "firstCardMs": 256,
-    "switchTo3MinMs": 332,
-    "openProvenanceMs": 229
+    "firstCardMs": 257,
+    "switchTo3MinMs": 432,
+    "openProvenanceMs": 263
   },
   "citation": {
     "url": "https://www.naewna.com/n/top-stories/230169",
@@ -51,7 +75,7 @@
     {
       "path": "/app.js",
       "encoding": "gzip",
-      "wireBytes": 4373
+      "wireBytes": 4430
     },
     {
       "path": "/style.css",
@@ -61,7 +85,7 @@
     {
       "path": "/app.js",
       "encoding": null,
-      "wireBytes": 12702
+      "wireBytes": 12899
     }
   ],
   "groupedEvent": {
@@ -72,13 +96,13 @@
     ]
   },
   "outage": {
-    "eventsStillServed": 14,
-    "freshEvents": 14,
-    "unavailableSources": 4
+    "eventsStillServed": 16,
+    "freshEvents": 15,
+    "unavailableSources": 6
   },
   "outageUi": {
-    "sourceRows": 4,
-    "header": "ข้อมูลล่าสุด: 6 ธ.ค. 2569 10:58 · 0/4 แหล่งเชื่อมต่อได้",
+    "sourceRows": 6,
+    "header": "ข้อมูลล่าสุด: 6 ธ.ค. 2569 11:31 · 0/6 แหล่งเชื่อมต่อได้",
     "checkAgeVisible": true,
     "cardsVisible": 6
   },

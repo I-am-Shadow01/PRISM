@@ -60,7 +60,7 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
 ## Reproducibility and honesty
 
 - [ ] Private repo committed, tests green, no secrets.
-- [ ] `python -m unittest` → 38/38 OK.
+- [ ] `python -m unittest` → 43/43 OK.
 - [ ] `python browser_test.py` → desktop and mobile pass on current data,
       including accessibility labels and keyboard budget selection. Bounded
       results: `docs/accessibility-2026-12-06.md`.
@@ -69,7 +69,7 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       slow load, refresh failure, and browser-visible outage with real check age.
       Report: `docs/evidence/demo-test-2026-12-06.json`.
 - [ ] `python mobile_timing.py --runs 3` → same-snapshot before/after under
-      400 kbps/400 ms; current record: 4.08× time, 8× API bytes
+      400 kbps/400 ms; current record: 4.05× time, 8× API bytes
       (`docs/mobile-timing-2026-12-06.md`). 100× not claimed.
 - [ ] `python research_study_test.py` → 4 sequences / 8 rounds on the synthetic
       fixture (software check only, not participants).

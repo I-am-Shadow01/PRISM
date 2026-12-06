@@ -14,25 +14,25 @@ emulation, not a physical phone or a real cellular network.
 
 | Condition | Wire bytes for `/api/feed?minutes=3` | Runs (ms) | Median |
 |---|---:|---|---:|
-| Before: identity | 589,386 | 13,663; 13,690; 13,663 | **13,663 ms** |
-| After: gzip | 73,680 | 3,390; 3,336; 3,345 | **3,345 ms** |
+| Before: identity | 589,386 | 13,679; 13,667; 13,684 | **13,679 ms** |
+| After: gzip | 73,680 | 3,382; 3,375; 3,333 | **3,375 ms** |
 
 - API payload: **8.0× smaller**.
-- First-card time: **4.08× faster** on the emulated profile.
+- First-card time: **4.05× faster** on the emulated profile.
 - Raw artifact: `data/evidence/mobile-timing.json` (ignored by Git; reproduce
   with `python mobile_timing.py --runs 3`). A committed copy:
   `docs/evidence/mobile-timing-full-2026-12-06.json`.
 
-## Result — release-cleared demo (14 events)
+## Result — release-cleared demo (16 events)
 
 | Condition | Runs (ms) | Median |
 |---|---:|---:|
-| Before: identity | 3,418; 2,925; 2,925 | **2,925 ms** |
-| After: gzip | 1,833; 1,848; 1,842 | **1,842 ms** |
+| Before: identity | 3,399; 3,400; 3,417 | **3,400 ms** |
+| After: gzip | 1,841; 1,854; 1,835 | **1,841 ms** |
 
-1.59× faster. The demo API payload is already small, so static assets mattered:
-HTML 3,714 → 1,534 bytes, `app.js` 12,702 → 4,373, `style.css` 7,177 → 2,199
-(23,593 → 8,106 bytes, 2.9×). The remaining time is mostly the 400 ms RTT floor
+1.85× faster. The demo API payload is already small, so static assets mattered:
+HTML 3,714 → 1,534 bytes, `app.js` 12,899 → 4,430, `style.css` 7,177 → 2,199
+(23,790 → 8,163 bytes, 2.9×). The remaining time is mostly the 400 ms RTT floor
 and browser work. Unthrottled demo timings from repeated `demo_test.py` runs
 (first card, switch to 3 minutes, open provenance) stay in roughly 0.2–0.4 s per
 interaction. Committed copy:
@@ -54,7 +54,7 @@ plausibly reach it**. The pre-fix API cost is 589 KB of JSON: 8× is the
 compression ceiling, and the remaining 3.3 s is dominated by round trips and
 browser work, not bytes. Static text adds only a 2.9× payload reduction. Reaching
 100× would require removing the request and render floor, which is not a payload
-fix. The honest result is 4.08× user-visible time and 8× API bytes on the same
+fix. The honest result is 4.05× user-visible time and 8× API bytes on the same
 snapshot. No 100× claim is made.
 
 ## Caveats
@@ -67,4 +67,4 @@ snapshot. No 100× claim is made.
 - The full snapshot includes media records that are not release-cleared; the
   timing result is a software measurement, not a claim that those records may be
   published.
-- The demo is faster because it has 14 events, not because its ranking is better.
+- The demo is faster because it has 16 events, not because its ranking is better.

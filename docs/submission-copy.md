@@ -20,10 +20,10 @@ PRISM คือหน้าอ่านข่าวไทยที่เริ�
 และแสดงเหตุผลการจัดอันดับ เวลาอ่าน ที่มาของแต่ละรายงาน และสถานะความสด
 ผู้ใช้เปิดดูหลักฐานถึงบทความต้นทางได้ และกด “อ่านแล้ว” เพื่อให้ครั้งถัดไปเห็น
 เฉพาะเรื่องที่ยังไม่ได้อ่านหรือเปลี่ยนจริง เดโมที่ตรวจซ้ำได้ใช้เฉพาะเนื้อหา
-ที่มีสิทธิ์เผยแพร่ (วิกิพีเดีย CC BY-SA 4.0 และ TMD Open Data G0) ประมวลผลในเครื่อง
-ไม่มี paid inference และไม่กล่าวอ้างว่าเป็น fact-checking
-ข้อจำกัด: ยังไม่มีผู้ใช้จริงนอกทีม, ยังไม่มี held-out human labels และข่าวทั่วไป
-ยังไม่ได้รับสิทธิ์เผยแพร่สาธารณะ
+ที่มีสิทธิ์เผยแพร่ (วิกิพีเดีย CC BY-SA 4.0, TMD Open Data G0 และ USGS
+public domain) ประมวลผลในเครื่อง ไม่มี paid inference และไม่กล่าวอ้างว่าเป็น
+fact-checking ข้อจำกัด: ยังไม่มีผู้ใช้จริงนอกทีม, ยังไม่มี held-out human labels
+และข่าวทั่วไปยังไม่ได้รับสิทธิ์เผยแพร่สาธารณะ
 
 ## Short description (English ~110 words)
 
@@ -32,8 +32,9 @@ minutes do you have today? It groups repeated coverage, selects a finite set of
 cards under that budget, and shows the ranking reason, reading cost, provenance
 and uncertainty for each story. Readers can open the cited original and mark
 items read, so the next visit shows only what is new or changed. The reproducible
-demo uses only release-cleared content (Wikipedia CC BY-SA 4.0 and TMD Open Data
-G0), runs inference locally, and does not claim fact-checking. Limitations:
+demo uses only release-cleared content (Wikipedia CC BY-SA 4.0, TMD Open Data
+G0 and USGS public domain), runs inference locally, and does not claim
+fact-checking. Limitations:
 0 non-team participants, no held-out human labels, and general-news
 redistribution is not yet cleared.
 
@@ -61,13 +62,16 @@ redistribution is not yet cleared.
 
 ## หลักฐานที่วัดได้ (software only)
 
-- เดโม: 15 บันทึก → 14 กลุ่ม; งบ 3 นาที = 4 การ์ด รวม 180 วินาที
-- gzip: API 589,386 → 73,680 ไบต์ (8.0×); static text 23,593 → 8,106 ไบต์ (2.9×)
-- การ์ดแรกบน Chrome CDP 400 kbps / 400 ms: full snapshot 13,663 → 3,345 ms
-  (4.08×); เดโม 2,925 → 1,842 ms (1.59×)
-- 38/38 unit tests, desktop/mobile browser E2E, citation HTTP 200, outage fallback
+- เดโม: 18 บันทึก → 16 กลุ่ม; งบ 3 นาที = 4 การ์ด รวม 180 วินาที; 6 แหล่ง
+  ข้อมูลที่มีสิทธิ์ชัดเจน
+- gzip: API 589,386 → 73,680 ไบต์ (8.0×); static text 23,790 → 8,163 ไบต์ (2.9×)
+- การ์ดแรกบน Chrome CDP 400 kbps / 400 ms: full snapshot 13,679 → 3,375 ms
+  (4.05×); เดโม 3,400 → 1,841 ms (1.85×)
+- 43/43 unit tests, desktop/mobile browser E2E, citation HTTP 200, outage fallback
+- ตรวจแหล่งซ้ำ 6 แหล่ง × 3 รอบ: 18/18 checks สำเร็จ (2 แหล่งว่างโดยชอบ)
 - รายละเอียด: `docs/mobile-timing-2026-12-06.md`,
-  `docs/evidence/demo-test-2026-12-06.json`
+  `docs/evidence/demo-test-2026-12-06.json`,
+  `docs/evidence/source-health-2026-12-06.json`
 
 ตัวเลขเหล่านี้เป็นพฤติกรรมซอฟต์แวร์ ไม่ใช่เวลาอ่านหรือความเข้าใจของผู้ใช้จริง
 
@@ -78,7 +82,7 @@ redistribution is not yet cleared.
 - ข่าวทั่วไปและ media RSS: **ยังไม่ release-cleared**; เดโมใช้ Wikipedia + TMD
 - ยังไม่มี public deployment; ต้องได้รับอนุญาตก่อนเผยแพร่
 - การจัดกลุ่มเป็น headline-only, ไม่มี full-text verification หรือ CAP signature
-- เดโมมี grouped event เพียง 1 กลุ่ม จากผู้เผยแพร่เดียวกัน
+- เดโมมี grouped event 2 กลุ่ม; ทั้งสองกลุ่มมีรายงานจากผู้เผยแพร่เดียวกัน
 
 ## ลิงก์ที่ต้องเติมก่อนส่ง
 

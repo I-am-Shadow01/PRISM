@@ -9,7 +9,7 @@ This is not a comprehensive penetration test or certification.
 ## Fix status — 2026-12-05
 
 All six reproduced defects are fixed and their regression tests now pass
-(`python -m unittest -v test_security`: 6/6 OK; full suite 38/38 OK on 2026-12-06). Verified fixes:
+(`python -m unittest -v test_security`: 6/6 OK; full suite 43/43 OK on 2026-12-06). Verified fixes:
 
 | Defect | Fix |
 |---|---|

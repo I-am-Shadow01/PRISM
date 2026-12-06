@@ -10,8 +10,10 @@ import math
 import os
 import re
 import tempfile
+import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -22,7 +24,10 @@ ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("PRISM_DATA", ROOT / "data")).resolve()
 UTC = dt.timezone.utc
 TMD_OPEN_HOST = "data.tmd.go.th"
-TMD_OPEN_PATHS = {"/api/WeatherWarningNews/v2/", "/api/DailyForecast/v2/"}
+TMD_OPEN_PATHS = {"/api/WeatherWarningNews/v2/", "/api/DailyForecast/v2/",
+                  "/api/DailySeismicEvent/v1/"}
+USGS_HOST = "earthquake.usgs.gov"
+USGS_PATH = "/fdsnws/event/1/query"
 WIKI_API_HOST = "th.wikipedia.org"
 WIKI_API_HOSTS = {"th.wikipedia.org", "en.wikipedia.org"}
 WIKI_API_PATH = "/w/api.php"
@@ -77,11 +82,68 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
+# Retry only transient failures. Permanent 4xx and malformed payloads fail fast.
+RETRY_STATUS = {408, 425, 429, 500, 502, 503, 504}
+RETRY_DELAYS = (0.5, 1.5)
+HOST_MIN_INTERVAL = {"th.wikipedia.org": 1.0, "en.wikipedia.org": 1.0,
+                     "data.tmd.go.th": 0.4, "earthquake.usgs.gov": 0.5}
+_HOST_GATES = {}
+_HOST_GATE_LOCK = threading.Lock()
+
+def _pace(host):
+    """Space request starts per host so parallel adapters do not trip rate limits."""
+    interval = HOST_MIN_INTERVAL.get(host, 0.25)
+    if interval <= 0:
+        return
+    with _HOST_GATE_LOCK:
+        gate = _HOST_GATES.setdefault(host, {"lock": threading.Lock(), "last": 0.0})
+    with gate["lock"]:
+        wait = interval - (time.monotonic() - gate["last"])
+        if wait > 0:
+            time.sleep(wait)
+        gate["last"] = time.monotonic()
+
+def _open_once(request, timeout):
+    return urllib.request.build_opener(NoRedirect).open(request, timeout=timeout)
+
+def _retry_after(value):
+    try:
+        return max(0.0, min(5.0, float(value)))
+    except (TypeError, ValueError):
+        return None
+
+def bounded_get(url, headers, timeout=15, limit=4_000_000, attempts=3):
+    """Bounded, no-redirect GET with retries for transient HTTP/network errors."""
+    host = urllib.parse.urlsplit(url).netloc
+    error = None
+    for attempt in range(attempts):
+        _pace(host)
+        try:
+            with _open_once(urllib.request.Request(url, headers=headers), timeout) as r:
+                raw = r.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError("Response exceeds size limit")
+            return raw, r.headers
+        except urllib.error.HTTPError as e:
+            error = e
+            if e.code not in RETRY_STATUS or attempt == attempts - 1:
+                raise
+            delay = _retry_after(e.headers.get("Retry-After"))
+            time.sleep(delay if delay is not None else RETRY_DELAYS[min(attempt, len(RETRY_DELAYS) - 1)])
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            error = e
+            if attempt == attempts - 1:
+                raise
+            time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS) - 1)])
+    if error:
+        raise error
+    raise RuntimeError("No response")
+
 def xml_get(url,limit=4_000_000):
-    opener=urllib.request.build_opener(NoRedirect)
-    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PRISM-private-research/0.1","Accept":"application/rss+xml, application/xml, text/xml"}),timeout=12) as r:
-        raw=r.read(limit+1)
-    if len(raw)>limit or b"\x00" in raw or re.search(br"<!\s*(DOCTYPE|ENTITY)",raw,re.I):
+    raw,_=bounded_get(url,{"User-Agent":"PRISM-private-research/0.1",
+                           "Accept":"application/rss+xml, application/xml, text/xml"},
+                      timeout=12,limit=limit)
+    if b"\x00" in raw or re.search(br"<!\s*(DOCTYPE|ENTITY)",raw,re.I):
         raise ValueError("Unsafe or oversized XML")
     return ET.fromstring(raw)
 
@@ -90,12 +152,23 @@ def json_get(url,limit=4_000_000):
     p=urllib.parse.urlsplit(url)
     if p.scheme!="https" or p.netloc!=TMD_OPEN_HOST or p.path not in TMD_OPEN_PATHS:
         raise ValueError("Unexpected open-data URL")
-    opener=urllib.request.build_opener(NoRedirect)
-    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PRISM-private-research/0.1","Accept":"application/json"}),timeout=12) as r:
-        raw=r.read(limit+1)
-    if len(raw)>limit or b"\x00" in raw:
-        raise ValueError("Unsafe or oversized JSON")
+    raw,_=bounded_get(url,{"User-Agent":"PRISM-private-research/0.1",
+                           "Accept":"application/json"},timeout=12,limit=limit)
+    if b"\x00" in raw:
+        raise ValueError("Unsafe JSON")
     return json.loads(raw.decode("utf-8-sig"))
+
+def usgs_json_get(url,limit=4_000_000):
+    """Bounded JSON read restricted to the public-domain USGS event API."""
+    p=urllib.parse.urlsplit(url)
+    if p.scheme!="https" or p.netloc!=USGS_HOST or p.path!=USGS_PATH:
+        raise ValueError("Unexpected USGS URL")
+    raw,_=bounded_get(url,{"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)",
+                           "Accept":"application/geo+json, application/json"},timeout=20,limit=limit)
+    if b"\x00" in raw:
+        raise ValueError("Unsafe JSON")
+    return json.loads(raw.decode("utf-8"))
+
 
 CAP_NAMESPACE = re.compile(r"^\{urn:oasis:names:tc:emergency:cap:1\.[12]\}alert$")
 
@@ -185,7 +258,7 @@ def fetch_tmd_open(source):
     try:
         data=json_get(source["url"])
         dataset=source.get("dataset")
-        header=data.get("header") or {}
+        header=(data.get("header") or {}) if isinstance(data,dict) else {}
         built=parse_date(header.get("lastBuildDate") or "")
         if dataset=="WeatherWarningNews":
             warnings=data.get("Warnings") or {}
@@ -228,6 +301,56 @@ def fetch_tmd_open(source):
                              "published":published,"publisher":source["publisher"],"sourceId":source["id"],
                              "sourceType":source["type"],"license":source.get("license"),
                              "licenseUrl":source.get("licenseUrl")})
+        elif dataset=="DailySeismicEvent":
+            if isinstance(data,list):
+                rows=tmd_rows(data)
+            else:
+                root=data.get("DailyEarthquakes") or {}
+                rows=tmd_rows(root.get("DailyEarthquake") if isinstance(root,dict) else root)
+            min_magnitude=float(source.get("minMagnitude") or 0)
+            min_lat=float(source.get("minLatitude",-90)); max_lat=float(source.get("maxLatitude",90))
+            min_lon=float(source.get("minLongitude",-180)); max_lon=float(source.get("maxLongitude",180))
+            cutoff=None
+            if source.get("days"):
+                cutoff=dt.datetime.fromisoformat(checked)-dt.timedelta(days=int(source["days"]))
+            for row in rows[:5000]:
+                if not isinstance(row,dict):
+                    continue
+                try:
+                    magnitude=float(row.get("Magnitude"))
+                    latitude=float(row.get("Latitude")); longitude=float(row.get("Longitude"))
+                except (TypeError,ValueError):
+                    continue
+                if magnitude<min_magnitude:
+                    continue
+                if not (min_lat<=latitude<=max_lat and min_lon<=longitude<=max_lon):
+                    continue
+                stamp=clean(row.get("DateTimeUTC") or "")
+                try:
+                    published=dt.datetime.fromisoformat(stamp).replace(tzinfo=UTC).isoformat()
+                except (TypeError,ValueError):
+                    published=parse_date(stamp)
+                if not published:
+                    continue
+                if cutoff and dt.datetime.fromisoformat(published)<cutoff:
+                    continue
+                origin=clean(row.get("OriginThai") or row.get("TitleThai") or "ไม่ทราบตำแหน่ง")
+                depth=clean(row.get("Depth") or "")
+                local=clean(row.get("DateTimeThai") or "")
+                magnitude_text=f"{magnitude:g}"
+                identity=f"tmd-seismic|{published}|{latitude}|{longitude}|{magnitude_text}|{origin}"
+                item_id=hashlib.sha256(identity.encode()).hexdigest()[:20]
+                title=f"แผ่นดินไหวขนาด {magnitude_text} {origin}"
+                summary=(f"ศูนย์กลาง {origin} • ขนาด {magnitude_text} • ลึก {depth or 'ไม่ทราบ'} กม. "
+                         f"• เวลาไทย {local or published}")
+                articles.append({"id":item_id,"title":title[:220],"summary":summary,
+                                 "url":source["url"]+"#quake-"+item_id,"published":published,
+                                 "freshWindowHours":72,"publisher":source["publisher"],
+                                 "sourceId":source["id"],"sourceType":source["type"],
+                                 "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
+                                 "magnitude":magnitude,"depthKm":float(depth) if re.fullmatch(r"\d+(?:\.\d+)?",depth) else None,
+                                 "origin":origin,"latitude":latitude,"longitude":longitude,"tierCap":"B"})
+            status["freshWindowHours"]=72
         else:
             raise ValueError("Unknown TMD open-data dataset")
         status.update(ok=True,count=len(articles),lastSuccess=now(),
@@ -248,11 +371,10 @@ def wiki_json_get(url):
         raise ValueError("Unexpected Wikipedia API URL")
     if q.get("action")!=["parse"] or q.get("format")!=["json"]:
         raise ValueError("Unexpected Wikipedia API action")
-    opener=urllib.request.build_opener(NoRedirect)
-    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)","Accept":"application/json"}),timeout=20) as r:
-        raw=r.read(3_000_001)
-    if len(raw)>3_000_000 or b"\x00" in raw:
-        raise ValueError("Unsafe or oversized Wikipedia response")
+    raw,_=bounded_get(url,{"User-Agent":"PRISM-hackathon-research/0.1 (https://github.com/I-am-Shadow01/PRISM)",
+                           "Accept":"application/json"},timeout=20,limit=3_000_000)
+    if b"\x00" in raw:
+        raise ValueError("Unsafe Wikipedia response")
     return json.loads(raw.decode("utf-8"))
 
 WIKI_DATE_PREFIX = re.compile(
@@ -395,11 +517,83 @@ def fetch_wikipedia(source):
     status["latencyMs"]=round((time.monotonic()-start)*1000)
     return articles,status
 
+def fetch_usgs(source):
+    """Public-domain USGS earthquake feed, restricted to a configured region."""
+    start=time.monotonic()
+    checked=now()
+    status={"id":source["id"],"publisher":source["publisher"],"checked":checked,"count":0,
+            "releaseCleared":True,"license":source.get("license"),"licenseUrl":source.get("licenseUrl")}
+    articles=[]
+    try:
+        base=source.get("url")
+        p=urllib.parse.urlsplit(base or "")
+        if p.scheme!="https" or p.netloc!=USGS_HOST or p.path!=USGS_PATH:
+            raise ValueError("Unexpected USGS endpoint")
+        days=int(source.get("days",7))
+        current=dt.datetime.fromisoformat(checked)
+        params={"format":"geojson",
+                "starttime":(current-dt.timedelta(days=days)).strftime("%Y-%m-%d"),
+                "endtime":(current+dt.timedelta(days=1)).strftime("%Y-%m-%d"),
+                "minlatitude":source.get("minLatitude",5),"maxlatitude":source.get("maxLatitude",21),
+                "minlongitude":source.get("minLongitude",96),"maxlongitude":source.get("maxLongitude",106),
+                "minmagnitude":source.get("minMagnitude",4.0),"orderby":"time"}
+        data=usgs_json_get(base+"?"+urllib.parse.urlencode(params))
+        features=data.get("features") or []
+        for feature in features[:100]:
+            if not isinstance(feature,dict):
+                continue
+            props=feature.get("properties") or {}
+            geometry=feature.get("geometry") or {}
+            coords=geometry.get("coordinates") or []
+            event_id=clean(feature.get("id") or "")
+            event_url=clean(props.get("url") or "")
+            if not event_id or not safe_url(event_url):
+                continue
+            try:
+                magnitude=float(props.get("mag"))
+                published=dt.datetime.fromtimestamp(float(props.get("time"))/1000,UTC).isoformat()
+            except (TypeError,ValueError,OverflowError,OSError):
+                continue
+            place=clean(props.get("place") or "ไม่ทราบตำแหน่ง")
+            depth=coords[2] if len(coords)>2 else None
+            try:
+                depth_text=f"{float(depth):g}"
+            except (TypeError,ValueError):
+                depth_text="ไม่ทราบ"
+            magnitude_text=f"{magnitude:g}"
+            title=f"แผ่นดินไหวขนาด {magnitude_text} {place}"
+            if len(title)>220:
+                title=title[:220].rstrip()+"…"
+            summary=f"USGS • M{magnitude_text} • {place} • ลึก {depth_text} กม. • {published}"
+            if props.get("tsunami")==1:
+                summary+=" • ธงสึนามิ: 1"
+            articles.append({"id":hashlib.sha256(("usgs|"+event_id).encode()).hexdigest()[:20],
+                             "title":title,"summary":summary,"url":event_url,"published":published,
+                             "freshWindowHours":72,"publisher":source["publisher"],
+                             "sourceId":source["id"],"sourceType":source["type"],
+                             "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
+                             "magnitude":magnitude,"origin":place,
+                             "citations":[{"url":event_url,"title":place[:160] or event_id,
+                                           "publisher":"USGS"}],"tierCap":"B"})
+        if not articles and features:
+            raise ValueError("No usable USGS events")
+        status.update(ok=True,count=len(articles),lastSuccess=now(),
+                      lastPublished=max((a["published"] for a in articles),default=None),
+                      missingDates=0,freshWindowHours=72)
+        if not articles:
+            status["empty"]=True
+    except Exception as e:
+        status.update(ok=False,error=str(e)[:300])
+    status["latencyMs"]=round((time.monotonic()-start)*1000)
+    return articles,status
+
 def fetch(source):
     if source.get("method")=="TMD-OPEN-DATA":
         return fetch_tmd_open(source)
     if source.get("method")=="WIKIPEDIA-TIMELINE":
         return fetch_wikipedia(source)
+    if source.get("method")=="USGS-EARTHQUAKE":
+        return fetch_usgs(source)
     start = time.monotonic()
     status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0,"releaseCleared":bool(source.get("releaseCleared"))}
     articles = []
@@ -475,6 +669,7 @@ def ingest():
             s["lastPublished"] = prior.get(s["id"],{}).get("lastPublished")
         s["attempts"]=prior.get(s["id"],{}).get("attempts",0)+1
         s["failures"]=prior.get(s["id"],{}).get("failures",0)+int(not s["ok"])
+        s["successRate"]=round((s["attempts"]-s["failures"])/s["attempts"],3) if s["attempts"] else None
         statuses.append(s)
         for a in rows:
             previous=articles.get(a["url"],{})
@@ -532,6 +727,10 @@ def ingest():
         if alert_key(alert) in superseded and alert.get("state") not in ("expired","inactive"):
             alert["state"]="inactive"
     result={"updated":now(),"articles":retained,"sourceStatus":statuses}
+    ok_sources=sum(1 for s in statuses if s.get("ok"))
+    result["sourceSummary"]={"total":len(statuses),"ok":ok_sources,"failed":len(statuses)-ok_sources,
+                             "successRate":round(ok_sources/len(statuses),3) if statuses else None,
+                             "empty":sum(1 for s in statuses if s.get("empty"))}
     # Report how many records remain in the working set, not only how many were fetched.
     retained_counts=Counter(a["sourceId"] for a in retained)
     for s in statuses:
@@ -570,6 +769,18 @@ def classify(title):
         return "B", "ข้อมูลจากพาดหัวยังไม่พอให้จัดชั้นอย่างมั่นใจ", scores
     reasons={"A":"ใกล้เคียงตัวอย่างข้อมูลที่มีประโยชน์หรือผลกระทบสาธารณะ","B":"ใกล้เคียงตัวอย่างข่าวบริบททั่วไป","C":"ใกล้เคียงตัวอย่างข่าวส่วนบุคคลหรือเนื้อหาที่มีคุณค่าสาธารณะต่ำ"}
     return best,reasons[best],scores
+
+TIER_ORDER={"A":0,"B":1,"C":2}
+
+def capped_tier(tier,rows,is_active=False):
+    """Let a source declare a maximum tier; active official alerts are never capped."""
+    if is_active:
+        return tier
+    caps={r.get("tierCap") for r in rows if r.get("tierCap") in TIER_ORDER}
+    if not caps:
+        return tier
+    cap=min(caps,key=TIER_ORDER.get)
+    return cap if TIER_ORDER[cap]>TIER_ORDER.get(tier,0) else tier
 
 def cluster(articles,threshold=.72):
     groups=[]

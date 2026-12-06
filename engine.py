@@ -3,7 +3,7 @@ import hashlib
 import sqlite3
 import datetime as dt
 import numpy as np
-from prism import DATA, PROTOTYPES, grams, cosine, alert_key, reference_key
+from prism import DATA, PROTOTYPES, grams, cosine, alert_key, reference_key, capped_tier
 from semantic import Encoder, REV
 
 MODEL = "multilingual-e5-small-q8:" + REV
@@ -162,6 +162,11 @@ def build(articles):
         if is_active:
             tier="A"
             reason="ประกาศเตือนภัยจากหน่วยงานต้นทาง ยังอยู่ในช่วงเวลาที่ประกาศระบุ"
+        else:
+            capped=capped_tier(tier,[rows[i] for i in group])
+            if capped!=tier:
+                tier=capped
+                reason=next((r for t,r in candidates if t==tier),"ข้อมูลบริบทจากแหล่งข้อมูลเสริม")
         relevant=any(recent(rows[i]["published"],now) for i in group) or is_active
         category_scores=category_values[group].max(axis=0)
         ordered=np.argsort(-category_scores)

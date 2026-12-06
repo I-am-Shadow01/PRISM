@@ -55,5 +55,42 @@
     "license": "Open Data Common (G0)",
     "licenseUrl": "https://data.go.th/pages/opendata-license",
     "parserVersion": 1
+  },
+  {
+    "id": "tmd-open-seismic",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "type": "government",
+    "url": "https://data.tmd.go.th/api/DailySeismicEvent/v1/?uid=demo&ukey=demokey&format=json",
+    "usage": "Open Data Common (G0) via data.tmd.go.th; earthquake metadata only; regional filter and minimum magnitude are PRISM choices, not TMD ratings.",
+    "method": "TMD-OPEN-DATA",
+    "dataset": "DailySeismicEvent",
+    "minMagnitude": 2.5,
+    "minLatitude": 5,
+    "maxLatitude": 21,
+    "minLongitude": 96,
+    "maxLongitude": 106,
+    "days": 7,
+    "releaseCleared": true,
+    "license": "Open Data Common (G0)",
+    "licenseUrl": "https://data.go.th/pages/opendata-license",
+    "parserVersion": 1
+  },
+  {
+    "id": "usgs-earthquake",
+    "publisher": "สำนักงานสำรวจธรณีวิทยาสหรัฐ (USGS)",
+    "type": "government",
+    "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+    "usage": "Public-domain USGS earthquake metadata and event-page links; no USGS endorsement implied; regional filter and minimum magnitude are PRISM choices.",
+    "method": "USGS-EARTHQUAKE",
+    "minMagnitude": 4.0,
+    "minLatitude": 5,
+    "maxLatitude": 21,
+    "minLongitude": 96,
+    "maxLongitude": 106,
+    "days": 7,
+    "releaseCleared": true,
+    "license": "USGS public domain",
+    "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "parserVersion": 1
   }
 ]

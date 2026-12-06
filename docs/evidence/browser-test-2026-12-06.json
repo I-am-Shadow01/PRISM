@@ -4,7 +4,9 @@
     "updated": "2026-12-05T15:16:57.175451+00:00",
     "eventCount": 303,
     "freshCount": 296,
-    "sources": 8
+    "sources": 8,
+    "sourcesOk": 7,
+    "sourceSuccessRate": 0.875
   },
   "checks": {
     "desktop": {

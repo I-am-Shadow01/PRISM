@@ -1,0 +1,134 @@
+{
+  "note": "Live repeated fetch checks from this machine; not human evidence and not a guarantee for other networks or times.",
+  "started": "2026-12-06T04:22:24.329571+00:00",
+  "finished": "2026-12-06T04:23:28.022536+00:00",
+  "summary": {
+    "sources": 6,
+    "runsPerSource": 3,
+    "checks": 18,
+    "ok": 18,
+    "successRate": 1.0
+  },
+  "sources": [
+    {
+      "id": "wiki-th-timeline",
+      "publisher": "วิกิพีเดียภาษาไทย",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 3,
+      "counts": [
+        13,
+        13,
+        13
+      ],
+      "latenciesMs": [
+        1844,
+        1875,
+        1891
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 1870
+    },
+    {
+      "id": "wiki-en-thailand",
+      "publisher": "วิกิพีเดียภาษาอังกฤษ",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 3,
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "latenciesMs": [
+        1515,
+        1421,
+        1500
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 1479
+    },
+    {
+      "id": "tmd-open-warning",
+      "publisher": "กรมอุตุนิยมวิทยา",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 0,
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "latenciesMs": [
+        563,
+        563,
+        625
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 584
+    },
+    {
+      "id": "tmd-open-daily",
+      "publisher": "กรมอุตุนิยมวิทยา",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 3,
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "latenciesMs": [
+        1844,
+        1750,
+        1578
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 1724
+    },
+    {
+      "id": "tmd-open-seismic",
+      "publisher": "กรมอุตุนิยมวิทยา",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 3,
+      "counts": [
+        3,
+        3,
+        3
+      ],
+      "latenciesMs": [
+        5406,
+        5984,
+        5859
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 5750
+    },
+    {
+      "id": "usgs-earthquake",
+      "publisher": "สำนักงานสำรวจธรณีวิทยาสหรัฐ (USGS)",
+      "runs": 3,
+      "ok": 3,
+      "nonEmptyRuns": 0,
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "latenciesMs": [
+        954,
+        750,
+        750
+      ],
+      "errors": [],
+      "successRate": 1.0,
+      "meanLatencyMs": 818
+    }
+  ]
+}
