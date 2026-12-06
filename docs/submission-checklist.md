@@ -32,7 +32,8 @@ Do not tick an item that is not actually done. Hand-in is Thu 10 Dec 18:00 ICT
       decision gates). Required by the 25% criterion.
 - [ ] ≥3 non-team target users actually try the product, with date, place, action,
       exact words and a concrete before → after change. **Currently 0.**
-      Recruitment/consent/logging kit: `docs/recruitment-kit.md`.
+      Recruitment/consent/logging kit: `docs/recruitment-kit.md`; per-session
+      sheet: `docs/tester-session-sheet-th.md`.
 - [ ] ≥1 user operates the product on camera with recorded consent. **Currently 0.**
 - [ ] Real-user evidence separated from AI-assisted labels and software tests
       (`docs/claim-ledger.md`).

@@ -99,7 +99,8 @@ reviewers and an adjudicator are still required.
 
 See `docs/competition.md`, `docs/competition-verified-2026-12-05.md`,
 `docs/submission-checklist.md`, `docs/four-week-plan.md`, `docs/claim-ledger.md`,
-`docs/recruitment-kit.md`, `docs/accessibility-2026-12-06.md`,
+`docs/recruitment-kit.md`, `docs/tester-session-sheet-th.md`,
+`docs/accessibility-2026-12-06.md`,
 `docs/pitch-video-qa.md`, `docs/video-script-th.md`, `docs/video-slides.html`,
 `docs/submission-copy.md`, `docs/security-audit.md`,
 `docs/evaluation-results-2026-12-05.md` and `docs/evaluation-protocol.md`.
