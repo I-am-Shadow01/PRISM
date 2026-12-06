@@ -1,6 +1,7 @@
 __pycache__/
 data/
 data-demo/
+site/
 .env
 .venv/
 *.tmp

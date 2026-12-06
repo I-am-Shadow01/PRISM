@@ -1,0 +1,53 @@
+name: Refresh demo snapshot
+
+# The public demo is a real ingestion run, not a fixture. This publishes a fresh
+# one every morning (21:00 UTC = 04:00 ICT) and on demand. If any step fails the
+# previously published snapshot stays live, which is the safe failure mode.
+
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache the pinned embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-multilingual-e5-small-3acb1fa45c83e69002b1641b37f3cccc132cdd63
+      - run: pip install -r requirements.txt
+      - name: Download the pinned model
+        run: python semantic.py --download
+      - name: Offline tests
+        run: python -m unittest
+      - name: Ingest the release-cleared demo sources
+        run: python prism.py ingest --demo
+      - name: Build events
+        run: python prism.py build --demo
+      - name: Export the static site
+        run: python export_static.py --out site
+      - name: Publish to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          git init -q
+          git config user.name "prism-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Refresh demo snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages

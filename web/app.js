@@ -15,7 +15,7 @@ async function refresh(){
  const current=++request;
  try{
   const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
-  const feed=await get('/api/feed?minutes='+minutes);
+  const feed=await get(window.PRISM_STATIC?'api/feed-'+minutes+'.json':'/api/feed?minutes='+minutes);
   if(current!==request)return;
   data=feed;briefData=feed.brief;
   const cat=$('#category'),old=cat.value;cat.replaceChildren(el('option','ทุกหมวด'));cat.firstChild.value='';
@@ -107,6 +107,7 @@ for(const b of document.querySelectorAll('[data-tier]'))b.onclick=()=>{tier=b.da
 $('#search').addEventListener('input',render);$('#category').addEventListener('change',render);
 function update(){for(const b of document.querySelectorAll('[data-min]')){const active=Number(b.dataset.min)===minutes;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}for(const b of document.querySelectorAll('[data-tier]')){const active=b.dataset.tier===tier;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}}
 update();refresh();
+if(window.PRISM_STATIC){const note=$('#static-note');if(note){note.hidden=false;note.textContent='สแนปช็อตข้อมูล ณ '+window.PRISM_SNAPSHOT+' น. เวลาไทย · ไม่ใช่ฟีดสด · จัดทำเพื่อให้เปิดตรวจได้ทุกเวลา';}}
 // Revalidate visible active notices once their cache/expiry limit passes.
 setInterval(()=>{if(!data||document.hidden)return;const now=Date.now();if(data.events.some(e=>e.sources.some(s=>s.alert?.state==='active'&&(now>=Date.parse(s.alert.expires)||now-Date.parse(s.alert.checked)>1800000))))refresh();},30000);
 // Pick up ordinary updates, scheduled alerts and source status without a manual reload.

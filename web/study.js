@@ -8,7 +8,7 @@ $('#consent').onchange=e=>$('#start').disabled=!e.target.checked;
 $('#start').onclick=async()=>{
  $('#start').disabled=true;
  try{
-  const res=await fetch('/api/events');if(!res.ok)throw Error('HTTP '+res.status);
+  const res=await fetch(window.PRISM_STATIC?'api/events.json':'/api/events');if(!res.ok)throw Error('HTTP '+res.status);
   const data=await res.json();snapshot=data.updated;
   const candidates=data.events.filter(e=>e.fresh&&e.sources.length&&e.tier!=='C');
   const chosen=candidates.filter(e=>e.tier==='A');

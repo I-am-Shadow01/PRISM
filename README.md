@@ -1,7 +1,15 @@
 # PRISM — Thailand Intelligence
 
-Private hackathon research prototype. Deadline 2026-12-10 18:00 ICT.
+Hackathon research prototype, Aether track. Deadline 2026-12-10 18:00 ICT.
 Python 3.11, local quantized multilingual E5 embeddings, no paid inference or API keys.
+
+**Public demo (release-cleared sources only): https://i-am-shadow01.github.io/PRISM/**
+
+That page is a dated snapshot of a real ingestion run, republished by GitHub
+Actions every morning at 21:00 UTC (04:00 ICT) and on demand, so the brief does
+not decay into empty. Every run fetches the eight cleared feeds live; nothing on
+the page is a hand-made fixture. The page says which snapshot it is. The local
+server below is the live-refresh path used for recording.
 
 ```
 python -m pip install -r requirements.txt
