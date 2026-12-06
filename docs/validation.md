@@ -33,8 +33,10 @@ historical rather than repeated as current evidence.
   previously red security/reliability regressions, the randomized knapsack
   comparison against exhaustive search, CAP identity/reference cases, TMD
   open-data adapter cases, the verified-scheduled-alert briefing case, and new
-  invariant tests for budgets, clustering partition, link safety, demo licensing,
-  Wikipedia parsing and outage freshness.
+  invariant tests for budgets (1,000 randomized checks), clustering partition
+  (50 randomized trials), link safety, demo licensing, Wikipedia parsing and
+  outage freshness. Evidence classes and unproven assumptions:
+  `docs/invariants.md`.
 - `python demo_test.py` — release-cleared demo: 15 records → 14 events, all four
   sources licence-labelled, 3-minute brief = 4 events / 180 s, first cited
   original resolved HTTP 200, grouped event with 2 reports, gzip static/API

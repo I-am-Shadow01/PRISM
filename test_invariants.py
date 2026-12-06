@@ -56,16 +56,19 @@ class BudgetInvariants(unittest.TestCase):
 class GroupingInvariants(unittest.TestCase):
     def test_cluster_is_a_partition_and_keeps_ids_unique(self):
         rng = random.Random(99)
-        phrases = ["น้ำท่วมกรุงเทพ", "งบประมาณการศึกษา", "เลือกตั้งท้องถิ่น", "ราคาน้ำมัน"]
-        articles = [{"id": f"a{i}", "title": rng.choice(phrases) + f" ฉบับที่ {i}",
-                     "published": iso(rng.randint(1, 6)), "url": f"https://example.com/{i}"}
-                    for i in range(30)]
-        events = prism.cluster(articles)
-        ids = [a["id"] for e in events for a in e["sources"]]
-        self.assertEqual(sorted(ids), sorted(a["id"] for a in articles))
-        self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len({e["id"] for e in events}), len(events))
-        self.assertTrue(all(e["sources"] for e in events))
+        phrases = ["น้ำท่วมกรุงเทพ", "งบประมาณการศึกษา", "เลือกตั้งท้องถิ่น", "ราคาน้ำมัน",
+                   "อากาศร้อนจัด", "รถไฟฟ้าสายใหม่"]
+        for _ in range(50):
+            count = rng.randint(0, 40)
+            articles = [{"id": f"a{i}", "title": rng.choice(phrases) + f" ฉบับที่ {i}",
+                         "published": iso(rng.randint(1, 10)), "url": f"https://example.com/{i}"}
+                        for i in range(count)]
+            events = prism.cluster(articles)
+            ids = [a["id"] for e in events for a in e["sources"]]
+            self.assertEqual(sorted(ids), sorted(a["id"] for a in articles))
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual(len({e["id"] for e in events}), len(events))
+            self.assertTrue(all(e["sources"] for e in events))
 
 
 class LinkInvariants(unittest.TestCase):

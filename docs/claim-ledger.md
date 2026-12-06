@@ -12,8 +12,8 @@ status. Status vocabulary:
 | Claim | Status | Evidence / caveat |
 |---|---|---|
 | PRISM groups and ranks Thai news headlines under a finite reading budget | MEASURED-SOFTWARE | `benchmark.py`, `data/benchmark.json`; 347 records → 303 events on 2026-12-05 |
-| The brief respects the selected budget | MEASURED-SOFTWARE | `browser_test.py` asserts summed cost ≤ 3/5/10/15 min; `test_invariants.py` adds 200 randomized budget cases and 100 knapsack-vs-exhaustive cases; 38/38 tests pass |
-| Grouping is explainable and shows sources | MEASURED-SOFTWARE | Browser E2E opens evidence panel and original links; UI shows reason text; `test_invariants.py` checks `cluster()` partitions every input article exactly once |
+| The brief respects the selected budget | MEASURED-SOFTWARE | `browser_test.py` asserts summed cost ≤ 3/5/10/15 min; `test_invariants.py` adds 1,000 randomized budget checks (200 sets × 5 budgets) and 100 knapsack-vs-exhaustive comparisons; 38/38 tests pass. Evidence classes: `docs/invariants.md` |
+| Grouping is explainable and shows sources | MEASURED-SOFTWARE | Browser E2E opens evidence panel and original links; UI shows reason text; `test_invariants.py` checks `cluster()` partitions every input article exactly once across 50 randomized trials; quality is not proven |
 | Source links are http(s) and citations are reachable | MEASURED-SOFTWARE | `test_invariants.py` rejects javascript/data/file/userinfo URLs; `demo_test.py` resolves the first cited original (HTTP 200) |
 | Low-value items are de-prioritised, not censored | MEASURED-SOFTWARE | C tab reachable in browser test and matches full C count; C excluded only from brief |
 | Freshness and source-check age are separate | MEASURED-SOFTWARE | `test_security.py`; health counts; source panel shows check age vs content age; `test_invariants.py` covers outage and old-content cases |

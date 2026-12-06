@@ -1,7 +1,7 @@
 {
   "note": "Automated browser and API checks on the release-cleared demo; not human evidence.",
   "feed": {
-    "updated": "2026-12-06T03:39:23.261375+00:00",
+    "updated": "2026-12-06T03:58:09.022766+00:00",
     "events": 14,
     "brief": 4,
     "briefCostSeconds": 180,
@@ -33,9 +33,9 @@
     ]
   },
   "timingsMs": {
-    "firstCardMs": 249,
-    "switchTo3MinMs": 285,
-    "openProvenanceMs": 228
+    "firstCardMs": 256,
+    "switchTo3MinMs": 332,
+    "openProvenanceMs": 229
   },
   "citation": {
     "url": "https://www.naewna.com/n/top-stories/230169",
@@ -78,7 +78,7 @@
   },
   "outageUi": {
     "sourceRows": 4,
-    "header": "ข้อมูลล่าสุด: 6 ธ.ค. 2569 10:39 · 0/4 แหล่งเชื่อมต่อได้",
+    "header": "ข้อมูลล่าสุด: 6 ธ.ค. 2569 10:58 · 0/4 แหล่งเชื่อมต่อได้",
     "checkAgeVisible": true,
     "cardsVisible": 6
   },
