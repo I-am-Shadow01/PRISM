@@ -31,6 +31,18 @@ Vercel ทำ auto-refresh ไม่ได้เพราะบัญชีน�
 **สำคัญ:** static export ไม่เน่าแบบที่คิด เพราะ `fresh` ถูกคำนวณและตรึงไว้ตอน
 export — หน้า Vercel ที่ค้างหลายวันยังแสดง brief ครบ แต่จะบอกวันที่เก่าตามจริง
 
+### ข้อควรระวังของ Vercel (เจอมาจริงวันนี้)
+
+- **เฉพาะ production alias เท่านั้นที่เปิดสาธารณะ** — `prism-xxxx-...vercel.app`
+  (URL ของ deployment) จะเจอหน้า login ของ Vercel ไม่ใช่หน้าเว็บเรา
+  ห้ามส่ง URL แบบนั้นให้ใคร
+- ถ้า deploy ล้มกลางทาง **alias อาจหลุดและได้ 404** ซึ่งเกิดขึ้นจริงตอนที่
+  `api.vercel.com` ตอบ `fetch failed` ผูกคืนได้ด้วย:
+  ```
+  vercel alias set <deployment-url> prism-khaki-three.vercel.app
+  ```
+- ด้วยเหตุนี้ **GitHub Pages จึงเป็นลิงก์หลัก** และ Vercel เป็นลิงก์สำรอง
+
 ## สิ่งที่มันไม่ใช่
 
 - ไม่ใช่ฟีดสดวินาทีต่อวินาที (ตัวเลือกสดคือรัน `serve.py --demo --refresh-minutes 15`
