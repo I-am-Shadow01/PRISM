@@ -15,33 +15,40 @@
   → push `gh-pages`
 - ถ้าขั้นตอนใดล้มเหลว **snapshot เดิมยังอยู่** ไม่มีวันที่ลิงก์กลายเป็นหน้าว่าง
 
-## สองโฮสต์ ต่างกันตรงไหน
+## Vercel: deploy ได้ แต่ยังใช้เป็นลิงก์ไม่ได้
 
-| | GitHub Pages | Vercel |
-|---|---|---|
-| URL | `i-am-shadow01.github.io/PRISM/` | `prism-khaki-three.vercel.app` |
-| รีเฟรช | อัตโนมัติทุกวัน | **manual** (`vercel --prod` ใน `site/`) |
-| ใช้เมื่อ | ลิงก์ที่ส่งให้กรรมการ | ลิงก์สำรอง/โดเมนสั้น |
+deploy สำเร็จและไฟล์ถูกต้อง (ตรวจ `/api/feed-5.json` ได้ 200) แต่โปรเจกต์เปิด
+**Deployment Protection** อยู่ คนนอกที่ไม่มีบัญชี Vercel จึงเห็นหน้า login
+ไม่ใช่หน้าเว็บ — ทั้ง URL ของ deployment และ production alias
 
-Vercel ทำ auto-refresh ไม่ได้เพราะบัญชีนี้ไม่มีสิทธิ์สร้าง token สำหรับ CI
-(`vercel tokens create` ตอบ “Cannot create tokens for this app”)
-ถ้าได้สิทธิ์หรือ connect repo ใน dashboard เมื่อไร ขั้นตอน Vercel ใน workflow
-จะทำงานทันทีโดยไม่ต้องแก้โค้ด เพราะมี `if: env.VERCEL_TOKEN != ''` กันไว้แล้ว
+สิ่งที่ทำแล้วและไม่พอ:
+
+- `vercel promote` สำเร็จ แต่ไม่ได้ปิด protection
+- `vercel alias set` ผูก alias คืนได้ชั่วคราว แต่ระบบจัดสรรคืนให้ deployment
+  ที่ยังถูกป้องกัน
+- `vercel tokens create` ใช้ไม่ได้: “Cannot create tokens for this app”
+  บัญชีนี้ไม่มีสิทธิ์สร้าง token ให้ CI
+
+**วิธีแก้ที่เหลืออยู่ (ต้องทำใน dashboard 20 วินาที):**
+Project → Settings → Deployment Protection → ปิด Vercel Authentication
+สำหรับ Production แล้วลิงก์จะกลับมาใช้ได้ทันที
+
+ถ้าปิดแล้วและอยากให้รีเฟรชเอง: connect repo ใน dashboard หรือให้สิทธิ์สร้าง token
+ขั้นตอน Vercel ใน workflow พร้อมอยู่แล้ว (`if: env.VERCEL_TOKEN != ''`)
+
+**สรุป: ลิงก์ที่ส่งกรรมการคือ GitHub Pages เท่านั้น**
 
 **สำคัญ:** static export ไม่เน่าแบบที่คิด เพราะ `fresh` ถูกคำนวณและตรึงไว้ตอน
 export — หน้า Vercel ที่ค้างหลายวันยังแสดง brief ครบ แต่จะบอกวันที่เก่าตามจริง
 
-### ข้อควรระวังของ Vercel (เจอมาจริงวันนี้)
+### บทเรียนจากการลองวันนี้
 
-- **เฉพาะ production alias เท่านั้นที่เปิดสาธารณะ** — `prism-xxxx-...vercel.app`
-  (URL ของ deployment) จะเจอหน้า login ของ Vercel ไม่ใช่หน้าเว็บเรา
-  ห้ามส่ง URL แบบนั้นให้ใคร
-- ถ้า deploy ล้มกลางทาง **alias อาจหลุดและได้ 404** ซึ่งเกิดขึ้นจริงตอนที่
-  `api.vercel.com` ตอบ `fetch failed` ผูกคืนได้ด้วย:
-  ```
-  vercel alias set <deployment-url> prism-khaki-three.vercel.app
-  ```
-- ด้วยเหตุนี้ **GitHub Pages จึงเป็นลิงก์หลัก** และ Vercel เป็นลิงก์สำรอง
+- **Deployment Protection ชนะทุกอย่าง** — แม้ผูก alias ถูกต้องแล้ว ก็ยังได้ 404
+  ถ้า deployment ถูกป้องกัน ไม่ต้องเสียเวลาผูกซ้ำ ต้องปิดที่ dashboard เท่านั้น
+- **`api.vercel.com` ล่มได้กลาง deploy** — เจอ `fetch failed` สองครั้ง
+  deployment ถูกสร้างแต่ขั้นตอน alias ไม่จบ ทำให้ลิงก์ที่เคยใช้ได้กลายเป็น 404
+  โดยไม่มีอะไรเตือน
+- ด้วยเหตุนี้ **GitHub Pages จึงเป็นลิงก์หลักเพียงลิงก์เดียว** ที่ส่งให้กรรมการ
 
 ## สิ่งที่มันไม่ใช่
 
