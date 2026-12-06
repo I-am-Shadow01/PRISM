@@ -23,20 +23,27 @@
 ต่างจาก Pages ตรงที่ **ไม่มีตัวรีเฟรชอัตโนมัติ** เพราะบัญชีนี้สร้าง token ให้ CI
 ไม่ได้ (`vercel tokens create` ตอบ “Cannot create tokens for this app”)
 
-### 4 อย่างที่ทำให้มันพัง และวิธีแก้ที่ใช้ได้จริง
+### ทำไมมันพังซ้ำ ๆ (สาเหตุจริง)
 
 1. **Deployment Protection เปิดอยู่** → คนนอกเห็นหน้า login ไม่ใช่หน้าเว็บ
    ปิดได้จาก CLI จริง ไม่ต้องเข้า dashboard:
    ```
    vercel project protection disable prism --sso
    ```
-2. **`vercel deploy` บนเครื่องนี้ต่อ `api.vercel.com` ไม่ได้เลย** — `fetch failed`
-   หรือ timeout ทุกครั้ง (เป็นปัญหา Node/networking ของเครื่อง ไม่ใช่ของ Vercel)
-   แต่ `vercel ls` กลับทำงานได้ จึงแก้ด้วยการเรียก REST API ตรง
-3. **อันตรายจริงคือของที่ CLI ทิ้งไว้ตอนล้ม** — มันสร้าง deployment เปล่า
-   (ไม่มี `index.html`) แล้ว Vercel มองว่าเป็น production ตัวใหม่สุด จึงย้าย
-   production alias ไปหา → **ลิงก์สาธารณะกลายเป็น 404 เงียบ ๆ** เกิด 3 ครั้ง
-   อาการนี้หน้าตาเหมือนปัญหา protection แต่คนละเรื่อง
+2. **สาเหตุที่แท้จริงของการกลับมา 404 ซ้ำ ๆ: โปรเจกต์ผูก Git ไว้ที่ branch `main`**
+   ทุกครั้งที่ `git push` Vercel จะ deploy **root ของ repo** ซึ่งไม่มี `index.html`
+   → ได้ deployment เปล่าที่ `READY` → Vercel ถือเป็น production ตัวใหม่สุด →
+   **ย้าย production alias ไปหา → ลิงก์สาธารณะกลายเป็น 404 เงียบ ๆ**
+   เกิดขึ้นทุกครั้งที่ push ไม่ใช่ครั้งเดียว
+   แก้ด้วยการตัด link ทิ้ง:
+   ```
+   DELETE https://api.vercel.com/v9/projects/prism/link?teamId=...
+   ```
+   (`PATCH` เปลี่ยน `productionBranch` ไม่ได้ — API ตอบ `should NOT have
+   additional property link`)
+3. **`vercel deploy` บนเครื่องนี้ต่อ `api.vercel.com` ไม่ได้เลย** — `fetch failed`
+   หรือ timeout ทุกครั้ง (ปัญหา Node/networking ของเครื่อง) และเมื่อมันล้มกลางทาง
+   ก็ทิ้ง deployment เปล่าไว้ ทำให้เกิดอาการเดียวกับข้อ 2
 4. **ทางแก้ที่ใช้จริง:** `deploy/vercel_deploy.py` สร้าง deployment ผ่าน REST
    แล้ว **ตรวจโดเมนจริงหลัง deploy** ถ้ายังไม่เสิร์ฟ build ใหม่ จะชี้ alias ให้เอง
    ```
