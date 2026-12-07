@@ -1,0 +1,450 @@
+[
+  {
+    "id": "soc-cabinet-api",
+    "publisher": "สำนักเลขาธิการคณะรัฐมนตรี",
+    "category": "law",
+    "role": "primary",
+    "state": "auth-required",
+    "officialUrl": "https://www.soc.go.th/wp-content/uploads/manual/cabinet.pdf",
+    "note": "API มติ ครม. ตัวจริงใช้ Token; แยกจากข่าวสรุปและห้ามให้บุคคลภายนอกใช้ token ของทีม"
+  },
+  {
+    "id": "thaigov-cabinet-brief",
+    "publisher": "รัฐบาลไทย",
+    "category": "politics",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://www.thaigov.go.th/th/news/171897",
+    "note": "ยืนยันได้เพียงเนื้อหาและเวลาของข่าวสรุป ครม.; ตรวจมติตัวจริงกับ สลค."
+  },
+  {
+    "id": "nesdc-gdp",
+    "publisher": "สภาพัฒนาการเศรษฐกิจและสังคมแห่งชาติ",
+    "category": "economy",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://www.nesdc.go.th/msp-16112569/",
+    "note": "ลิงก์ตอนแถลงและชุดข้อมูล GDP ไตรมาส 3; แยก YoY กับ QoQ แบบปรับฤดูกาล"
+  },
+  {
+    "id": "nso-sdmx",
+    "publisher": "สำนักงานสถิติแห่งชาติ",
+    "category": "economy",
+    "role": "context",
+    "state": "unavailable",
+    "officialUrl": "https://gis.nso.go.th/?page_id=984",
+    "note": "มีคู่มือ SDMX REST แต่โฮสต์ข้อมูล DNS ไม่สำเร็จจากเครื่องทดสอบ"
+  },
+  {
+    "id": "dga-procurement",
+    "publisher": "สำนักงานพัฒนารัฐบาลดิจิทัล",
+    "category": "economy",
+    "role": "primary",
+    "state": "auth-required",
+    "officialUrl": "https://new-migrate.data.go.th/dataset/thai-government-procurement",
+    "note": "สัญญาจัดซื้อจัดจ้าง e-GP; รอ key และทดสอบวันที่บันทึกจริง ไม่ใช่วันแก้ metadata"
+  },
+  {
+    "id": "global-voices-thailand",
+    "publisher": "Global Voices",
+    "category": "media",
+    "role": "context",
+    "state": "archive",
+    "officialUrl": "https://globalvoices.org/-/world/east-asia/thailand/",
+    "note": "อังกฤษและมีข่าวใหม่เป็นครั้งคราว เหมาะอ้างบริบท ไม่ใช่ฟีดไทยรายวัน; ห้ามถือภาพบุคคลที่สามเข้าข่าย CC",
+    "termsUrl": "https://globalvoices.org/about/"
+  },
+  {
+    "id": "blognone-headlines",
+    "publisher": "Blognone",
+    "category": "media",
+    "role": "discovery",
+    "state": "existing-demo",
+    "officialUrl": "https://www.blognone.com/about",
+    "note": "ข่าวเทคโนโลยี ไม่ใช่ข่าวทั่วไป; RSS คืน 200 ในการทดสอบจริง แต่มี 403 จากไคลเอนต์อื่น ใช้เฉพาะพาดหัวเดิมกับชื่อผู้เขียน ลิงก์ และสัญญาอนุญาต",
+    "termsUrl": "https://www.blognone.com/contact",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.blognone.com/atom.xml"
+    }
+  },
+  {
+    "id": "tmd-weather-warnings",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "category": "weather",
+    "role": "primary",
+    "state": "existing-demo",
+    "officialUrl": "https://data.tmd.go.th/api/index1.php",
+    "note": "ยืนยันว่ากรมออกประกาศ ห้ามใช้ยืนยันว่าผลกระทบเกิดขึ้นแล้ว",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "tmd-weather-forecasts",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "category": "weather",
+    "role": "context",
+    "state": "existing-demo",
+    "officialUrl": "https://data.tmd.go.th/api/index1.php",
+    "note": "พยากรณ์รายวันและรายภาค ไม่ใช่เหตุการณ์ที่เกิดขึ้นแล้วหรือหลักฐานอีกสำนัก",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "tmd-seismic",
+    "publisher": "กรมอุตุนิยมวิทยา",
+    "category": "disaster",
+    "role": "observation",
+    "state": "existing-demo",
+    "officialUrl": "https://data.tmd.go.th/api/index1.php",
+    "note": "ใช้รหัสเหตุการณ์ เวลา พิกัด และชนิดมาตรวัด; อย่าเดาว่าแยกเครือข่ายการวัด",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "ddpm-map",
+    "publisher": "กรมป้องกันและบรรเทาสาธารณภัย",
+    "category": "disaster",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://ddc.disaster.go.th/view/gis000.do",
+    "note": "แผนที่สถานการณ์ทางการ ไม่พบ API สาธารณะที่ตรวจสัญญาได้"
+  },
+  {
+    "id": "ddpm-yearly",
+    "publisher": "กรมป้องกันและบรรเทาสาธารณภัย",
+    "category": "disaster",
+    "role": "context",
+    "state": "archive",
+    "officialUrl": "https://data.go.th/dataset/gdpublish-dpm-gd031",
+    "note": "สถิติรายปี ไม่ใช่ประกาศเตือนสด",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "ddc-reports",
+    "publisher": "กรมควบคุมโรค",
+    "category": "health",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://ddsdoe.ddc.moph.go.th/dds-portal/",
+    "note": "อ่านสรุปรวมและรายงานสถานการณ์ ไม่พบ API สาธารณะที่ตรวจสัญญาได้"
+  },
+  {
+    "id": "ddc-dds-records",
+    "publisher": "กรมควบคุมโรค",
+    "category": "health",
+    "role": "context",
+    "state": "do-not-ingest",
+    "officialUrl": "https://data.go.th/th/dataset/gdpublish-d506-7",
+    "note": "เอกสารระบุข้อมูลระดับบุคคล เก็บเฉพาะลิงก์ catalog; ห้ามดาวน์โหลดข้อมูลรายบุคคล"
+  },
+  {
+    "id": "ddc11-dengue",
+    "publisher": "สำนักงานป้องกันควบคุมโรคที่ 11",
+    "category": "health",
+    "role": "context",
+    "state": "archive",
+    "officialUrl": "https://data.go.th/th/dataset/gdpublish-ddc11dengue",
+    "note": "สถิติไข้เลือดออกรวม เนื้อหาสิ้นปี 2567 แม้ metadata ใหม่กว่า",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "bot-exchange",
+    "publisher": "ธนาคารแห่งประเทศไทย",
+    "category": "economy",
+    "role": "primary",
+    "state": "auth-required",
+    "officialUrl": "https://portal.api.bot.or.th/portal/catalogue-products/exchange-rates-1",
+    "note": "API https://gateway.api.bot.or.th/Stat-ExchangeRate/v2 ต้องสมัคร ขออนุมัติแผน และใช้ token; ไม่ส่ง key ไปหน้าเว็บ",
+    "termsUrl": "https://portal.api.bot.or.th/portal/terms"
+  },
+  {
+    "id": "tpso-cpi-api",
+    "publisher": "สำนักงานนโยบายและยุทธศาสตร์การค้า",
+    "category": "economy",
+    "role": "primary",
+    "state": "permission-hold",
+    "officialUrl": "https://index.tpso.go.th/document/cpig/post-month",
+    "note": "Monthly CPIG read-only POST มีคู่มือ; MasterData เป็น metadata เท่านั้น ไม่ได้ยืนยันความสดหรือสิทธิ์ใช้ตัวเลข",
+    "probe": {
+      "kind": "json",
+      "url": "https://index-api.tpso.go.th/OpenApi/Cpig/Month/MasterData"
+    }
+  },
+  {
+    "id": "tpso-cpi-release",
+    "publisher": "สำนักงานนโยบายและยุทธศาสตร์การค้า",
+    "category": "economy",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://www.tpso.go.th/document/2612-0000000001",
+    "note": "รายงาน CPI พฤศจิกายน 2569; อ้างอิงเดือนกับขอบเขต ไม่ใช้เวลาที่เว็บถูกแก้ไข"
+  },
+  {
+    "id": "tpso-phayao-cpi",
+    "publisher": "สำนักงานจังหวัดพะเยา",
+    "category": "economy",
+    "role": "context",
+    "state": "archive",
+    "officialUrl": "https://data.go.th/dataset/dataset_30_081",
+    "note": "ข้อมูลพะเยาปี 2558–2566 ไม่ใช่ CPI ประเทศล่าสุด",
+    "termsUrl": "https://data.go.th/pages/opendata-license"
+  },
+  {
+    "id": "dga-ckan",
+    "publisher": "สำนักงานพัฒนารัฐบาลดิจิทัล",
+    "category": "catalog",
+    "role": "discovery",
+    "state": "auth-required",
+    "officialUrl": "https://opend.data.go.th/register_api/",
+    "note": "ใช้ค้นชุดข้อมูลเท่านั้น การเรียก data API ต้องใช้ key; สิทธิ์ตรวจทีละ resource",
+    "termsUrl": "https://data.go.th/en/pages/dga-open-government-license"
+  },
+  {
+    "id": "parliament-agenda",
+    "publisher": "รัฐสภา",
+    "category": "politics",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465&meetingId=n9FrIkpf-Cc6iBTobTE&openExternalBrowser=1",
+    "note": "ลิงก์ตรงใช้ยืนยันกำหนดการ/วาระ ไม่ใช่ผลโหวต"
+  },
+  {
+    "id": "parliament-bills",
+    "publisher": "สำนักงานเลขาธิการสภาผู้แทนราษฎร",
+    "category": "law",
+    "role": "primary",
+    "state": "permission-hold",
+    "officialUrl": "https://catalog.parliament.go.th/th/api/1/util/snippet/api_info.html?resource_id=b55ee4eb-b8ea-474d-959c-3d988831a989",
+    "note": "CKAN; ยืนยัน resource ที่ตรงชุดร่างกฎหมาย ขอบเขตและสัญญาอนุญาตก่อนใช้งาน",
+    "probe": {
+      "kind": "json",
+      "url": "https://catalog.parliament.go.th/api/3/action/datastore_search?resource_id=b55ee4eb-b8ea-474d-959c-3d988831a989&limit=1",
+      "path": "result.records"
+    }
+  },
+  {
+    "id": "gazette-catalog",
+    "publisher": "สำนักเลขาธิการคณะรัฐมนตรี",
+    "category": "law",
+    "role": "primary",
+    "state": "auth-required",
+    "officialUrl": "https://data.go.th/th/dataset/dataset_02_04",
+    "note": "metadata ไม่ยืนยันสิทธิ์ reuse; archive ถึงเมษายน 2569 ยังไม่ใช่ feed กฎหมายล่าสุด"
+  },
+  {
+    "id": "gazette-older",
+    "publisher": "สำนักเลขาธิการคณะรัฐมนตรี",
+    "category": "law",
+    "role": "context",
+    "state": "archive",
+    "officialUrl": "https://data.go.th/th/dataset/item_c5fd402b-000b-4b09-9b87-39d36c130405",
+    "note": "ชุดย้อนหลังติด CC Attribution; สิทธิ์ไม่สืบทอดไปชุดอื่น"
+  },
+  {
+    "id": "ect-prelim",
+    "publisher": "สำนักงานคณะกรรมการการเลือกตั้ง",
+    "category": "politics",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://www.ect.go.th/ect_th/th/db_119_ect_th_cms_1/9125",
+    "note": "ผลนับคะแนนเบื้องต้นของเขต 3 สระแก้ว ห้ามเทียบเป็นผลรับรองหรือผลทั้งประเทศ"
+  },
+  {
+    "id": "thaipbs-news",
+    "publisher": "Thai PBS",
+    "category": "media",
+    "role": "discovery",
+    "state": "unavailable",
+    "officialUrl": "https://www.thaipbs.or.th/news",
+    "note": "เส้นทาง RSS นี้เคยได้ 404; เงื่อนไขทั่วไปไม่ให้ถือว่าข้อความใช้ซ้ำได้",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.thaipbs.or.th/rss/news"
+    },
+    "termsUrl": "https://www.thaipbs.or.th/org/terms-and-conditions/"
+  },
+  {
+    "id": "thaipbs-verify",
+    "publisher": "Thai PBS Verify",
+    "category": "media",
+    "role": "fact-check",
+    "state": "link-only",
+    "officialUrl": "https://www.thaipbs.or.th/verify/about",
+    "note": "ใช้บทตรวจเรื่องเดียวกันและชี้ลิงก์หลักฐานตรงเมื่อพบ ไม่ใช่ตรารับรองทุกข่าว"
+  },
+  {
+    "id": "prd-news-api",
+    "publisher": "กรมประชาสัมพันธ์",
+    "category": "media",
+    "role": "discovery",
+    "state": "permission-hold",
+    "officialUrl": "https://dev.prd.go.th/api_central/v1/callnews/1/1",
+    "note": "กรมอาจเป็นต้นทางคำประกาศของตนเท่านั้น ไม่ถือเป็นหลักฐานอิสระเมื่อถ่ายทอดหน่วยงานอื่น",
+    "probe": {
+      "kind": "json",
+      "url": "https://dev.prd.go.th/api_central/v1/callnews/1/1"
+    }
+  },
+  {
+    "id": "thailand-portal-rss",
+    "publisher": "กรมประชาสัมพันธ์",
+    "category": "media",
+    "role": "discovery",
+    "state": "permission-hold",
+    "officialUrl": "https://www.thailand.go.th/rss",
+    "note": "รวมข่าวจากหน่วยงานต่าง ๆ ไม่ได้แปลว่าเป็นคนละต้นทาง; ข้อกำหนดจำกัดลิงก์หน้าในและงานดัดแปลง",
+    "termsUrl": "https://thailand.go.th/public/index.php/terms",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.thailand.go.th/issue-rss?hl=th"
+    }
+  },
+  {
+    "id": "thairath-rss",
+    "publisher": "ไทยรัฐ",
+    "category": "media",
+    "role": "discovery",
+    "state": "permission-hold",
+    "officialUrl": "https://www.thairath.co.th/",
+    "note": "ข้อ 4 ให้แสดง RSS ตามเงื่อนไขและลิงก์กลับ ไม่เหมารวมสิทธิ์ทำสรุปหรือจัดอันดับ",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.thairath.co.th/rss/news"
+    },
+    "termsUrl": "https://www.thairath.co.th/terms-condition"
+  },
+  {
+    "id": "matichon-rss",
+    "publisher": "มติชน",
+    "publisherGroup": "matichon-group",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.matichon.co.th/",
+    "note": "ตรวจทางเทคนิคเท่านั้น; ให้ระวังข่าวเครือเดียวกัน",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.matichon.co.th/feed"
+    }
+  },
+  {
+    "id": "khaosod-rss",
+    "publisher": "ข่าวสด",
+    "publisherGroup": "matichon-group",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.khaosod.co.th/",
+    "note": "ตรวจทางเทคนิคเท่านั้น; ให้ระวังข่าวเครือเดียวกัน",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.khaosod.co.th/feed"
+    }
+  },
+  {
+    "id": "prachatai-rss",
+    "publisher": "ประชาไท",
+    "category": "media",
+    "role": "discovery",
+    "state": "permission-hold",
+    "officialUrl": "https://prachatai.com/",
+    "note": "ต้องระบุใบอนุญาตรายบทความ ไม่เหมาว่า RSS ทั้งระบบใช้เงื่อนไขเดียวกัน",
+    "probe": {
+      "kind": "rss",
+      "url": "https://prachatai.com/rss.xml"
+    }
+  },
+  {
+    "id": "isra-rss",
+    "publisher": "สำนักข่าวอิศรา",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.isranews.org/",
+    "note": "ตรวจข้อมูลใหม่และเงื่อนไขก่อนอนุมัติ",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.isranews.org/index.php?format=feed&type=rss"
+    }
+  },
+  {
+    "id": "bangkokpost-rss",
+    "publisher": "Bangkok Post",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.bangkokpost.com/",
+    "note": "RSS สาธารณะไม่ได้ให้สิทธิ์เผยแพร่ซ้ำ โดยเฉพาะไม่ให้เข้าเดโม",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.bangkokpost.com/rss/data/topstories.xml"
+    },
+    "termsUrl": "https://www.bangkokpost.com/disclaimer"
+  },
+  {
+    "id": "prachachat-rss",
+    "publisher": "ประชาชาติธุรกิจ",
+    "publisherGroup": "matichon-group",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.prachachat.net/",
+    "note": "ตรวจทางเทคนิคเท่านั้น; ข่าวที่อ้างสำนักเดียวกันไม่ใช่หลักฐานใหม่",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.prachachat.net/feed"
+    }
+  },
+  {
+    "id": "pptv-rss",
+    "publisher": "PPTV HD36",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.pptvhd36.com/",
+    "note": "ตรวจทางเทคนิค ไม่สมมติสิทธิ์ใช้ซ้ำ",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.pptvhd36.com/rss/news"
+    }
+  },
+  {
+    "id": "wiki-th",
+    "publisher": "วิกิพีเดีย",
+    "category": "media",
+    "role": "discovery",
+    "state": "existing-demo",
+    "officialUrl": "https://th.wikipedia.org/wiki/ประเทศไทยใน_พ.ศ._2569",
+    "note": "จุดตั้งต้นอ่าน ไม่ใช่หลักฐานยืนยัน; CC BY-SA คงเงื่อนไข attribution",
+    "termsUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "id": "dailynews-rss",
+    "publisher": "เดลินิวส์",
+    "category": "media",
+    "role": "discovery",
+    "state": "private-probe",
+    "officialUrl": "https://www.dailynews.co.th/",
+    "note": "RSS มีรายการล่าสุด; ไม่พบสิทธิ์นำเนื้อหาไปขึ้นเดโม",
+    "probe": {
+      "kind": "rss",
+      "url": "https://www.dailynews.co.th/feed/"
+    }
+  },
+  {
+    "id": "ddc-ebs-api",
+    "publisher": "กรมควบคุมโรค",
+    "category": "health",
+    "role": "primary",
+    "state": "do-not-ingest",
+    "officialUrl": "https://api-service-ddce.ddc.moph.go.th/docs/secur-scope",
+    "note": "ต้องใช้ key และ secret พร้อมสิทธิ์รายหน่วยงาน มีข้อมูลเหตุการณ์อ่อนไหว; ห้าม ingest"
+  },
+  {
+    "id": "ndwc-official",
+    "publisher": "ศูนย์เตือนภัยพิบัติแห่งชาติ",
+    "category": "disaster",
+    "role": "primary",
+    "state": "link-only",
+    "officialUrl": "https://www.ndwc.disaster.go.th/",
+    "note": "ให้ลิงก์ไปประกาศต้นทางเมื่อพบ ไม่มี API สาธารณะที่ยืนยันแล้ว"
+  }
+]

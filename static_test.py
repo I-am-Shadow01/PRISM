@@ -7,7 +7,7 @@ Two modes:
 
 The live server test (browser_test.py) proves the engine; this proves the copy a
 judge actually opens from a static host: relative paths, precomputed budgets,
-eight source rows and no failed requests.
+all configured source rows and no failed requests.
 """
 import argparse
 import json
@@ -73,12 +73,13 @@ def run(base, out_dir):
             expect(note).to_be_visible()
             assert "สแนปช็อต" in note.inner_text(), note.inner_text()
 
-            page.locator("[data-min='3']").click()
-            expect(page.locator(".event")).to_have_count(counts[3], timeout=10000)
-            page.locator("[data-min='15']").click()
-            expect(page.locator(".event")).to_have_count(counts[15], timeout=10000)
-            page.locator("[data-min='5']").click()
-            expect(page.locator(".event")).to_have_count(counts[5], timeout=10000)
+            for minutes in (3, 15, 5):
+                control = page.locator(f"[data-min='{minutes}']")
+                menu = page.locator("#menu-toggle")
+                if menu.is_visible() and menu.get_attribute("aria-expanded") == "false":
+                    menu.click()
+                control.click()
+                expect(page.locator(".event")).to_have_count(counts[minutes], timeout=10000)
 
             page.locator(".event details.evidence summary").first.click()
             assert page.locator(".event details.evidence a").first.get_attribute("href").startswith("http")

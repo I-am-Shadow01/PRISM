@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 import prism  # noqa: E402
 import serve  # noqa: E402
+from source_evidence import public_snapshot_valid  # noqa: E402
 
 BUDGETS = (3, 5, 10, 15)
 BANGKOK = dt.timezone(dt.timedelta(hours=7))
@@ -96,6 +97,8 @@ def reset_dir(path):
 
 def export(data_dir, web_dir, out_dir):
     source = json.loads((data_dir / "events.json").read_text(encoding="utf-8"))
+    if not public_snapshot_valid(source, prism.demo_approved_ids()):
+        raise ValueError("Refusing to export snapshot with sources not cleared for release")
     reset_dir(out_dir)
     shutil.copytree(web_dir, out_dir, dirs_exist_ok=True)
 

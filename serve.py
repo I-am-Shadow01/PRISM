@@ -7,6 +7,7 @@ import json
 import os
 from urllib.parse import urlsplit,parse_qs
 import prism
+from source_evidence import public_snapshot_valid
 import datetime as dt
 import threading
 import subprocess
@@ -74,6 +75,7 @@ def current_data(data, current=None):
     return data
 
 class Handler(SimpleHTTPRequestHandler):
+    approved_source_ids = None
     GZIP_STATIC={".html",".js",".css",".svg",".json",".txt"}
     def __init__(self,*a,**kw):
         super().__init__(*a,directory=str(Path(__file__).parent/"web"),**kw)
@@ -115,6 +117,8 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 f=prism.DATA/"events.json"
                 data=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"events":[],"sourceStatus":[],"updated":None}
+                if self.approved_source_ids is not None and not public_snapshot_valid(data, self.approved_source_ids):
+                    raise ValueError("Snapshot contains sources not cleared for release")
                 data=current_data(data)
             except (OSError,ValueError,KeyError,TypeError):
                 self.send_json({"error":"Event snapshot unavailable","events":[],"sourceStatus":[],"updated":None},503)
@@ -159,6 +163,7 @@ if __name__=="__main__":
         logging.warning("Binding to %s: PRISM has no authentication, so anyone who can reach this port can read the feed. "
                         "Only do this behind a tunnel you control, and stop the server when the demo is over.",args.host)
     if args.demo:
+        Handler.approved_source_ids = prism.demo_approved_ids()
         prism.DATA=prism.ROOT/"data-demo"
         os.environ["PRISM_SOURCES"]=str(prism.ROOT/"sources.demo.json")
     if args.refresh_minutes:
