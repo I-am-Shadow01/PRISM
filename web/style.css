@@ -838,3 +838,21 @@ body.has-ticker .colophon { padding-bottom: 3.6rem; }
   .story { break-inside: avoid; border-color: #bbb; }
   .story-title { font-size: 14pt; }
 }
+
+/* Start the edition without navigating the secondary reading controls. */
+.start-brief {
+  min-height: 44px;
+  margin-block: .75rem .15rem;
+  padding: .55rem 1.15rem;
+  border: 1px solid var(--ink);
+  border-radius: .35rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.start-brief:focus-visible, .story:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 4px;
+}

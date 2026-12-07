@@ -16,8 +16,12 @@
  *   window.refresh()    the poller calls this after a failed update
  */
 
+const BUDGETS = [3, 5, 10, 15];
+const fromLink = Number(new URLSearchParams(location.search).get('minutes'));
 const STATE = {
-  minutes: 5,
+  minutes: BUDGETS.includes(fromLink) ? fromLink : 3,
+  pendingMinutes: null,
+  failedMinutes: null,
   mode: 'brief',
   data: null,
   brief: [],
@@ -120,12 +124,13 @@ function saveRead() {
 
 function loadRead() {
   try {
-    const fresh = JSON.parse(localStorage.getItem(READING_KEY) || '{}');
-    if (fresh && typeof fresh === 'object') { STATE.read = fresh; return; }
+    const saved = localStorage.getItem(READING_KEY);
+    const fresh = saved === null ? null : JSON.parse(saved);
+    if (fresh && typeof fresh === 'object' && !Array.isArray(fresh)) { STATE.read = fresh; return; }
   } catch { /* ignore */ }
   try {
     const old = JSON.parse(localStorage.getItem(OLD_READING_KEY) || '{}');
-    if (old && typeof old === 'object') STATE.read = old;
+    if (old && typeof old === 'object' && !Array.isArray(old)) { STATE.read = old; saveRead(); }
   } catch { /* private mode */ }
 }
 
@@ -169,6 +174,26 @@ function evidenceInfo(event) {
  * is, and the way back to the budget. It only appears while a story is in view. */
 let tickerObserver = null;
 
+function focusStory(target) {
+  if (!target) return;
+  target.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  target.focus({ preventScroll: true });
+}
+
+function jumpToUnread() {
+  const next = filteredEvents().find(e => !isRead(e));
+  focusStory(next ? document.getElementById('event-' + next.id) : $('#end-of-brief'));
+}
+
+function renderReadButton(events) {
+  const button = $('#start-brief');
+  if (!button) return;
+  const left = events.filter(e => !isRead(e)).length;
+  button.hidden = STATE.mode !== 'brief' || !events.length;
+  button.textContent = left === 0 ? t('brief.done')
+    : t(left === events.length ? 'brief.open' : 'brief.resume', { n: left });
+}
+
 function ensureTicker() {
   if ($('#ticker')) return;
   const bar = el('div', undefined, 'ticker');
@@ -184,13 +209,7 @@ function ensureTicker() {
   const jump = el('button', '', 'ticker-next');
   jump.id = 'ticker-next';
   jump.type = 'button';
-  jump.onclick = () => {
-    const events = filteredEvents();
-    const next = events.find((e) => !isRead(e));
-    const target = next ? document.getElementById('event-' + next.id) : $('#end-of-brief');
-    target?.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-    if (!next) target?.focus?.({ preventScroll: true });
-  };
+  jump.onclick = jumpToUnread;
   const edit = el('button', '', 'ticker-edit');
   edit.type = 'button';
   edit.onclick = () => {
@@ -245,11 +264,11 @@ function updateTicker() {
 }
 
 /* ---------------------------------------------------------------- fetching */
-async function fetchFeed(fresh) {
+async function fetchFeed(fresh, requested = STATE.pendingMinutes || STATE.minutes) {
   const current = ++STATE.request;
   let url = window.PRISM_STATIC
-    ? 'api/feed-' + STATE.minutes + '.json'
-    : '/api/feed?minutes=' + STATE.minutes;
+    ? 'api/feed-' + requested + '.json'
+    : '/api/feed?minutes=' + requested;
   if (fresh) url += (url.includes('?') ? '&' : '?') + 't=' + Date.now();
   try {
     const response = await fetch(url, { cache: fresh ? 'no-store' : 'default' });
@@ -259,7 +278,21 @@ async function fetchFeed(fresh) {
     if (!feed || !Array.isArray(feed.events) || !Array.isArray(feed.brief)) {
       throw new Error('malformed feed');
     }
+    if (feed.selectedMinutes != null && Number(feed.selectedMinutes) !== requested) {
+      throw new Error('wrong reading budget');
+    }
+    const changing = STATE.pendingMinutes !== null;
+    STATE.minutes = requested;
+    STATE.pendingMinutes = null;
+    STATE.failedMinutes = null;
     applyFeed(feed);
+    if (changing) {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('minutes', String(requested));
+        history.replaceState(null, '', url);
+      } catch { /* current data still usable */ }
+    }
     STATE.stale = false;
     STATE.loadFailed = false;
     STATE.loading = false;
@@ -268,6 +301,10 @@ async function fetchFeed(fresh) {
   } catch (error) {
     if (current !== STATE.request) return;
     STATE.loading = false;
+    if (STATE.pendingMinutes !== null) {
+      STATE.failedMinutes = requested;
+      STATE.pendingMinutes = null;
+    }
     if (!STATE.data) {
       STATE.loadFailed = true;
       render();
@@ -375,12 +412,18 @@ function renderBudgetSummary(events) {
     node.textContent = STATE.loadFailed ? t('load.failed') : t('budget.loading');
     return;
   }
-  const seconds = STATE.brief.reduce((n, e) => n + (e.costSeconds || 60), 0);
+  if (STATE.pendingMinutes || STATE.failedMinutes) {
+    node.textContent = t(STATE.pendingMinutes ? 'brief.wait' : 'brief.miss', {
+      n: STATE.pendingMinutes || STATE.failedMinutes, current: STATE.minutes,
+    });
+    return;
+  }
+  const seconds = events.reduce((n, e) => n + (e.costSeconds || 60), 0);
   const budget = STATE.minutes * 60;
   node.replaceChildren();
   if (STATE.mode === 'brief') {
     node.append(document.createTextNode(t('budget.picked', {
-      n: STATE.brief.length, m: fmtTime(seconds), cap: fmtTime(budget),
+      n: events.length, m: fmtTime(seconds), cap: fmtTime(budget),
     })));
   } else {
     node.append(document.createTextNode(t('budget.pickedOther', { n: events.length })));
@@ -390,7 +433,7 @@ function renderBudgetSummary(events) {
 function renderMeter(events) {
   const budget = STATE.minutes * 60;
   const allocated = STATE.mode === 'brief'
-    ? STATE.brief.reduce((n, e) => n + (e.costSeconds || 60), 0)
+    ? events.reduce((n, e) => n + (e.costSeconds || 60), 0)
     : events.reduce((n, e) => n + (e.costSeconds || 60), 0);
   const read = events.filter(isRead).reduce((n, e) => n + (e.costSeconds || 60), 0);
   const used = STATE.mode === 'brief' ? allocated : Math.min(read, budget);
@@ -408,7 +451,7 @@ function renderMeter(events) {
   const cost = $('#reading-cost');
   if (cost) {
     cost.textContent = STATE.mode === 'brief'
-      ? t('cost.brief', { m: Math.round(allocated / 60), n: events.length })
+      ? t('cost.brief', { m: fmtTime(allocated), n: events.length })
       : t('cost.other', { n: events.length });
   }
   const progress = $('#read-progress');
@@ -488,7 +531,7 @@ function sourceItem(source) {
 }
 
 function primarySource(event) {
-  return event.sources[0];
+  return event.sources.find(s => s.id === event.evidence?.anchorArticleId) || event.sources[0];
 }
 
 function titleLink(event) {
@@ -508,6 +551,7 @@ function storyCard(event, index, cumulative) {
   const read = isRead(event);
   const article = el('article', undefined, 'story event' + (read ? ' is-read' : ''));
   article.id = 'event-' + event.id;
+  article.tabIndex = -1;
 
   /* The rail: where this story sits in the edition and what it costs. */
   const rail = el('div', undefined, 'story-rail');
@@ -562,14 +606,16 @@ function storyCard(event, index, cumulative) {
     const link = el('a', undefined, 'src-primary');
     try {
       const u = new URL(primary.url);
-      link.href = u.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      if (u.protocol === 'https:' || u.protocol === 'http:') {
+        link.href = u.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
     } catch { /* no link */ }
     link.append(el('span', label, 'src-label'));
     link.append(el('span', ' ↗', 'arrow'));
     link.setAttribute('aria-label', t('card.openSource.a11y', { p: publisherName(primary), h: hostOf(primary.url) }));
-    actions.append(link);
+    if (link.hasAttribute('href')) actions.append(link);
   }
   const toggle = el('button', read ? t('card.read') : t('card.markRead'), 'read-toggle');
   toggle.type = 'button';
@@ -581,6 +627,9 @@ function storyCard(event, index, cumulative) {
     STATE.read = next;
     saveRead();
     render();
+    const updated = document.getElementById(article.id)?.querySelector('.read-toggle');
+    if (updated) updated.focus({ preventScroll: true });
+    else jumpToUnread();
     announce(isRead(event) ? t('a11y.markedRead') : t('a11y.markedUnread'));
   };
   actions.append(toggle);
@@ -701,7 +750,7 @@ function endCap(events) {
   const spent = events.reduce((n, e) => n + (e.costSeconds || 60), 0);
   const read = events.filter(isRead).length;
   section.append(el('p', events.length ? t('end.line', {
-    n: events.length, m: Math.round(spent / 60), done: read,
+    n: events.length, m: fmtTime(spent), done: read,
   }) : t('end.lineEmpty'), 'end-line'));
 
   const actions = el('div', undefined, 'end-actions');
@@ -824,6 +873,7 @@ function render() {
   syncPressed();
   const events = filteredEvents();
   renderBudgetSummary(events);
+  renderReadButton(events);
   renderMeter(events);
   renderFeed(events);
   renderSourcePanel();
@@ -834,19 +884,28 @@ function render() {
 function choose(patch) {
   STATE.focused = null;
   const sameBudget = patch.minutes !== undefined && patch.minutes === STATE.minutes;
-  if (patch.minutes !== undefined) { STATE.minutes = patch.minutes; STATE.mode = 'brief'; }
+  if (patch.minutes !== undefined) { STATE.mode = 'brief'; STATE.tierFilter = ''; }
   if (patch.mode !== undefined) {
     STATE.mode = patch.mode;
     STATE.tierFilter = ['A', 'B', 'C'].includes(patch.mode) ? patch.mode : '';
-    if (patch.mode !== 'brief') STATE.minutes = STATE.minutes;
   }
   if (patch.category !== undefined) STATE.category = patch.category;
   STATE.animate = true;
   if (patch.minutes !== undefined) {
-    // Same budget, still fetch so a stale snapshot can be replaced; otherwise just repaint.
-    if (sameBudget && STATE.data) { render(); return; }
-    fetchFeed(false);
-    syncPressed();
+    if (!BUDGETS.includes(patch.minutes)) return;
+    if (sameBudget && STATE.data && !STATE.stale && !STATE.pendingMinutes) {
+      STATE.failedMinutes = null;
+      render();
+      return;
+    }
+    if (!STATE.data) {
+      STATE.minutes = patch.minutes;
+      STATE.loadFailed = false;
+    }
+    STATE.pendingMinutes = patch.minutes;
+    STATE.failedMinutes = null;
+    render();
+    fetchFeed(false, patch.minutes);
     return;
   }
   render();
@@ -855,6 +914,8 @@ function choose(patch) {
 
 /* ---------------------------------------------------------------- wiring */
 function wire() {
+  const start = $('#start-brief');
+  if (start) start.onclick = jumpToUnread;
   $$('[data-min]').forEach((button) => {
     button.onclick = () => choose({ minutes: Number(button.dataset.min) });
   });
