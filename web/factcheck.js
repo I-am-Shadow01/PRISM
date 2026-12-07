@@ -61,24 +61,40 @@ function show(d) {
   $('#sources').replaceChildren(...d.sources.map(sourceItem));
   $('#src-h').textContent = 'แหล่งอ้างอิง (' + d.sources.length + ')';
   $('#no-src').hidden = d.sources.length > 0;
-  const ex = d.excluded || [];
-  $('#excluded').textContent = ex.length ? 'ข่าวนี้เกี่ยวกับรัฐบาล จึงไม่ใช้แหล่งของรัฐ: ' + ex.map((e) => e.name).join(', ') : '';
-  $('#excluded').hidden = !ex.length;
+  // the news is about the government: say which state outlets were left out, and let the reader bring them back (or drop them again)
+  const ex = d.excluded || [], box = $('#excluded');
+  if (ex.length) setStateNote('ข่าวนี้เกี่ยวกับรัฐบาล จึงไม่ใช้แหล่งของรัฐ: ' + ex.map((e) => e.name).join(', '), 'ใช้แหล่งของรัฐด้วย', true);
+  else if (d.stateIncluded) setStateNote('ข่าวนี้เกี่ยวกับรัฐบาล ผลนี้รวมแหล่งของรัฐตามที่คุณเลือก และติดป้าย' + CONFLICT_LABEL + 'ไว้', 'ตัดแหล่งของรัฐออก', false);
+  else box.replaceChildren();
+  box.hidden = !ex.length && !d.stateIncluded;
   const r = $('#result'); r.hidden = false;
   r.style.animation = 'none'; void r.offsetWidth; r.style.animation = '';
   $('#verdict').focus({ preventScroll: true });
   r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
+function setStateNote(text, label, include) {
+  const btn = el('button', label, 'excluded-btn'); btn.type = 'button';
+  btn.addEventListener('click', () => run(lastText, include));
+  $('#excluded').replaceChildren(el('span', text), btn);
+}
+
+let lastText = '';
+async function run(text, includeState) {
+  lastText = text; $('#text').value = text; $('#text').dispatchEvent(new Event('input'));
+  busy(true, 'กำลังค้นหาเว็บและวิเคราะห์… ใช้เวลาราว 20 ถึง 60 วินาที');
+  try {
+    const d = await post('api/check', text, includeState ? { includeState: true } : undefined);
+    busy(false); status(d.demo ? 'แสดงผลตัวอย่าง' : 'วิเคราะห์เสร็จแล้ว ค้นพบหน้าเว็บ ' + d.searched + ' หน้า'); show(d);
+  } catch (err) { busy(false); status('วิเคราะห์ไม่สำเร็จ: ' + err.message, true); }
+}
+
 async function submit(e) {
   e.preventDefault();
   const ta = $('#text'), text = ta.value.trim();
   if (text.length < cfg.minChars) { ta.setAttribute('aria-invalid', 'true'); status('ข้อความสั้นเกินไป ใส่อย่างน้อย ' + cfg.minChars + ' ตัวอักษร', true); ta.focus(); return; }
-  ta.removeAttribute('aria-invalid'); busy(true, 'กำลังค้นหาเว็บและวิเคราะห์… ใช้เวลาราว 20 ถึง 60 วินาที');
-  try {
-    const d = await post('api/check', text);
-    busy(false); status(d.demo ? 'แสดงผลตัวอย่าง' : 'วิเคราะห์เสร็จแล้ว ค้นพบหน้าเว็บ ' + d.searched + ' หน้า'); show(d);
-  } catch (err) { busy(false); status('วิเคราะห์ไม่สำเร็จ: ' + err.message, true); }
+  ta.removeAttribute('aria-invalid');
+  await run(text, false);
 }
 
 $('#text').addEventListener('input', (e) => {

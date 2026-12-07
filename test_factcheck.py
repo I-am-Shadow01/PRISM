@@ -324,7 +324,7 @@ class GovScope(unittest.TestCase):
         p = fs.plan_scope({"about_government": True, "about_outlets": ["antifakenewscenter"]})
         self.assertEqual(p["conflict"], {})
 
-    def run_free(self, cls, hits, judge):
+    def run_free(self, cls, hits, judge, include_state=False):
         sent, calls = [], []
 
         def gem(system, user, n):
@@ -336,7 +336,7 @@ class GovScope(unittest.TestCase):
             return hits
 
         fs.gemini_json, fs.tavily_search = gem, tav
-        return fs.analyze_free("ข่าวทดสอบสำหรับระบบ"), sent, calls
+        return fs.analyze_free("ข่าวทดสอบสำหรับระบบ", include_state), sent, calls
 
     HITS = [{"url": "https://www.thaipbs.or.th/news/1", "title": "T", "content": "c"},
             {"url": "https://www.antifakenewscenter.com/x", "title": "F", "content": "c"},
@@ -363,6 +363,24 @@ class GovScope(unittest.TestCase):
         out, _, _ = self.run_free({"about_outlets": ["thaipbs"]}, self.HITS[:1], dict(self.JUDGE, sources=[{"id": 1, "stance": "supports"}]))
         self.assertTrue(out["sources"][0]["conflict"])
         self.assertEqual(out["confidence"], fs.ALL_CONFLICTED_CONF_CAP)
+
+    def test_user_can_bring_state_media_back_and_they_are_flagged(self):
+        p = fs.plan_scope({"about_government": True}, include_state=True)
+        self.assertEqual(p["domains"], list(self.ALL))
+        self.assertEqual((p["excluded"], p["stateIncluded"]), ([], True))
+        out, sent, _ = self.run_free({"about_government": True}, self.HITS, self.JUDGE, include_state=True)
+        self.assertTrue(any("antifakenewscenter.com" in d for d in sent))
+        flags = {s["domain"]: s["conflict"] for s in out["sources"]}
+        self.assertEqual(flags, {"thaipbs.or.th": False, "antifakenewscenter.com": True, "thestandard.co": False})
+        self.assertTrue(out["stateIncluded"])
+        self.assertEqual(out["excluded"], [])
+        self.assertTrue(any("แหล่งของรัฐมีส่วนได้เสีย" in n for n in out["notes"]))
+
+    def test_include_state_means_nothing_when_the_news_is_not_about_the_government(self):
+        p = fs.plan_scope({"about_government": False}, include_state=True)
+        self.assertFalse(p["stateIncluded"])
+        out, _, _ = self.run_free({}, self.HITS, self.JUDGE, include_state=True)
+        self.assertFalse(any(s["conflict"] for s in out["sources"]))
 
     def test_no_flags_when_nothing_is_classified(self):
         out, _, _ = self.run_free({}, self.HITS, self.JUDGE)
@@ -521,6 +539,20 @@ class Post(unittest.TestCase):
         self.assertEqual(self.call(path="/api/other")[0], 404)
         self.assertEqual(self.call(body=b"not json")[0], 400)
         self.assertEqual(self.call(body=b'{"text": 5}')[0], 400)
+
+    def test_include_state_flag_reaches_the_check_only_when_it_is_exactly_true(self):
+        import json, os
+        seen = []
+        real, os.environ["TAVILY_API_KEY"], os.environ["GEMINI_API_KEY"] = fs.run_check, "x", "x"
+        fs.run_check = lambda text, include_state=False: seen.append(include_state) or {}
+        try:
+            for v in (True, "true", 1, None):
+                fs.LIMITS.last = 0.0
+                self.call("/api/check", json.dumps({"text": "ข่าวทดสอบสำหรับระบบตรวจสอบข่าว", "includeState": v}).encode())
+        finally:
+            fs.run_check = real
+            os.environ.pop("TAVILY_API_KEY"), os.environ.pop("GEMINI_API_KEY")
+        self.assertEqual(seen, [True, False, False, False])
 
     def test_compare_takes_short_topics_but_check_does_not(self):
         short = __import__("json").dumps({"text": "ดอกเบี้ย"}).encode()

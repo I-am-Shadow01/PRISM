@@ -36,8 +36,8 @@
 
   // The deployed demo is static: there is no server to hold the API keys, so these pages cannot run there.
   const isStatic = !!window.PRISM_STATIC;
-  async function post(path, text) {
-    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  async function post(path, text, extra) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, ...extra }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(d.error || 'HTTP ' + r.status);
     return d;

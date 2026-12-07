@@ -142,11 +142,14 @@ def outlets_text():
     return "\n".join(f"- {g}: {n}" for g, n in outlet_groups().items()) or "(none)"
 
 
-def plan_scope(cls):
-    """cls: the AI's classification of the news (may be None). Returns the domains to search, who was left out, who is conflicted."""
+def plan_scope(cls, include_state=False):
+    """cls: the AI's classification of the news (may be None). Returns the domains to search, who was left out, who is conflicted.
+    include_state: the user chose to keep state outlets although the news is about the government; they are then flagged instead."""
     cls = cls if isinstance(cls, dict) else {}
-    domains, excluded = list(ONLY_DOMAINS), []
-    if cls.get("about_government") is True and DROP_STATE_ON_GOV and domains:
+    domains, excluded, state_included = list(ONLY_DOMAINS), [], False
+    if cls.get("about_government") is True and DROP_STATE_ON_GOV and include_state:
+        state_included = any(owner_for("https://" + d)["kind"] == "state" for d in domains)
+    elif cls.get("about_government") is True and DROP_STATE_ON_GOV and domains:
         keep = [d for d in domains if owner_for("https://" + d)["kind"] != "state"]
         if keep:  # never leave the search with nothing to search
             for d in domains:
@@ -157,7 +160,7 @@ def plan_scope(cls):
     groups = outlet_groups(domains if domains else None)
     ids = cls.get("about_outlets")
     conflict = {g: groups[g] for g in ids if isinstance(g, str) and g in groups} if isinstance(ids, list) else {}
-    return {"domains": domains, "excluded": excluded, "conflict": conflict}
+    return {"domains": domains, "excluded": excluded, "conflict": conflict, "stateIncluded": state_included}
 
 
 def apply_scope(out, plan=None):
@@ -165,9 +168,12 @@ def apply_scope(out, plan=None):
     plan = plan or {"domains": list(ONLY_DOMAINS), "excluded": [], "conflict": {}}
     doms, conflict = plan["domains"], plan["conflict"]
     out["excluded"] = plan["excluded"]
+    out["stateIncluded"] = bool(plan.get("stateIncluded"))
     for x in out["sources"]:
-        x["conflict"] = x["owner"]["group"] in conflict
-    flagged = sorted({conflict[x["owner"]["group"]] for x in out["sources"] if x["conflict"]})
+        x["conflict"] = x["owner"]["group"] in conflict or (out["stateIncluded"] and x["owner"]["kind"] == "state")
+    if out["stateIncluded"] and any(x["owner"]["kind"] == "state" for x in out["sources"]):
+        out["notes"].insert(0, "ข่าวนี้เกี่ยวกับรัฐบาล แหล่งของรัฐมีส่วนได้เสีย ควรเทียบกับแหล่งอื่น")
+    flagged = sorted({conflict[x["owner"]["group"]] for x in out["sources"] if x["owner"]["group"] in conflict})
     if flagged:
         out["notes"].insert(0, "ข่าวนี้เกี่ยวกับ " + ", ".join(flagged) + " แหล่งอ้างอิงจากสำนักนี้อาจไม่เป็นกลาง ควรเทียบกับแหล่งอื่น")
         if all(x["conflict"] for x in out["sources"]) and out["confidence"] > ALL_CONFLICTED_CONF_CAP:
@@ -323,10 +329,10 @@ def classify_anthropic(text, client):
         return None
 
 
-def analyze(text, client):
+def analyze(text, client, include_state=False):
     import anthropic
 
-    plan = plan_scope(classify_anthropic(text, client) if ONLY_DOMAINS else None)
+    plan = plan_scope(classify_anthropic(text, client) if ONLY_DOMAINS else None, include_state)
     domains = plan["domains"]
     system = SYSTEM.format(today=dt.date.today().isoformat(), mc=MAX_CLAIMS, ms=MAX_SOURCES, mv=MAX_CAVEATS) + scope_rule(domains)
     tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": MAX_SEARCHES,
@@ -484,10 +490,10 @@ def tavily_search(query, n=6, domains=None):
     return [r for r in d.get("results") or [] if isinstance(r, dict)]
 
 
-def analyze_free(text):
+def analyze_free(text, include_state=False):
     today = dt.date.today().isoformat()
     q = gemini_json(QUERY_SYSTEM.replace("__OUTLETS__", outlets_text()), f"<news_text>\n{text}\n</news_text>", 600) or {}
-    plan = plan_scope(q)
+    plan = plan_scope(q, include_state)
     domains = plan["domains"]
     queries = [x for x in (_clip(v, 200) for v in q.get("queries") or [] if isinstance(v, str)) if x][:2] or [_clip(text, 200)]
 
@@ -552,8 +558,8 @@ def provider():
     return "anthropic" if anth else "free" if free else None
 
 
-def run_check(text):
-    return analyze_free(text) if provider() == "free" else analyze(text, get_client())
+def run_check(text, include_state=False):
+    return analyze_free(text, include_state) if provider() == "free" else analyze(text, get_client(), include_state)
 
 
 DEMO = {
@@ -807,7 +813,9 @@ def handle_post(path, headers, rfile, allowed_hosts):
     if not 0 < n <= MAX_BODY:
         return 413, {"error": "คำขอใหญ่เกินไป"}
     try:
-        text = json.loads(rfile.read(n)).get("text")
+        body = json.loads(rfile.read(n))
+        text = body.get("text")
+        include_state = body.get("includeState") is True  # only the fact-check reads it
     except (ValueError, AttributeError):
         return 400, {"error": "อ่านคำขอไม่ได้"}
     if not isinstance(text, str):
@@ -826,7 +834,7 @@ def handle_post(path, headers, rfile, allowed_hosts):
     except CheckError as e:
         return e.status, {"error": e.message}
     try:
-        return 200, analyze_compare(text) if compare else run_check(text)
+        return 200, analyze_compare(text) if compare else run_check(text, include_state)
     except CheckError as e:
         return e.status, {"error": e.message}
     except Exception as e:  # never leak internals or a key
