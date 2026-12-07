@@ -729,6 +729,10 @@ def fetch(source):
         return fetch_usgs(source)
     if source.get("method")=="EMSC-EARTHQUAKE":
         return fetch_emsc(source)
+    if source.get("method")=="GFZ-EARTHQUAKE":
+        import sys
+        from gfz_source import fetch as fetch_gfz
+        return fetch_gfz(source, sys.modules[__name__])
     if source.get("method")=="BLOGNONE-RSS":
         from blognone_source import fetch as fetch_blognone
         return fetch_blognone(source)
@@ -934,6 +938,14 @@ def capped_tier(tier,rows,is_active=False):
     return cap if TIER_ORDER[cap]>TIER_ORDER.get(tier,0) else tier
 
 def cluster(articles,threshold=.72):
+    from source_evidence import CONTEXT_IDS, QUAKE_IDS, quake_observation, same_quake
+    observations = {a["id"]: quake_observation(a) for a in articles}
+    def exact_kind(a, b):
+        if a.get("sourceId") in QUAKE_IDS or b.get("sourceId") in QUAKE_IDS:
+            return same_quake(observations[a["id"]], observations[b["id"]])
+        if a.get("sourceId") in CONTEXT_IDS or b.get("sourceId") in CONTEXT_IDS:
+            return a["id"] == b["id"]
+        return None
     groups=[]
     for a in sorted(articles,key=lambda a:(a["published"] or "",a["id"]),reverse=True):
         vector=grams(a["title"])
@@ -943,7 +955,8 @@ def cluster(articles,threshold=.72):
             if any(a["published"] and b["published"] and abs((dt.datetime.fromisoformat(a["published"])-dt.datetime.fromisoformat(b["published"])).total_seconds())>172800 for b in g["rows"]):
                 continue
             sim=min(cosine(vector,v) for v in g["vectors"])
-            if sim>=threshold:
+            exact = [exact_kind(a,b) for b in g["rows"]]
+            if all(v is True for v in exact) or (all(v is None for v in exact) and sim >= threshold):
                 matches.append((sim,i))
         if matches:
             group=groups[max(matches)[1]]

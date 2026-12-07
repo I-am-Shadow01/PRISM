@@ -15,6 +15,7 @@ QUAKE_IDS = {
     "tmd-open-seismic": ("tmd", "data.tmd.go.th"),
     "usgs-earthquake": ("usgs", "earthquake.usgs.gov"),
     "emsc-earthquake": ("emsc", "www.seismicportal.eu"),
+    "gfz-earthquake": ("gfz", "geofon.gfz.de"),
 }
 WINDOW_SECONDS = 90
 WINDOW_KM = 40
@@ -168,6 +169,29 @@ def _distance(a, b):
     return 12742 * math.asin(min(1, math.sqrt(max(0, h))))
 
 
+def quake_observation(row):
+    """Prepare a validated observation for pairing; unknowns must not merge."""
+    return _observation(row) if row.get("sourceId") in QUAKE_IDS else None
+
+
+def same_quake(a, b):
+    return (a is not None and b is not None
+            and a[3]["publisherGroup"] != b[3]["publisherGroup"]
+            and abs(a[0] - b[0]) <= WINDOW_SECONDS
+            and _distance(a, b) <= WINDOW_KM)
+
+
+def _publisher_group(row):
+    source_id = row.get("sourceId") or ""
+    if source_id.startswith("wiki-"):
+        return "wikipedia"
+    if source_id.startswith("tmd-"):
+        return "tmd"
+    if source_id in QUAKE_IDS:
+        return QUAKE_IDS[source_id][0]
+    return str(row.get("publisherName") or row.get("publisher") or source_id).casefold()
+
+
 def _shared_key(record):
     agency = record["originAgency"]
     if agency:
@@ -260,9 +284,14 @@ def attach(events):
         if old_note and existing.endswith(old_note):
             existing = existing[:-len(old_note)].strip()
         event["uncertainty"] = " ".join(item for item in (existing, note) if item)
+        counted = records if scope == "earthquake-observation" else event["sources"]
+        usable = [r for r in counted if https_host(r.get("url"))]
+        publishers = {_publisher_group(r) for r in usable} - {""}
+        unique_reports = {r["url"].split("#", 1)[0] for r in usable}
         event["evidence"] = {
             "version": 1, "noteTh": note, "anchorArticleId": anchor["id"], "status": state, "scope": scope,
             "records": records, "citationLeadCount": leads,
+            "reportCount": len(unique_reports), "reportPublisherCount": len(publishers),
             "reportedOriginGroups": len({_shared_key(r) for r in records if r["role"] == "observation"}),
             "independentConfirmation": False,
         }

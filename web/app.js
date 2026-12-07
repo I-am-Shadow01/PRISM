@@ -164,6 +164,8 @@ function evidenceInfo(event) {
     note: t('ev.' + key + '.note'),
     recordCount: Array.isArray(evidence.records) ? evidence.records.length : 0,
     leads: Number(evidence.citationLeadCount || 0),
+    reports: Number(evidence.reportCount || 0),
+    publishers: Number(evidence.reportPublisherCount || 0),
     ambiguous: Boolean(evidence.ambiguousMatch),
   };
 }
@@ -650,6 +652,7 @@ function storyCard(event, index, cumulative) {
   // the panel, so the honest wording is the one readers actually meet.
   const noteText = window.PRISM_I18N.lang === 'th' && event.evidence?.noteTh ? event.evidence.noteTh : info.note;
   detail.append(el('p', noteText, 'quiet scope-note is-status'));
+  if (info.reports > 1) detail.append(el('p', t('card.reportCoverage', { n: info.reports, p: info.publishers }), 'scope-note'));
   if (info.leads) detail.append(el('p', t('card.leads', { n: info.leads }), 'scope-note is-lead'));
   const list = el('ol', undefined, 'src-list');
   for (const source of event.sources) list.append(sourceItem(source));

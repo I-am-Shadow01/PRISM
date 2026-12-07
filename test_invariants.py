@@ -98,7 +98,7 @@ class LinkInvariants(unittest.TestCase):
             self.assertTrue(source.get("license"), source["id"])
             self.assertTrue(source.get("licenseUrl", "").startswith("https://"), source["id"])
             self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA",
-                                                 "USGS-EARTHQUAKE", "EMSC-EARTHQUAKE", "BLOGNONE-RSS"})
+                                                 "USGS-EARTHQUAKE", "EMSC-EARTHQUAKE", "GFZ-EARTHQUAKE", "BLOGNONE-RSS"})
 
 
 class WikiParserInvariants(unittest.TestCase):
