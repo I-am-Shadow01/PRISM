@@ -1,5 +1,17 @@
 [
   {
+    "id": "blognone-headlines",
+    "publisher": "Blognone",
+    "type": "media",
+    "method": "BLOGNONE-RSS",
+    "url": "https://www.blognone.com/atom.xml",
+    "usage": "Discovery-only unchanged headline, author username, original link and CC BY attribution; no body, image or third-party material. The 30-minute job respects the publisher's 10-minute minimum.",
+    "releaseCleared": true,
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "parserVersion": 1
+  },
+  {
     "id": "wiki-th-timeline",
     "publisher": "วิกิพีเดียภาษาไทย",
     "type": "encyclopedia",

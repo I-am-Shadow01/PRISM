@@ -1,0 +1,68 @@
+{
+  "scope": "Synthetic related-card selection stage only; excludes clustering, model, I/O, and page rendering.",
+  "seed": 20261207,
+  "rng": "NumPy default_rng",
+  "numpy": "2.4.6",
+  "distribution": "Uniform [.18,.90), float32, mirror upper triangle into lower triangle",
+  "groups": "Pair indices 6k and 6k+1; remaining indices singleton",
+  "compatibility": "abs(i-j)%4 != 0",
+  "threshold": 0.87,
+  "repeats": 3,
+  "timeUnit": "milliseconds",
+  "samples": [
+    {
+      "rows": 120,
+      "groups": 100,
+      "outputParity": true,
+      "beforeRuns": [
+        10.71,
+        10.909,
+        10.39
+      ],
+      "afterRuns": [
+        0.975,
+        0.74,
+        0.734
+      ],
+      "beforeMedian": 10.71,
+      "afterMedian": 0.74,
+      "speedup": 14.47
+    },
+    {
+      "rows": 600,
+      "groups": 500,
+      "outputParity": true,
+      "beforeRuns": [
+        287.017,
+        285.595,
+        285.001
+      ],
+      "afterRuns": [
+        7.714,
+        9.891,
+        7.02
+      ],
+      "beforeMedian": 285.595,
+      "afterMedian": 7.714,
+      "speedup": 37.02
+    },
+    {
+      "rows": 1200,
+      "groups": 1000,
+      "outputParity": true,
+      "beforeRuns": [
+        1089.512,
+        1223.154,
+        1339.622
+      ],
+      "afterRuns": [
+        28.341,
+        30.184,
+        30.28
+      ],
+      "beforeMedian": 1223.154,
+      "afterMedian": 30.184,
+      "speedup": 40.52
+    }
+  ]
+}

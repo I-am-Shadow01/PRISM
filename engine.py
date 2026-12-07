@@ -5,6 +5,7 @@ import datetime as dt
 import numpy as np
 from prism import DATA, PROTOTYPES, grams, cosine, alert_key, reference_key, capped_tier
 from semantic import Encoder, REV
+from source_evidence import attach as attach_evidence
 
 MODEL = "multilingual-e5-small-q8:" + REV
 NOISE_MARGIN = .035
@@ -96,6 +97,20 @@ def recent(published,now,hours=72):
     except (TypeError,ValueError):
         return False
 
+def _related_groups(semantic, membership, compatible, count):
+    """Keep the same qualifying maxima; avoid scanning event pairs in Python."""
+    related = [dict() for _ in range(count)]
+    for i, similarities in enumerate(semantic):
+        a = membership[i]
+        # Rows are float32; the exact Python float test below preserves the
+        # old threshold even at the representation boundary.
+        for j in np.flatnonzero(similarities[i+1:] >= RELATED_THRESHOLD) + i + 1:
+            b = membership[j]
+            score = float(similarities[j])
+            if a != b and score >= RELATED_THRESHOLD and score > related[a].get(b, 0) and compatible(i, j):
+                related[a][b] = related[b][a] = score
+    return related
+
 def build(articles):
     if not articles: return [], {"model":MODEL,"cacheHits":0,"cacheMisses":0}
     now=dt.datetime.now(dt.timezone.utc)
@@ -132,6 +147,7 @@ def build(articles):
         for ref in (alert.get("references") or "").split():
             key=reference_key(ref)
             if key:parents[root(ident)]=root(key)
+    timestamps=[dt.datetime.fromisoformat(a["published"]) if a["published"] else None for a in rows]
     def compatible(i,j):
         a,b=rows[i],rows[j]
         if a.get("alert") or b.get("alert"):
@@ -141,7 +157,7 @@ def build(articles):
         # Never merge an unknown-time item with a different title.
         if not a["published"] or not b["published"]:
             return a["title"]==b["title"]
-        return abs((dt.datetime.fromisoformat(a["published"])-dt.datetime.fromisoformat(b["published"])).total_seconds())<=172800
+        return abs((timestamps[i]-timestamps[j]).total_seconds())<=172800
     groups=[]
     for i in range(len(rows)):
         matches=[]
@@ -210,12 +226,12 @@ def build(articles):
         for i,e in enumerate(events):
             if i not in used_new and e["id"] in reserved:
                 e["id"]=hashlib.sha256(("event:"+e["id"]).encode()).hexdigest()[:20]
-    for i,g in enumerate(groups):
-        candidates=[]
-        for j,h in enumerate(groups):
-            if i==j: continue
-            similarity=max(float(semantic[a,b]) for a in g for b in h if compatible(a,b)) if any(compatible(a,b) for a in g for b in h) else 0
-            if similarity>=RELATED_THRESHOLD:
-                candidates.append((similarity,j))
-        events[i]["related"]=[{"id":events[j]["id"],"title":events[j]["title"],"similarity":round(s,3)} for s,j in sorted(candidates,reverse=True)[:3]]
-    return sorted(events,key=lambda e:(e["score"],e["published"] or ""),reverse=True),stats
+    membership = [0] * len(rows)
+    for group_idx, group in enumerate(groups):
+        for i in group:
+            membership[i] = group_idx
+    related = _related_groups(semantic, membership, compatible, len(groups))
+    for i, candidates in enumerate(related):
+        events[i]["related"]=[{"id":events[j]["id"],"title":events[j]["title"],"similarity":round(s,3)}
+                              for j,s in sorted(candidates.items(), key=lambda pair: (pair[1], pair[0]), reverse=True)[:3]]
+    return sorted(attach_evidence(events),key=lambda e:(e["score"],e["published"] or ""),reverse=True),stats

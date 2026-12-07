@@ -20,6 +20,8 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
+from source_evidence import agency_code, attach as attach_evidence, magnitude_type, number, release_cleared, role
+
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("PRISM_DATA", ROOT / "data")).resolve()
 UTC = dt.timezone.utc
@@ -361,7 +363,9 @@ def fetch_tmd_open(source):
                     continue
                 stamp=clean(row.get("DateTimeUTC") or "")
                 try:
-                    published=dt.datetime.fromisoformat(stamp).replace(tzinfo=UTC).isoformat()
+                    event_time=dt.datetime.fromisoformat(stamp)
+                    published=(event_time.astimezone(UTC) if event_time.tzinfo
+                               else event_time.replace(tzinfo=UTC)).isoformat()
                 except (TypeError,ValueError):
                     published=parse_date(stamp)
                 if not published:
@@ -383,7 +387,9 @@ def fetch_tmd_open(source):
                                  "sourceId":source["id"],"sourceType":source["type"],
                                  "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
                                  "magnitude":magnitude,"depthKm":float(depth) if re.fullmatch(r"\d+(?:\.\d+)?",depth) else None,
-                                 "origin":origin,"latitude":latitude,"longitude":longitude,"tierCap":"B"})
+                                 "origin":origin,"latitude":latitude,"longitude":longitude,
+                                 "magnitudeType":magnitude_type(row.get("MagnitudeType")),
+                                 "originAgency":agency_code(row.get("Agency")),"tierCap":"B"})
             status["freshWindowHours"]=72
         elif dataset=="WeatherForecast7DaysByRegion":
             overall=data.get("OverallForecast") or {}
@@ -623,6 +629,10 @@ def fetch_usgs(source):
                              "sourceId":source["id"],"sourceType":source["type"],
                              "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
                              "magnitude":magnitude,"origin":place,
+                             "latitude":number(coords[1],-90,90) if len(coords)>1 else None,
+                             "longitude":number(coords[0],-180,180) if coords else None,
+                             "magnitudeType":magnitude_type(props.get("magType")),
+                             "originAgency":agency_code(props.get("net")),
                              "citations":[{"url":event_url,"title":place[:160] or event_id,
                                            "publisher":"USGS"}],"tierCap":"B"})
         if not articles and features:
@@ -692,6 +702,10 @@ def fetch_emsc(source):
                              "sourceType":source["type"],"license":source.get("license"),
                              "licenseUrl":source.get("licenseUrl"),"magnitude":magnitude,
                              "origin":region,"depthKm":depth,
+                             "latitude":number(coords[1],-90,90) if len(coords)>1 else None,
+                             "longitude":number(coords[0],-180,180) if coords else None,
+                             "magnitudeType":magnitude_type(props.get("magtype")),
+                             "originAgency":agency_code(props.get("auth")),
                              "citations":[{"url":event_url,"title":region[:160] or unid,
                                            "publisher":"EMSC-CSEM"}],"tierCap":"B"})
         if not articles and features:
@@ -715,6 +729,9 @@ def fetch(source):
         return fetch_usgs(source)
     if source.get("method")=="EMSC-EARTHQUAKE":
         return fetch_emsc(source)
+    if source.get("method")=="BLOGNONE-RSS":
+        from blognone_source import fetch as fetch_blognone
+        return fetch_blognone(source)
     start = time.monotonic()
     status = {"id":source["id"], "publisher":source["publisher"],"checked":now(),"count":0,"releaseCleared":bool(source.get("releaseCleared"))}
     articles = []
@@ -776,15 +793,28 @@ def write_json(path, obj):
 def source_path():
     return Path(os.environ.get("PRISM_SOURCES", ROOT/"sources.json")).resolve()
 
-def ingest():
+def demo_approved_ids():
+    sources = json.loads((ROOT/"sources.demo.json").read_text(encoding="utf-8"))
+    return {s["id"] for s in sources if release_cleared(s)}
+
+def ingest(release_only=False):
     sources = json.loads(source_path().read_text(encoding="utf-8"))
+    sources = [s for s in sources if not s.get("disabled") and
+               (not release_only or release_cleared(s))]
+    if release_only and not sources:
+        raise ValueError("No release-cleared sources configured")
     old = load()
     prior = {s["id"]:s for s in old["sourceStatus"]}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(fetch,sources))
-    articles = {a["url"]:a for a in old["articles"]}
+    enabled_ids = {s["id"] for s in sources}
+    # Discard disabled/private rows before the merge; an uncleared cached title
+    # must not make its way into the revisions of a cleared row with the same URL.
+    articles = {a["url"]:a for a in old["articles"]
+                if not release_only or a.get("sourceId") in enabled_ids}
     statuses = []
     for rows,s in results:
+        s["evidenceRole"] = role({"sourceId": s["id"]})
         if not s["ok"]:
             s["lastSuccess"] = prior.get(s["id"],{}).get("lastSuccess")
             s["lastPublished"] = prior.get(s["id"],{}).get("lastPublished")
@@ -930,7 +960,7 @@ def cluster(articles,threshold=.72):
         reason=next(c[1] for c in classifications if c[0]==tier)
         score={"A":100,"B":45,"C":5}[tier]+round(max(c[2][tier] for c in classifications)*20,2)
         events.append({"id":first["id"],"title":first["title"],"tier":tier,"score":score,"reason":reason,"minutes":1,"sources":rows,"published":first["published"],"uncertainty":"จัดกลุ่มและจัดชั้นจากพาดหัวเท่านั้น ยังไม่ได้ตรวจข้อเท็จจริง"})
-    return sorted(events,key=lambda e:(e["score"],e["published"] or ""),reverse=True)
+    return sorted(attach_evidence(events),key=lambda e:(e["score"],e["published"] or ""),reverse=True)
 
 def brief(events,minutes):
     # Exact 0/1 knapsack over estimated seconds. Cost includes cards, not article reading.
@@ -954,8 +984,15 @@ if __name__=="__main__":
     a=p.parse_args()
     if a.demo:
         DATA=ROOT/"data-demo"
+        # The semantic engine imports prism as a module while this CLI is
+        # __main__; both copies must read the same release-only directory.
+        os.environ["PRISM_DATA"]=str(DATA)
         os.environ["PRISM_SOURCES"]=str(ROOT/"sources.demo.json")
-    snapshot=ingest() if a.command=="ingest" else load()
+    snapshot=ingest(release_only=a.demo) if a.command=="ingest" else load()
+    if a.demo:
+        approved = demo_approved_ids()
+        snapshot["articles"] = [row for row in snapshot["articles"] if row.get("sourceId") in approved]
+        snapshot["sourceStatus"] = [row for row in snapshot["sourceStatus"] if row.get("id") in approved]
     start=time.perf_counter()
     if a.engine=="semantic":
         from engine import build

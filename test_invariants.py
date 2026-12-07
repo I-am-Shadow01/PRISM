@@ -87,18 +87,18 @@ class LinkInvariants(unittest.TestCase):
 
     def test_demo_registry_is_release_cleared_and_licensed(self):
         sources = json.loads((prism.ROOT / "sources.demo.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(sources), 8)
-        self.assertEqual({s["id"] for s in sources}, {
+        self.assertEqual(len({s["id"] for s in sources}), len(sources))
+        self.assertLessEqual({
             "wiki-th-timeline", "wiki-en-thailand", "tmd-open-warning",
             "tmd-open-daily", "tmd-open-seismic", "tmd-open-forecast7-region",
-            "usgs-earthquake", "emsc-earthquake"})
+            "usgs-earthquake", "emsc-earthquake"}, {s["id"] for s in sources})
         self.assertTrue(sources)
         for source in sources:
-            self.assertTrue(source.get("releaseCleared"), source["id"])
+            self.assertTrue(prism.release_cleared(source), source["id"])
             self.assertTrue(source.get("license"), source["id"])
             self.assertTrue(source.get("licenseUrl", "").startswith("https://"), source["id"])
             self.assertIn(source.get("method"), {"WIKIPEDIA-TIMELINE", "TMD-OPEN-DATA",
-                                                 "USGS-EARTHQUAKE", "EMSC-EARTHQUAKE"})
+                                                 "USGS-EARTHQUAKE", "EMSC-EARTHQUAKE", "BLOGNONE-RSS"})
 
 
 class WikiParserInvariants(unittest.TestCase):

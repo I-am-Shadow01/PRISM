@@ -1,0 +1,134 @@
+{
+  "counts": {
+    "existing-demo": 4,
+    "link-only": 7,
+    "archive": 4,
+    "do-not-ingest": 2,
+    "auth-required": 3,
+    "permission-hold": 6,
+    "unavailable": 1,
+    "private-probe": 7
+  },
+  "total": 34,
+  "checked": "2026-12-07T04:14:58.891239+00:00",
+  "audits": [
+    {
+      "id": "tpso-cpi-api",
+      "state": "permission-hold",
+      "probeUrl": "https://index-api.tpso.go.th/OpenApi/Cpig/Month/MasterData",
+      "http": 200,
+      "contentType": "application/json",
+      "records": null,
+      "shape": "object",
+      "result": "parsed"
+    },
+    {
+      "id": "parliament-bills",
+      "state": "permission-hold",
+      "probeUrl": "https://catalog.parliament.go.th/api/3/action/datastore_search?resource_id=b55ee4eb-b8ea-474d-959c-3d988831a989&limit=1",
+      "result": "not-parsed",
+      "detail": "<urlopen error timed out>"
+    },
+    {
+      "id": "thaipbs-news",
+      "state": "unavailable",
+      "probeUrl": "https://www.thaipbs.or.th/rss/news",
+      "http": 404,
+      "result": "http-error"
+    },
+    {
+      "id": "prd-news-api",
+      "state": "permission-hold",
+      "probeUrl": "https://dev.prd.go.th/api_central/v1/callnews/1/1",
+      "result": "not-parsed",
+      "detail": "<urlopen error timed out>"
+    },
+    {
+      "id": "thairath-rss",
+      "state": "permission-hold",
+      "probeUrl": "https://www.thairath.co.th/rss/news",
+      "http": 200,
+      "contentType": "text/xml",
+      "records": 20,
+      "newestRecord": "2026-12-07T11:04:36+07:00",
+      "result": "parsed"
+    },
+    {
+      "id": "matichon-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.matichon.co.th/feed",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 50,
+      "newestRecord": "2026-12-07T04:10:39+00:00",
+      "result": "parsed"
+    },
+    {
+      "id": "khaosod-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.khaosod.co.th/feed",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 50,
+      "newestRecord": "2026-12-07T04:05:06+00:00",
+      "result": "parsed"
+    },
+    {
+      "id": "prachatai-rss",
+      "state": "permission-hold",
+      "probeUrl": "https://prachatai.com/rss.xml",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 10,
+      "newestRecord": "2026-12-07T01:48:56+00:00",
+      "result": "parsed"
+    },
+    {
+      "id": "isra-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.isranews.org/index.php?format=feed&type=rss",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 0,
+      "newestRecord": null,
+      "result": "parsed"
+    },
+    {
+      "id": "bangkokpost-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.bangkokpost.com/rss/data/topstories.xml",
+      "http": 200,
+      "contentType": "application/xml",
+      "records": 10,
+      "newestRecord": "2026-12-07T06:35:00+07:00",
+      "result": "parsed"
+    },
+    {
+      "id": "prachachat-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.prachachat.net/feed",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 30,
+      "newestRecord": "2026-12-07T03:48:14+00:00",
+      "result": "parsed"
+    },
+    {
+      "id": "pptv-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.pptvhd36.com/rss/news",
+      "http": 404,
+      "result": "http-error"
+    },
+    {
+      "id": "dailynews-rss",
+      "state": "private-probe",
+      "probeUrl": "https://www.dailynews.co.th/feed/",
+      "http": 200,
+      "contentType": "application/rss+xml",
+      "records": 0,
+      "newestRecord": null,
+      "result": "parsed"
+    }
+  ]
+}

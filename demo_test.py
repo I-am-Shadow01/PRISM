@@ -19,7 +19,7 @@ import serve
 
 prism.DATA = (prism.ROOT / "data-demo").resolve()
 os.environ["PRISM_SOURCES"] = str(prism.ROOT / "sources.demo.json")
-BASE = "http://127.0.0.1:8772"
+BASE = "http://127.0.0.1:8777"
 UA = "PRISM-demo-test/0.1 (https://github.com/I-am-Shadow01/PRISM)"
 
 
@@ -74,17 +74,27 @@ def write_outage_snapshot():
     return original
 
 
+def choose_navigation(page, selector):
+    menu = page.locator("#menu-toggle")
+    if menu.is_visible() and menu.get_attribute("aria-expanded") == "false":
+        menu.click()
+    page.locator(selector).click()
+
+
 def main():
+    global BASE
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-ingest", action="store_true")
+    parser.add_argument("--port", type=int, default=8777)
     args = parser.parse_args()
+    BASE = f"http://127.0.0.1:{args.port}"
     out = prism.DATA / "evidence"
     out.mkdir(parents=True, exist_ok=True)
     if not args.skip_ingest:
         for command in ("ingest", "build"):
             subprocess.run([sys.executable, "prism.py", command, "--demo"], cwd=prism.ROOT, check=True,
                            stdout=subprocess.DEVNULL)
-    server = subprocess.Popen([sys.executable, "serve.py", "--demo", "--port", "8772"],
+    server = subprocess.Popen([sys.executable, "serve.py", "--demo", "--port", str(args.port)],
                               cwd=prism.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(80):
@@ -102,25 +112,31 @@ def main():
         assert feed["total"] > 0
         assert all(s.get("releaseCleared") for s in feed["sourceStatus"]), "demo must expose only cleared sources"
         assert all(s.get("license") for s in feed["sourceStatus"]), "every demo source needs a licence label"
-        assert len(feed["sourceStatus"]) == 8, "demo should expose all eight release-cleared sources"
-        assert {"tmd-open-seismic", "tmd-open-forecast7-region",
-                "usgs-earthquake", "emsc-earthquake"} <= {s["id"] for s in feed["sourceStatus"]}
+        approved = prism.demo_approved_ids()
+        assert {s["id"] for s in feed["sourceStatus"]} == approved
+        assert len(feed["sourceStatus"]) == len(approved)
+        for item in feed["events"]:
+            claim = item["evidence"]
+            assert claim["anchorArticleId"] == item["sources"][0]["id"]
+            assert item["title"] == item["sources"][0]["title"]
+            if item["sources"][0]["evidenceRole"] == "discovery":
+                assert claim["status"] == "unconfirmed" and not claim["records"]
         assert all(isinstance(s.get("successRate"), (int, float)) for s in feed["sourceStatus"])
         assert sum(e["costSeconds"] for e in feed["brief"]) <= 180
         assert all(e["fresh"] and e["tier"] != "C" for e in feed["brief"])
-        assert not any(s["sourceId"] in {"tmd-open-seismic", "emsc-earthquake"}
-                       for e in feed["brief"] for s in e["sources"]), "tier-capped seismic must not enter the brief"
+        assert not any(e["tier"] == "A" and all(s.get("tierCap") == "B" for s in e["sources"])
+                       for e in feed["events"]), "context-only groups must not become tier A"
         health = http_json("/api/health")
-        assert health["sources"] == 8
-        # Core sources must connect; EMSC is a supplementary corroborator upstream that
-        # intermittently returns 502, and degrades to an honest "unavailable" row.
+        assert health["sources"] == len(approved)
+        # Supplementary feeds such as EMSC and Blognone may fail upstream; their
+        # source status must degrade honestly without becoming a core dependency.
         core = {"wiki-th-timeline", "wiki-en-thailand", "tmd-open-warning",
                 "tmd-open-daily", "tmd-open-seismic", "tmd-open-forecast7-region",
                 "usgs-earthquake"}
         failed = {s["id"] for s in feed["sourceStatus"]
                   if s["id"] in core and s["freshness"] == "unavailable"}
         assert not failed, f"core sources unavailable: {sorted(failed)}"
-        assert health["sourcesOk"] >= 7
+        assert health["sourcesOk"] >= len(core)
         assert isinstance(health["sourceSuccessRate"], (int, float))
         articles = [s for e in feed["events"] for s in e["sources"]]
         assert all(prism.safe_url(s["url"]) for s in articles), "all source links must be http(s)"
@@ -147,27 +163,34 @@ def main():
             timings["firstCardMs"] = round((time.perf_counter() - start) * 1000)
 
             start = time.perf_counter()
-            page.locator("[data-min='3']").click()
-            expect(page.locator("#reading-cost")).to_have_text(re.compile(r"ประมาณ 3 นาที"), timeout=5000)
+            choose_navigation(page, "[data-min='3']")
+            expect(page.locator("[data-min='3']")).to_have_attribute("aria-pressed", "true")
+            expect(page.locator(".event")).to_have_count(len(feed["brief"]), timeout=5000)
             timings["switchTo3MinMs"] = round((time.perf_counter() - start) * 1000)
 
             # Open the first Wikipedia-backed card and follow its provenance.
-            wiki_card = page.locator(".event", has=page.locator(".citations")).first
+            wiki_rows = page.locator("details.evidence li:has(a[href*='wikipedia.org/']):has(.citations)")
+            if not wiki_rows.count():
+                choose_navigation(page, "[data-tier='all']")
+            wiki_row = wiki_rows.first
+            wiki_card = page.locator(".event", has=wiki_row).first
             start = time.perf_counter()
             wiki_card.locator("details.evidence summary").click()
-            expect(wiki_card.locator(".citations a").first).to_be_visible(timeout=5000)
+            expect(wiki_row.locator(".citations a").first).to_be_visible(timeout=5000)
             timings["openProvenanceMs"] = round((time.perf_counter() - start) * 1000)
-            licence = wiki_card.locator(".licence").inner_text()
+            licence = wiki_row.locator(".licence").inner_text()
             assert "CC BY-SA 4.0" in licence
-            cite_href = wiki_card.locator(".citations a").first.get_attribute("href")
+            cite_href = wiki_row.locator(".citations a").first.get_attribute("href")
             assert cite_href.startswith("http")
-            assert wiki_card.locator(".citations a").first.get_attribute("target") == "_blank"
+            assert wiki_row.locator(".citations a").first.get_attribute("target") == "_blank"
+            item = next(e for e in feed["events"] if "event-" + e["id"] == wiki_card.get_attribute("id"))
+            assert item["evidence"]["noteTh"] in wiki_card.locator("details.evidence p.quiet").first.inner_text()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             assert not errors, errors
             page.screenshot(path=str(out / "demo-mobile-provenance.png"), full_page=False)
 
             # A grouped event must expose its multiple reports, not just a count.
-            page.locator("[data-tier='all']").click()
+            choose_navigation(page, "[data-tier='all']")
             grouped = page.locator("#event-" + multi[0]["id"])
             grouped.locator("details.evidence > summary").click()
             assert grouped.locator("details.evidence ol > li").count() == len(multi[0]["sources"])
@@ -177,7 +200,7 @@ def main():
             slow = browser.new_page(viewport={"width": 390, "height": 844})
             slow.route("**/api/feed?*", lambda route: (time.sleep(2), route.continue_()))
             slow.goto(BASE + "/", wait_until="commit")
-            expect(slow.locator("#fresh")).to_have_text("กำลังโหลดข้อมูล...")
+            expect(slow.locator("#fresh")).to_contain_text("กำลังโหลดข้อมูล")
             slow.locator(".event").first.wait_for(timeout=10000)
             slow.close()
 
