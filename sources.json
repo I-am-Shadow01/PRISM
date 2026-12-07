@@ -1,5 +1,27 @@
 [
   {
+    "id": "thairath",
+    "publisher": "ไทยรัฐ",
+    "type": "media",
+    "url": "https://www.thairath.co.th/rss/news",
+    "usage": "Private title/date/original-link discovery only. Do not export, summarize or treat as corroboration. Publisher RSS display conditions are not blanket reuse rights.",
+    "method": "RSS",
+    "researchOnly": true,
+    "parserVersion": 1
+  },
+  {
+    "id": "blognone-headlines",
+    "publisher": "Blognone",
+    "type": "media",
+    "method": "BLOGNONE-RSS",
+    "url": "https://www.blognone.com/atom.xml",
+    "usage": "Discovery-only original headlines, author, link and CC BY attribution. No body or images.",
+    "releaseCleared": true,
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "parserVersion": 1
+  },
+  {
     "id": "matichon",
     "publisher": "มติชน",
     "type": "media",
