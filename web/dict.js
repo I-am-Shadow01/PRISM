@@ -1,5 +1,6 @@
 window.PRISM_DICT = {
   "th": {
+    'card.reportCoverage': "{n} รายงานที่จัดกลุ่ม · {p} ผู้เผยแพร่ (ไม่ใช่หลักฐานยืนยันอิสระ)",
     "skip": "ข้ามไปยังเนื้อหา",
     "mast.kicker": "ฉบับอ่านสั้น",
     "mast.tagline": "ข่าวไทยที่คัดแล้ว อ่านจบตามเวลาที่มี",
@@ -186,6 +187,7 @@ window.PRISM_DICT = {
     "age.day": " · ใหม่กว่า {n} วัน"
   },
   "en": {
+    'card.reportCoverage': "{n} grouped reports · {p} publishers (not independent confirmation)",
     "skip": "Skip to content",
     "mast.kicker": "Short edition",
     "mast.tagline": "Thai news, edited to the time you have",

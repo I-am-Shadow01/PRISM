@@ -135,5 +135,17 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://www.seismicportal.eu/terms.html",
     "parserVersion": 1
+  },
+  {
+    "id": "gfz-earthquake",
+    "publisher": "GFZ / GEOFON",
+    "type": "research",
+    "method": "GFZ-EARTHQUAKE",
+    "url": "https://geofon.gfz.de/fdsnws/event/1/query",
+    "usage": "CC BY 4.0 GFZ Helmholtz Centre for Geosciences, GEOFON program with data from GEVN partner networks; attributed event parameters only. One 7-day reduced region query capped at 60, every 30 minutes. Shared networks do not demonstrate independent confirmation.",
+    "releaseCleared": true,
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://geofon.gfz.de/eqinfo/faq/",
+    "parserVersion": 1
   }
 ]

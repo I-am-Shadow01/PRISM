@@ -5,7 +5,7 @@ import datetime as dt
 import numpy as np
 from prism import DATA, PROTOTYPES, grams, cosine, alert_key, reference_key, capped_tier
 from semantic import Encoder, REV
-from source_evidence import attach as attach_evidence
+from source_evidence import (attach as attach_evidence, CONTEXT_IDS, QUAKE_IDS, quake_observation, same_quake)
 
 MODEL = "multilingual-e5-small-q8:" + REV
 NOISE_MARGIN = .035
@@ -158,12 +158,21 @@ def build(articles):
         if not a["published"] or not b["published"]:
             return a["title"]==b["title"]
         return abs((timestamps[i]-timestamps[j]).total_seconds())<=172800
+    observations = [quake_observation(row) for row in rows]
+    def merge_compatible(i, j):
+        a, b = rows[i], rows[j]
+        if a.get("sourceId") in QUAKE_IDS or b.get("sourceId") in QUAKE_IDS:
+            return same_quake(observations[i], observations[j])
+        if a.get("sourceId") in CONTEXT_IDS or b.get("sourceId") in CONTEXT_IDS:
+            return a["id"] == b["id"]
+        return compatible(i, j)
+
     groups=[]
     for i in range(len(rows)):
         matches=[]
         for g,indices in enumerate(groups):
-            if not all(compatible(i,j) for j in indices): continue
-            if all((rows[i].get("alert") or semantic[i,j]>=MERGE_THRESHOLD or cosine(lexical[i],lexical[j])>=.72) for j in indices):
+            if not all(merge_compatible(i,j) for j in indices): continue
+            if all((rows[i].get("alert") or observations[i] is not None or semantic[i,j]>=MERGE_THRESHOLD or cosine(lexical[i],lexical[j])>=.72) for j in indices):
                 matches.append((min(float(semantic[i,j]) for j in indices),g))
         if matches: groups[max(matches)[1]].append(i)
         else: groups.append([i])
