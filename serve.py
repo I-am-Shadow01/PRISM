@@ -7,6 +7,7 @@ import json
 import os
 from urllib.parse import urlsplit,parse_qs
 import prism
+import factcheck_core
 from source_evidence import public_snapshot_valid
 import datetime as dt
 import threading
@@ -113,6 +114,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
     def do_GET(self):
         p=urlsplit(self.path)
+        if p.path=="/api/status":
+            if not self.private_tools_enabled():
+                self.send_json({"live": False, "compare": False})
+                return
+            self.send_json(factcheck_core.status_payload())
+            return
         if p.path in ("/api/events","/api/brief","/api/feed","/api/health"):
             try:
                 f=prism.DATA/"events.json"
@@ -141,6 +148,25 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(data)
         else:
             super().do_GET()
+    def private_tools_enabled(self):
+        return (self.approved_source_ids is None
+                and self.server.server_address[0] in ("127.0.0.1", "::1")
+                and os.environ.get("PRISM_ENABLE_LIVE_FACTCHECK") == "1")
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        if path not in ("/api/check", "/api/compare"):
+            self.send_json({"error": "Not found"}, 404)
+            return
+        if not self.private_tools_enabled():
+            self.send_json({"error": "Private AI tools are disabled"}, 403)
+            return
+        port = self.server.server_address[1]
+        status, result = factcheck_core.handle_post(
+            path, self.headers, self.rfile, (f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}")
+        )
+        self.send_json(result, status)
+
     def end_headers(self):
         self.send_header("Content-Security-Policy","default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         super().end_headers()
