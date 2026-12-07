@@ -60,7 +60,7 @@ def fetch(source, api):
                         "url": event_url, "published": published, "publisher": source["publisher"],
                         "sourceId": source["id"], "sourceType": source["type"], "license": source["license"],
                         "licenseUrl": source["licenseUrl"], "latitude": latitude, "longitude": longitude,
-                        "depthKm": dep, "magnitude": magnitude, "magnitudeType": api.magnitude_type(kind),
+                        "depthKm": dep, "origin": place, "magnitude": magnitude, "magnitudeType": api.magnitude_type(kind),
                         "originAgency": GROUP if not author.strip() or author.strip().lower() in {"gfz", "geofon"} else api.agency_code(author),
                         "tierCap": "B", "freshWindowHours": 72})
             seen.add(ident)

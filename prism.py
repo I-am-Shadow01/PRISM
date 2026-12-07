@@ -305,14 +305,15 @@ def fetch_tmd_open(source):
                     continue
                 effective=parse_date(row.get("EffectStartDate") or "")
                 expires=parse_date(row.get("EffectEndDate") or "")
-                published=parse_date(row.get("AnnounceDate") or "") or effective or built
+                announced=parse_date(row.get("AnnounceDate") or "")
+                published=announced or effective or built
                 web=clean(row.get("WebUrlThai") or "")
                 url=canonical(web) if safe_url(web) else source["url"]
                 issue=clean(row.get("IssueNo") or "")
                 identity=web or "|".join((issue,title,published or ""))
                 alert={"state":"unknown","status":"Actual","messageType":"Alert","sender":"TMD",
                        "identifier":issue or hashlib.sha256(identity.encode()).hexdigest()[:20],
-                       "sent":published,"effective":effective,"expires":expires,
+                       "sent":published,"announcedAt":announced,"effective":effective,"expires":expires,
                        "headline":title,"areas":[],"checked":checked,
                        "provider":"data.tmd.go.th"}
                 if effective and expires:
@@ -628,7 +629,7 @@ def fetch_usgs(source):
                              "freshWindowHours":72,"publisher":source["publisher"],
                              "sourceId":source["id"],"sourceType":source["type"],
                              "license":source.get("license"),"licenseUrl":source.get("licenseUrl"),
-                             "magnitude":magnitude,"origin":place,
+                             "magnitude":magnitude,"origin":place,"depthKm":number(depth,-20,800),
                              "latitude":number(coords[1],-90,90) if len(coords)>1 else None,
                              "longitude":number(coords[0],-180,180) if coords else None,
                              "magnitudeType":magnitude_type(props.get("magType")),

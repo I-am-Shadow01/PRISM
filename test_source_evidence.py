@@ -119,6 +119,33 @@ class EvidenceTests(unittest.TestCase):
         got = attach([event(tmd), event(usgs), event(emsc)])[0]["evidence"]
         self.assertEqual(got["status"], "estimates-differ")
 
+    def test_comparison_exposes_real_values_without_merging_scales(self):
+        tmd, usgs, emsc = obs_set()
+        tmd.update(depthKm=0, origin="Myanmar")
+        usgs.update(depthKm=10)
+        emsc.update(depthKm=float("nan"), magnitudeType="mb", magnitude=5)
+        got = attach([event(tmd, usgs, emsc)])[0]["evidence"]
+        self.assertEqual(got["comparison"], {
+            "depthRangeKm": [0, 10], "magnitudeByScale": [
+                {"scale": "ml", "minimum": 3.3, "maximum": 3.4, "count": 2},
+            ], "scalesNotComparable": True, "sharedUpstream": ["us"],
+        })
+        actual = {r["articleId"]: r for r in got["records"]}
+        self.assertEqual(actual["t"]["observedAt"], STAMP)
+        self.assertEqual(actual["t"]["region"], "Myanmar")
+        self.assertIsNone(actual["e"]["depthKm"])
+        self.assertFalse(actual["t"]["recordUrlExact"])
+        self.assertTrue(actual["u"]["recordUrlExact"])
+        self.assertFalse(got["independentConfirmation"])
+
+    def test_warning_timeline_does_not_promote_fallback_timestamp(self):
+        got = attach([event(warning(announcedAt=None, effective=STAMP,
+                                    expires="2026-12-08T10:00:00+07:00"))])[0]["evidence"]
+        record = got["records"][0]
+        self.assertIsNone(record["announcedAt"])
+        self.assertEqual(record["effectiveAt"], STAMP)
+        self.assertEqual(record["expiresAt"], "2026-12-08T10:00:00+07:00")
+
     def test_near_date_is_not_sufficient(self):
         a, b, c = obs_set()
         b["latitude"] = 18.2

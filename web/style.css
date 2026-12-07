@@ -856,3 +856,26 @@ body.has-ticker .colophon { padding-bottom: 3.6rem; }
   outline: 2px solid var(--accent, currentColor);
   outline-offset: 4px;
 }
+
+/* Evidence cards keep comparable fields together at phone widths. */
+.event-dossier { margin: 0 0 1rem; padding: .9rem; border: 1px solid currentColor;
+  border-color: var(--rule, #9b8d80); border-radius: .75rem; overflow-wrap: anywhere; }
+.event-dossier h4 { margin: 0 0 .55rem; font-size: 1.06rem; }
+.event-dossier p { margin: .55rem 0; }
+.dossier-points, .dossier-timeline { padding-inline-start: 1.25rem; margin: .5rem 0; }
+.dossier-records { list-style: none; margin: .6rem 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .55rem; }
+.dossier-records li { min-width: 0; padding: .55rem .7rem; border: 1px solid var(--rule, #9b8d80);
+  border-radius: .5rem; }
+.dossier-records dl { display: grid; grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .5rem; row-gap: .2rem; margin: .35rem 0; }
+.dossier-records dd { margin: 0; }
+.event-dossier a { text-decoration: underline; text-underline-offset: .15em; }
+
+.reviewed-story { width: min(100% - 2rem, 45rem); margin: 1.5rem auto 3rem; line-height: 1.65; }
+.reviewed-story nav { margin-bottom: 1.5rem; }
+.reviewed-story h1 { font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.32; margin: .4em 0; }
+.reviewed-story h2 { font-size: 1.25rem; margin: 0 0 .45rem; }
+.reviewed-story dd { margin: .2em 0 1em; }
+.reviewed-story li + li { margin-top: .5rem; }
+.reviewed-entry { margin: .7rem 0 1rem; font-size: .9rem; }
