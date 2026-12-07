@@ -20,6 +20,9 @@
   function renderEvent(e, compare) {
     const box = el('article', undefined, 'snapshot-event');
     box.append(el('h3', e.title || 'ไม่มีหัวเรื่อง'));
+    const dossier = compare && window.PrismEventEvidence?.render(e, "th");
+    if (dossier) box.append(dossier);
+    else if (compare) box.append(el('p', 'ยังไม่มีข้อมูลต้นทางที่เทียบข้อเท็จจริงรายจุดได้ ลิงก์ด้านล่างเป็นเบาะแส ไม่ใช่ผลตรวจ', 'quiet'));
     const note = e.evidence?.noteTh || e.uncertainty;
     if (note) box.append(el('p', note, 'quiet'));
     const origins = Number(e.evidence?.reportedOriginGroups);
@@ -68,7 +71,7 @@
       out.append(heading);
       const stamp = new Date(data.updated || NaN);
       if (!Number.isNaN(stamp.getTime())) out.append(el('p', 'ข้อมูล ณ ' + new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(stamp) + ' (เวลาไทย)', 'quiet'));
-      out.append(el('p', hits.length ? (compare ? 'ดูว่าพาดหัวและต้นทางในแต่ละกลุ่มเล่าต่างกันตรงไหน ระบบไม่สรุปว่าแต่ละสำนักเห็นด้วยกัน' : 'ผลค้นเป็นเพียงจุดเริ่มต้นให้เปิดต้นทาง ไม่ยืนยันหรือปฏิเสธข้อความที่กรอก') : 'การไม่พบใน PRISM ไม่ได้แปลว่าข่าวนี้ไม่จริง ลองใช้คำที่จำเพาะขึ้น เช่น สถานที่ คน หรือหน่วยงาน', 'notice'));
+      out.append(el('p', hits.length ? (compare ? 'เทียบข้อมูลโดยตรงเมื่อมีบันทึกต้นทาง ข่าวที่ยังไม่มีหลักฐานพอจะแสดงเป็นเบาะแสเท่านั้น' : 'ผลค้นเป็นเพียงจุดเริ่มต้นให้เปิดต้นทาง ไม่ยืนยันหรือปฏิเสธข้อความที่กรอก') : 'การไม่พบใน PRISM ไม่ได้แปลว่าข่าวนี้ไม่จริง ลองใช้คำที่จำเพาะขึ้น เช่น สถานที่ คน หรือหน่วยงาน', 'notice'));
       out.append(...hits.map(e => renderEvent(e, compare)));
       panel.replaceChildren(out); panel.hidden = false;
       busy(false); status(hits.length ? 'ค้นข้อมูลเสร็จแล้ว' : 'ยังไม่พบข้อมูลที่ตรงกัน');

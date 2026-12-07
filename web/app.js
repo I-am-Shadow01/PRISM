@@ -154,7 +154,7 @@ function evidenceInfo(event) {
   const state = evidence.status || 'unconfirmed';
   const scope = evidence.scope || 'headline';
   const key = { 'context-only': 'forecast', 'multiple-reports': 'multi', observation: 'observation',
-    'primary-record': 'primary' }[state] || 'headline';
+    'primary-record': 'primary', 'estimates-differ': 'multi' }[state] || 'headline';
   return {
     state,
     scope,
@@ -639,10 +639,14 @@ function storyCard(event, index, cumulative) {
   /* Everything else lives behind one honest disclosure. */
   const more = el('details', undefined, 'story-more evidence');
   more.open = Boolean(STATE.revealed[event.id]);
-  const summary = el('summary', t('card.evidence'));
+  const dossier = window.PrismEventEvidence?.render(event, window.PRISM_I18N.lang);
+  const summary = el('summary', dossier
+    ? (window.PRISM_I18N.lang === 'th' ? 'เทียบข้อมูลและดูที่มา' : 'Compare reports and evidence')
+    : t('card.evidence'));
   more.append(summary);
   more.addEventListener('toggle', () => { STATE.revealed[event.id] = more.open; });
   const detail = el('div', undefined, 'story-detail');
+  if (dossier) detail.append(dossier);
   detail.append(el('p', t('card.reason', { r: event.reason }), 'reason'));
   const scopeNote = el('p', undefined, 'scope-note');
   scopeNote.append(el('strong', t('card.scopeLabel')));

@@ -119,6 +119,10 @@ def agency_code(value):
     return code if AGENCY_ID.fullmatch(code) else None
 
 
+def _valid_date(value):
+    return value if timestamp(value) is not None else None
+
+
 def _warning(row):
     # An exact TMD issue establishes issuance, not that forecast effects occurred.
     alert = row.get("alert") or {}
@@ -136,6 +140,9 @@ def _warning(row):
     return {
         "articleId": row["id"], "sourceId": row["sourceId"], "publisher": row.get("publisher"),
         "role": "primary", "recordId": alert["identifier"], "url": url,
+        "announcedAt": _valid_date(alert.get("announcedAt", alert.get("sent"))),
+        "effectiveAt": _valid_date(alert.get("effective")),
+        "expiresAt": _valid_date(alert.get("expires")),
         "recordUrlExact": (host in {"www.tmd.go.th", "tmd.go.th"}
                            and bool(re.fullmatch(r"/warning-and-events/warning-storm/[^/]+/?", path))),
     }
@@ -157,6 +164,10 @@ def _observation(row):
     return (reported, latitude, longitude, {
         "articleId": row["id"], "sourceId": identity, "publisher": row.get("publisher"),
         "role": "observation", "url": url, "magnitude": magnitude, "magnitudeType": kind,
+        "depthKm": number(row.get("depthKm"), -20, 800),
+        "latitude": latitude, "longitude": longitude,
+        "region": row["origin"][:120] if isinstance(row.get("origin"), str) else None,
+        "recordUrlExact": identity != "tmd-open-seismic",
         "originAgency": agency_code(row.get("originAgency")),
         "publisherGroup": publisher_group, "observedAt": row["published"],
     })
@@ -238,6 +249,30 @@ def _status_for_quakes(anchor, observations, times):
     return "multiple-reports", records, False
 
 
+def _quake_comparison(records):
+    """Compare reported fields, without selecting a winning estimate."""
+    groups = {}
+    for r in records:
+        if r["magnitudeType"] is not None:
+            groups.setdefault(r["magnitudeType"], []).append(r)
+    depths = [r["depthKm"] for r in records if r["depthKm"] is not None]
+    return {
+        "depthRangeKm": [min(depths), max(depths)] if len(depths) >= 2 else None,
+        "magnitudeByScale": [
+            {"scale": scale, "minimum": min(r["magnitude"] for r in group),
+             "maximum": max(r["magnitude"] for r in group), "count": len(group)}
+            for scale, group in sorted(groups.items()) if len(group) >= 2
+        ],
+        "scalesNotComparable": len(records) > 1 and (
+            len(groups) != 1 or any(r["magnitudeType"] is None for r in records)
+        ),
+        "sharedUpstream": sorted(
+            a for a, n in Counter(r["originAgency"] for r in records
+                                  if r["originAgency"]).items() if n > 1
+        ),
+    }
+
+
 def attach(events):
     """Annotate selected claims and sources without making new requests.
 
@@ -295,6 +330,8 @@ def attach(events):
             "reportedOriginGroups": len({_shared_key(r) for r in records if r["role"] == "observation"}),
             "independentConfirmation": False,
         }
+        if scope == "earthquake-observation":
+            event["evidence"]["comparison"] = _quake_comparison(records)
         if ambiguous:
             event["evidence"]["ambiguousMatch"] = True
     return events

@@ -1,0 +1,135 @@
+"use strict";
+(function () {
+  const explanation = "https://www.usgs.gov/faqs/why-do-usgs-earthquake-magnitudes-differ-those-published-other-agencies";
+  const languages = {
+    th: {
+      quake: "เทียบข้อมูลจากต้นทาง", warning: "ลำดับเวลาของประกาศ",
+      same: "รายงานระบุขนาดเท่ากัน", different: "รายงานระบุขนาดต่างกัน",
+      depths: "รายงานระบุความลึกต่างกัน", type: "มาตรา", unknown: "ไม่ระบุมาตรา", size: "ขนาด", depth: "ความลึก",
+      coordinates: "พิกัดศูนย์กลาง", time: "เวลาเกิด (เวลาไทย)", km: "กม.",
+      exact: "เปิดบันทึกเหตุการณ์", feed: "เปิดชุดข้อมูลต้นทาง", upstream: "ต้นทางที่รายงานระบุ",
+      matching: "จับคู่จากเวลาและพิกัด ไม่ได้แปลว่าแหล่งข้อมูลตรวจวัดแยกกัน",
+      unclear: "มีหลายเหตุใกล้กันจนจับคู่ไม่ได้อย่างมั่นใจ จึงไม่รวมรายงาน",
+      single: "พบรายงานการตรวจวัดเดียวในข้อมูลชุดนี้ จึงยังเทียบข้ามแหล่งไม่ได้",
+      incomparable: "บางรายงานใช้คนละมาตราหรือไม่ระบุมาตรา จึงไม่ฟันธงจากตัวเลขเหล่านั้น",
+      shared: "บางรายงานอ้างต้นทางเดียวกัน", limit: "ข้อมูลนี้บอกตำแหน่งและขนาดที่รายงาน ไม่ได้บอกสาเหตุหรือยืนยันความเสียหาย",
+      why: "ทำไมตัวเลขจึงต่างกัน? อ่านคำอธิบายจาก USGS",
+      warningURL: "เปิดประกาศกรมอุตุฯ", issued: "ออกประกาศ", starts: "เริ่มมีผลตามประกาศ", ends: "สิ้นสุดตามประกาศ",
+      warningLimit: "ยืนยันได้ว่าออกประกาศ ไม่ใช่หลักฐานว่าเกิดผลกระทบตามที่เตือน",
+      noDates: "ชุดข้อมูลนี้ไม่ระบุวันเวลาของประกาศที่ใช้ทำไทม์ไลน์ได้", timezone: "เวลาไทย",
+    },
+    en: {
+      quake: "Compare source records", warning: "Warning timeline",
+      same: "Reports give the same magnitude", different: "Reports give different magnitudes",
+      depths: "Reports give different depths", type: "scale", unknown: "scale not supplied", size: "Magnitude", depth: "Depth",
+      coordinates: "Epicentre coordinates", time: "Origin time (Thailand)", km: "km",
+      exact: "Open event record", feed: "Open original dataset", upstream: "Named upstream contributor",
+      matching: "Matched using event time and coordinates. The reports may share measurement data.",
+      unclear: "Several events are too close to match confidently; reports were not combined.",
+      single: "Only one observation is available in this snapshot; there is nothing to compare yet.",
+      incomparable: "Some scales differ or are missing. Those magnitudes are not compared directly.",
+      shared: "Some reports name the same contributor", limit: "These records give reported location and magnitude, not the cause or observed damage.",
+      why: "Why do estimates differ? Read the USGS explanation",
+      warningURL: "Open the TMD warning", issued: "Issued", starts: "Effective from", ends: "Effective until",
+      warningLimit: "This establishes that a warning was issued, not that its predicted impacts occurred.",
+      noDates: "No usable timeline dates are supplied for this warning.", timezone: "Thailand time",
+    },
+  };
+  function el(tag, text, cls) {
+    const out = document.createElement(tag);
+    if (text != null) out.textContent = text;
+    if (cls) out.className = cls;
+    return out;
+  }
+  function link(url, label) {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:" || u.username || u.password) return null;
+      const a = el("a", label);
+      a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+      return a;
+    } catch { return null; }
+  }
+  function render(event, lang = "th") {
+    // Editorial check applies only to the exact original article, not a similar headline.
+    if (event.sources?.some(s => s.sourceId === "blognone-headlines" && s.url === "https://www.blognone.com/node/152335")) {
+      const thai = lang !== "en";
+      const panel = el("section", null, "event-dossier");
+      const a = el("a", thai ? "อ่านหลักฐานและไทม์ไลน์" : "Read the sourced timeline (Thai)");
+      a.href = "evidence-meta-australia.html";
+      panel.append(el("h4", thai ? "เช็กกับต้นทางแล้ว • กรณีศึกษา" : "Checked against sources · case study"),
+        el("p", thai
+          ? "1,536,000 คือบัญชีที่ Meta รายงานว่าถูกจำกัดการเข้าถึง ไม่ใช่จำนวนเด็ก ส่วนคำอธิบายจากหน่วยงานรัฐยืนยันขอบเขตกฎ ไม่ใช่ยอดนี้"
+          : "Meta reported restricting 1,536,000 accounts, not 1,536,000 children. The regulator’s material explains the rules, not that total."),
+        a);
+      return panel;
+    }
+    const evidence = event.evidence;
+    if (!evidence || !Array.isArray(evidence.records) || !evidence.records.length) return null;
+    const tr = languages[lang] || languages.th;
+    const date = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", {
+      year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hourCycle: "h23", timeZone: "Asia/Bangkok", calendar: "gregory"
+    });
+    const stamp = (value) => typeof value === "string" && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : "";
+    const num = (value) => Number.isFinite(value) ? String(value) : "";
+    const box = el("section", null, "event-dossier");
+    if (evidence.scope === "warning-issued") {
+      const record = evidence.records[0];
+      // A pre-upgrade snapshot lacks these fields entirely.
+      if (!Object.hasOwn(record, "announcedAt")) return null;
+      box.append(el("h4", tr.warning), el("p", tr.warningLimit, "quiet"));
+      const time = el("ol", null, "dossier-timeline");
+      for (const [label, field] of [[tr.issued, "announcedAt"], [tr.starts, "effectiveAt"], [tr.ends, "expiresAt"]]) {
+        const text = stamp(record[field]);
+        if (!text) continue;
+        const item = el("li");
+        const when = el("time", text + " (" + tr.timezone + ")");
+        when.dateTime = record[field];
+        item.append(el("strong", label + " "), when);
+        time.append(item);
+      }
+      if (time.childElementCount) box.append(time);
+      else box.append(el("p", tr.noDates, "quiet"));
+      const a = link(record.url, record.recordUrlExact ? tr.warningURL : tr.feed);
+      if (a) box.append(a);
+      return box;
+    }
+    const compare = evidence.comparison;
+    if (evidence.scope !== "earthquake-observation" || !compare) return null;
+    box.append(el("h4", tr.quake));
+    const points = el("ul", null, "dossier-points");
+    for (const s of compare.magnitudeByScale || []) {
+      const same = s.minimum === s.maximum;
+      const values = num(s.minimum) + (same ? "" : "–" + num(s.maximum));
+      points.append(el("li", (same ? tr.same : tr.different) + " " + values + " (" + tr.type + " " + s.scale.toUpperCase() + ")"));
+    }
+    if (compare.depthRangeKm && compare.depthRangeKm[0] !== compare.depthRangeKm[1]) {
+      points.append(el("li", tr.depths + " " + compare.depthRangeKm.map(num).join("–") + " " + tr.km));
+    }
+    if (compare.scalesNotComparable) points.append(el("li", tr.incomparable));
+    if (compare.sharedUpstream?.length) points.append(el("li", tr.shared + ": " + compare.sharedUpstream.join(", ").toUpperCase()));
+    if (points.childElementCount) box.append(points);
+    box.append(el("p", evidence.ambiguousMatch ? tr.unclear : evidence.records.length > 1 ? tr.matching : tr.single, "quiet"));
+    const records = el("ul", null, "dossier-records");
+    for (const r of evidence.records) {
+      const li = el("li");
+      li.append(el("strong", r.publisher || r.sourceId));
+      const facts = el("dl");
+      const add = (name, value) => { if (value) facts.append(el("dt", name), el("dd", value)); };
+      add(tr.size, num(r.magnitude) + " (" + (r.magnitudeType ? r.magnitudeType.toUpperCase() : tr.unknown) + ")");
+      add(tr.time, stamp(r.observedAt));
+      add(tr.depth, Number.isFinite(r.depthKm) ? num(r.depthKm) + " " + tr.km : "");
+      add(tr.coordinates, Number.isFinite(r.latitude) && Number.isFinite(r.longitude)
+        ? num(r.latitude) + ", " + num(r.longitude) : "");
+      add(tr.upstream, r.originAgency?.toUpperCase());
+      li.append(facts);
+      const a = link(r.url, r.recordUrlExact ? tr.exact : tr.feed);
+      if (a) li.append(a);
+      records.append(li);
+    }
+    box.append(records, el("p", tr.limit, "quiet"), link(explanation, tr.why));
+    return box;
+  }
+  window.PrismEventEvidence = { render };
+}());
