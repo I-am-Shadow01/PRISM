@@ -1,12 +1,20 @@
 Self-hosted because serve.py sends Content-Security-Policy: default-src 'self',
-which blocks fonts.googleapis.com and fonts.gstatic.com.
+which blocks fonts.googleapis.com and fonts.gstatic.com. The site makes no
+third-party requests at all: every face below is a local file.
 
-These are the Google Fonts woff2 subsets, each published under the SIL Open Font
-License 1.1 (https://openfontlicense.org):
+All files are Noto Sans Thai / Noto Serif Thai (Thai subsets) and Noto Sans /
+Noto Serif (Latin subsets), taken from the Fontsource packages, each published
+under the SIL Open Font License 1.1 (https://openfontlicense.org).
 
-- noto-serif-thai-thai.woff2          Noto Serif Thai, Thai subset, variable weight
-- geist-latin.woff2                   Geist, Latin subset, variable weight
-- hedvig-letters-serif-latin.woff2    Hedvig Letters Serif, Latin subset, weight 400
+Thai text:
+- noto-sans-thai-thai-{400,500,600,700}-normal.woff2   Noto Sans Thai, weights 400–700
+- noto-serif-thai-thai-{400,500,600}-normal.woff2      Noto Serif Thai, weights 400–600
 
-Thai text uses Noto Serif Thai through the unicode-range in style.css; Latin text
-uses Geist (body) and Hedvig Letters Serif (headings and the wordmark).
+Latin text (numbers, publishers, the wordmark):
+- noto-sans-latin-{400,500,600,700}-normal.woff2       Noto Sans, weights 400–700
+- noto-serif-latin-{400,500,600}-normal.woff2          Noto Serif, weights 400–600
+
+Thai subsets also carry basic Latin, so the two families are paired through the
+unicode-range rules at the top of style.css: Thai codepoints resolve to the Thai
+files, Latin to the Latin files. Total payload is 196 KB; only the four faces
+used above the fold are preloaded.
