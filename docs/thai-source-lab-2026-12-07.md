@@ -28,7 +28,7 @@ inventory includes link-only and restricted sources deliberately not fetched.
 | Source | Product role / decision |
 | --- | --- |
 | [Blognone](https://www.blognone.com/contact) | Local demo candidate: original headlines only, author username, article link, CC BY 3.0. No body, photos, or wire copy. Tech discovery, never a truth vote. Feed named `atom.xml` actually returns RSS; some clients got 403. Never bypass the block. |
-| [Thai Rath](https://www.thairath.co.th/terms-condition) | Valid and fresh RSS; narrow reuse terms for the site's own RSS display. Hold until the intended PRISM display and transformations are separately cleared. |
+| [Thai Rath](https://www.thairath.co.th/terms-condition) | Valid and fresh RSS. Enabled in the private discovery registry as title/date/original-link only. Not included in the public demo or its evidence votes. |
 | [Thai PBS](https://www.thaipbs.or.th/org/terms-and-conditions/) / [Verify](https://www.thaipbs.or.th/verify/about) | Tested news RSS path 404; no blanket reuse. Link to a matching original report or to a fact-check about the precise claim. |
 | Prachatai, Matichon, Khaosod, Bangkok Post, Prachachat | RSS transport works; keep discovery-only pending public-use rights. [Matichon, Khaosod and Prachachat share a group](https://www.matichon.co.th/heading-news/news_5542273), which is recorded for discovery but does not decide whether a specific claim has independent evidence. |
 | [PRD](https://openapi-thainews.prd.go.th/) / [Thailand.go.th](https://thailand.go.th/public/index.php/terms) | Official API/RSS discovery only until transport and reuse gates both pass. A repost of a ministry's announcement isn't a second observation. |
