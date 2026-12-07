@@ -7,6 +7,7 @@ import json
 import os
 from urllib.parse import urlsplit,parse_qs
 import prism
+import factcheck_core
 from source_evidence import public_snapshot_valid
 import datetime as dt
 import threading
@@ -113,7 +114,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
     def do_GET(self):
         p=urlsplit(self.path)
-        if p.path in ("/api/events","/api/brief","/api/feed","/api/health"):
+        if p.path=="/api/status":
+            self.send_json(factcheck_core.status_payload(self.factcheck_off()))
+        elif p.path in ("/api/events","/api/brief","/api/feed","/api/health"):
             try:
                 f=prism.DATA/"events.json"
                 data=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"events":[],"sourceStatus":[],"updated":None}
@@ -141,6 +144,23 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(data)
         else:
             super().do_GET()
+    def factcheck_off(self):
+        """The --demo registry holds only release-cleared sources; the tools search news sites that are not cleared."""
+        if self.approved_source_ids is not None and os.environ.get("PRISM_FACTCHECK_IN_DEMO")!="1":
+            return "ปิดไว้ในโหมดเดโม เพราะเครื่องมือนี้ค้นเว็บข่าวที่ยังไม่ได้รับอนุญาตให้เผยแพร่ซ้ำ"
+        return None
+    def do_POST(self):
+        """Fact-check and outlet comparison. They call paid APIs with the server's keys, so only a loopback Host is accepted."""
+        p=urlsplit(self.path)
+        if p.path not in ("/api/check","/api/compare"):
+            self.send_json({"error":"Not found"},404)
+            return
+        if self.factcheck_off():
+            self.send_json({"error":self.factcheck_off()},403)
+            return
+        port=self.server.server_address[1]
+        status,obj=factcheck_core.handle_post(p.path,self.headers,self.rfile,(f"127.0.0.1:{port}",f"localhost:{port}"))
+        self.send_json(obj,status)
     def end_headers(self):
         self.send_header("Content-Security-Policy","default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         super().end_headers()
