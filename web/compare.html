@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRISM ? ???????????</title><meta name="description" content="???????????????????????????????????? ??????????????????????????????????????"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tools.css"><script src="prefs.js"></script><script src="static-config.js"></script><script src="dict.js" defer></script><script src="i18n.js" defer></script><script src="tools.js" defer></script><script src="event-evidence.js" defer></script><script src="tools-snapshot.js" defer></script><script src="compare.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRISM ? ???????????</title><meta name="description" content="???????????????????????????????????? ??????????????????????????????????????"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tools.css"><script src="prefs.js"></script><script src="static-config.js"></script><script src="dict.js" defer></script><script src="i18n.js" defer></script><script src="tools.js" defer></script><script src="event-evidence.js" defer></script><script src="tools-snapshot.js" defer></script><script src="evidence-history.js" defer></script><script src="compare.js" defer></script></head>
 <body>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
 <div class="app">
@@ -23,6 +23,11 @@
 <p id="evidence-tally" role="status">กำลังโหลดผลตรวจ…</p>
 <div id="evidence-cards"></div>
 </section>
+<details id="evidence-history" hidden>
+<summary>ย้อนหลัง: หลักฐานเปลี่ยนจากครั้งก่อนตรงไหน</summary>
+<p id="history-status" role="status"></p>
+<div id="history-cards"></div>
+</details>
 <p><a href="evidence-meta-australia.html">ดูตัวอย่าง: ตัวเลขของ Meta นับบัญชีหรือคน?</a></p>
 <form id="form" class="fc-form" novalidate>
 <label for="text" class="visually-hidden">หัวข้อหรือข่าวที่ต้องการเทียบ</label>

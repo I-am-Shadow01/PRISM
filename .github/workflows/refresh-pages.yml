@@ -50,6 +50,16 @@ jobs:
         run: python prism.py build --demo
       - name: Export the static site
         run: python export_static.py --out site
+      - name: Carry forward and update evidence history
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/gh-pages
+          previous=()
+          if git cat-file -e FETCH_HEAD:api/evidence-ledger.json; then
+            git show FETCH_HEAD:api/evidence-ledger.json > "$RUNNER_TEMP/prism-previous-ledger.json"
+            previous=(--previous "$RUNNER_TEMP/prism-previous-ledger.json")
+          fi
+          python evidence_ledger.py --snapshot site/api/events.json "${previous[@]}" --out site/api/evidence-ledger.json
       - name: Publish to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -89,6 +89,13 @@
         details.append(el("summary", event.title));
         const panel = window.PrismEventEvidence?.render(event, "th");
         if (panel) details.append(panel);
+        const source = finite(event.sources).find(s => s.originalCheck?.status === "source-compared");
+        const key = source ? "claim-" + source.id : "event-" + event.id;
+        if (isStatic && /^(?:event-|claim-)[a-z0-9-]{8,48}$/.test(key)) {
+          const historyLink = el("a", "ดูประวัติผลตรวจ");
+          historyLink.href = "compare.html?case=" + encodeURIComponent(key) + "#evidence-history";
+          details.append(historyLink);
+        }
         cards.append(details);
       }
     } catch {

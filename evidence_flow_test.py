@@ -11,7 +11,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 
-def run(base, require_original=False):
+def run(base, require_original=False, require_history=False):
     with urlopen(urljoin(base, "api/events.json"), timeout=15) as rsp:
         snapshot = json.load(rsp)
     events = snapshot["events"]
@@ -38,6 +38,16 @@ def run(base, require_original=False):
                 assert page.locator(".desk-card").count() >= 1
                 assert page.locator(".desk-card[open]").count() == 1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            if require_history:
+                link = page.locator(".desk-card[open] a[href*='case=']")
+                link.wait_for(timeout=12000)
+                href = link.get_attribute("href")
+                assert href and href.endswith("#evidence-history")
+                page.goto(urljoin(base, href), wait_until="domcontentloaded")
+                history = page.locator("#history-cards > details[open]")
+                history.locator(".event-dossier").wait_for(timeout=12000)
+                assert history.locator(".event-dossier a").count() >= 1
+                assert page.locator("#evidence-history").get_attribute("open") is not None
             page.locator("#text").fill("Meta")
             page.locator("#form").evaluate("(form) => form.requestSubmit()")
             page.locator("#snapshot-results").wait_for(timeout=15000)
@@ -73,10 +83,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
     parser.add_argument("--require-original", action="store_true")
+    parser.add_argument("--require-history", action="store_true")
     parser.add_argument("--site", default="site")
     args = parser.parse_args()
     if args.base:
-        run(args.base.rstrip("/") + "/", args.require_original)
+        run(args.base.rstrip("/") + "/", args.require_original, args.require_history)
     else:
         class Quiet(SimpleHTTPRequestHandler):
             def log_message(self, *_args):
@@ -84,7 +95,7 @@ if __name__ == "__main__":
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=args.site))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            run(f"http://127.0.0.1:{server.server_port}/", args.require_original)
+            run(f"http://127.0.0.1:{server.server_port}/", args.require_original, args.require_history)
         finally:
             server.shutdown()
             server.server_close()
