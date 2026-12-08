@@ -54,16 +54,53 @@
     else box.append(el('p', 'ไม่มีลิงก์ต้นทางให้เปิดในข้อมูลชุดนี้', 'quiet'));
     return box;
   }
+  let pending;
+  function getSnapshot() {
+    if (!pending) {
+      pending = fetch(isStatic ? "api/events.json" : "api/events").then(async response => {
+        if (!response.ok) throw Error("HTTP " + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data.events)) throw Error("invalid snapshot");
+        return data;
+      }).catch(error => { pending = null; throw error; });
+    }
+    return pending;
+  }
+  function hasCheck(event) {
+    return finite(event.sources).some(s => s.originalCheck?.status === "source-compared") ||
+      event.evidence?.status === "primary-record" ||
+      (event.evidence?.scope === "earthquake-observation" &&
+        event.evidence?.comparison && finite(event.evidence.records).length >= 2);
+  }
+  async function ready() {
+    const tally = $("#evidence-tally");
+    if (!tally) return;
+    try {
+      const data = await getSnapshot();
+      const events = data.events.filter(hasCheck);
+      // Unchecked stories are counted, including a failed lookup, not hidden from the denominator.
+      const unsupported = data.events.length - events.length;
+      tally.textContent = "พบหลักฐานให้ตรวจอย่างน้อยหนึ่งจุดใน " + events.length + "/" + data.events.length +
+        " เรื่อง · อีก " + unsupported + " เรื่องยังไม่มีผลตรวจแบบนี้ ไม่ได้แปลว่าข่าวไม่จริง";
+      const cards = $("#evidence-cards");
+      for (const event of events) {
+        const details = el("details", undefined, "desk-card snapshot-event");
+        details.open = cards.childElementCount === 0;
+        details.append(el("summary", event.title));
+        const panel = window.PrismEventEvidence?.render(event, "th");
+        if (panel) details.append(panel);
+        cards.append(details);
+      }
+    } catch {
+      tally.textContent = "โหลดผลตรวจรอบนี้ไม่ได้ ใช้ช่องค้นหาเพื่อลองโหลดอีกครั้ง";
+    }
+  }
   async function run(text, compare) {
     busy(true, 'กำลังค้นข้อมูลที่ PRISM เผยแพร่');
     const panel = $('#snapshot-results');
     panel.hidden = true;
     try {
-      const url = isStatic ? 'api/events.json' : 'api/events';
-      const response = await fetch(url);
-      if (!response.ok) throw Error('HTTP '+response.status);
-      const data = await response.json();
-      if (!Array.isArray(data.events)) throw Error('invalid snapshot');
+      const data = await getSnapshot();
       const hits = match(data.events, text);
       const out = el('div');
       const heading = el('h2', hits.length ? 'พบ ' + hits.length + ' เรื่องที่อาจเกี่ยวข้อง' : 'ไม่พบเรื่องที่ตรงในข้อมูลชุดนี้');
@@ -81,4 +118,5 @@
     }
   }
   window.PrismSnapshot = { run };
+  ready();
 }());

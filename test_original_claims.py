@@ -77,3 +77,21 @@ class OriginalClaimsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             o.parse_meta(rss(item()).replace(b"https://about.fb.com/news/</link>",
                                             b"https://example.net/</link>"))
+
+    def test_sqlite_confirms_a_version_date_not_authorship(self):
+        title = "ผู้สร้าง SQLite ระบุเวอร์ชัน 3.54.1 เป็นเวอร์ชันสุดท้ายที่เขียนด้วยมนุษย์"
+        row = news(headline=title)
+        page = b"""<title>SQLite Release 3.54.1 On 2026-10-16</title>
+<h2>SQLite Release 3.54.1 On 2026-10-16</h2>
+<p>Prior changes from version 3.54.0 (2026-10-09)</p>"""
+        url = "https://www.sqlite.org/releaselog/3_54_1.html"
+        fetch = Mock(return_value=(page, {}))
+        o.check([row], fetch)
+        fetch.assert_called_once()
+        self.assertEqual(fetch.call_args.args[0], url)
+        self.assertEqual(row["originalCheck"], {"kind": "sqlite-release-date",
+            "status": "source-compared", "version": "3.54.1",
+            "releasedOn": "2026-10-16", "url": url})
+        unverifiable = news(headline=title.replace("3.54.1", "3.54.7"))
+        o.check([unverifiable], fetch)
+        self.assertEqual(unverifiable["originalCheck"]["status"], "no-matching-record")

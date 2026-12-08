@@ -34,3 +34,22 @@ is sent to any outside service; no paid API or keys are required.
 
 The online smoke test can require an actual computed check in the current
 snapshot: python evidence_flow_test.py --base SITE --require-original.
+
+The SQLite adapter checks version/date against the official versioned release note.
+It deliberately does not infer software authorship from a release record.
+The comparison desk starts from these scoped checks and reports the full
+snapshot denominator, including stories for which there is no checked record.
+
+## Benchmark against the person's real alternatives
+Recruit at least three consenting target users outside the team. Use matched
+news items (account versus person, what the release-date source actually proves,
+two near-identical earthquake records, and a story with no supported check).
+Rotate which story each participant sees with PRISM, Google Lens/Circle to
+Search, and ChatGPT or Gemini with web search. Start on the same headline and
+device; cap each attempt at 90 seconds. Record elapsed time to a correct
+claim-and-source answer, whether the answer overclaims what the link supports,
+and number of handoffs to another app. Score incomplete attempts at the cap,
+not as quick wins. Count unsupported cases in coverage. PRISM should be at
+least 30% faster at comparable or better evidence accuracy before claiming
+a win on these tasks; do not generalize to arbitrary searches or image checks.
+No human benchmark results yet.

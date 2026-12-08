@@ -62,6 +62,16 @@
       panel.append(el("p", reason, "quiet"));
       return panel;
     }
+    if (check.kind === "sqlite-release-date") {
+      panel.querySelector("h4").textContent = th ? "ตรวจรุ่นและวันออกจากต้นทาง" : "Checked the version and date";
+      panel.append(el("p", (th ? "บันทึกการออกรุ่นของ SQLite ระบุว่าเวอร์ชัน " : "SQLite’s release note lists version ") +
+        check.version + (th ? " ออกวันที่ " : " as released on ") + check.releasedOn));
+      panel.append(el("p", th ? "บันทึกนี้ยืนยันวันออกเวอร์ชันเท่านั้น ไม่ได้บอกว่าใครหรืออะไรเขียนโค้ด"
+        : "This record supports the release date only. It does not establish who or what wrote the code.", "quiet"));
+      const source = link(check.url, th ? "เปิดบันทึกการออกรุ่นของ SQLite" : "Open the SQLite release note");
+      if (source && new URL(source.href).hostname === "www.sqlite.org") panel.append(source);
+      return panel;
+    }
     const fmt = new Intl.NumberFormat(th ? "th-TH" : "en");
     const counts = check.counts;
     const title = th ? "จากพาดหัว" : "From the headline";
@@ -86,7 +96,7 @@
     return panel;
   }
   function render(event, lang = "th") {
-    const original = event.sources?.find(s => s.originalCheck?.kind === "meta-au-account-counts")?.originalCheck;
+    const original = event.sources?.find(s => ["meta-au-account-counts", "sqlite-release-date"].includes(s.originalCheck?.kind))?.originalCheck;
     if (original) return originalCheck(original, lang);
     const evidence = event.evidence;
     if (!evidence || !Array.isArray(evidence.records) || !evidence.records.length) return null;

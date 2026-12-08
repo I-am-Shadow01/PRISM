@@ -26,18 +26,24 @@ def run(base, require_original=False):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(base, wait_until="domcontentloaded")
             page.locator("#feed article").first.wait_for(timeout=15000)
-            page.locator(".reviewed-entry a").click()
+            page.locator(".reviewed-entry a[href=\"evidence-meta-australia.html\"]").click()
             assert "1.536" in page.locator("h1").inner_text()
             assert page.locator("main a[href*='about.fb.com']").count() >= 2
             assert page.locator("main a[href*='esafety.gov.au']").count() >= 2
             assert page.locator("ol time").count() == 3
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.goto(urljoin(base, "compare.html"), wait_until="domcontentloaded")
+            page.wait_for_function("document.querySelector('#evidence-tally').textContent.includes('เรื่อง')")
+            if require_original:
+                assert page.locator(".desk-card").count() >= 1
+                assert page.locator(".desk-card[open]").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.locator("#text").fill("Meta")
             page.locator("#form").evaluate("(form) => form.requestSubmit()")
             page.locator("#snapshot-results").wait_for(timeout=15000)
             checked = next((s["originalCheck"] for e in events for s in e.get("sources", [])
-                            if s.get("originalCheck", {}).get("status") == "source-compared"), None)
+                            if s.get("originalCheck", {}).get("status") == "source-compared"
+                            and s["originalCheck"].get("kind") == "meta-au-account-counts"), None)
             if checked:
                 actual_check = page.locator("#snapshot-results .original-check").filter(
                     has_text=f'{checked["counts"]["total"]:,}')

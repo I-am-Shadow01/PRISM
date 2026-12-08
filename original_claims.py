@@ -159,7 +159,7 @@ def parse_meta(raw):
     return [(url, group[0][0], group[0][1]) for url, group in reports.items() if len(group) == 1]
 
 
-def check(rows, fetch):
+def check_meta(rows, fetch):
     pending = [(row, headline_counts(row.get("title", ""))) for row in rows
                if row.get("sourceId") == "blognone-headlines"]
     candidates = [(row, counts) for row, counts in pending if counts]
@@ -185,3 +185,44 @@ def check(rows, fetch):
         url, _, record = matched[0]
         row["originalCheck"] = {"kind": "meta-au-account-counts", "status": "source-compared",
                                 "url": url, "headlineCounts": numbers, **record}
+
+SQLITE_RELEASE_FORMAT = "https://www.sqlite.org/releaselog/{}.html"
+SQLITE_VERSION = re.compile(r"(?<![0-9.])(?:[1-9][0-9]?)(?:\.[0-9]{1,2}){2}(?![0-9.])")
+
+
+def check_sqlite(rows, fetch):
+    candidates = []
+    for row in rows:
+        if row.get("sourceId") != "blognone-headlines":
+            continue
+        title = normalized(row.get("title", ""))
+        versions = set(SQLITE_VERSION.findall(title))
+        if (re.search(r"\bSQLite\b", title, re.I) and "เวอร์ชัน" in title and len(versions) == 1):
+            candidates.append((row, next(iter(versions))))
+    queried = {}
+    for row, version in candidates:
+        url = SQLITE_RELEASE_FORMAT.format(version.replace(".", "_"))
+        if version not in queried and len(queried) < 2:
+            try:
+                raw, _ = fetch(url, {"User-Agent": "PRISM Source Audit", "Accept": "text/html"},
+                               timeout=6, limit=200_000, attempts=1)
+                html = ReportHTML()
+                html.feed(raw.decode("utf-8"))
+                heading = r"SQLite Release " + re.escape(version) + r" On (\d{4}-\d\d-\d\d)"
+                dates = {dt.date.fromisoformat(day) for day in re.findall(heading, normalized("".join(html.text)))}
+            except (OSError, ValueError):
+                queried[version] = "source-unavailable", None
+            else:
+                queried[version] = ("source-compared", dates.pop()) if len(dates) == 1 else ("no-matching-record", None)
+        status, date = queried.get(version, ("no-matching-record", None))
+        if date and date > dt.datetime.fromisoformat(row["published"]).date():
+            status, date = "no-matching-record", None
+        current = {"kind": "sqlite-release-date", "status": status}
+        if date:
+            current.update(releasedOn=date.isoformat(), version=version, url=url)
+        row["originalCheck"] = current
+
+
+def check(rows, fetch):
+    check_meta(rows, fetch)
+    check_sqlite(rows, fetch)

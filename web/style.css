@@ -879,3 +879,8 @@ body.has-ticker .colophon { padding-bottom: 3.6rem; }
 .reviewed-story dd { margin: .2em 0 1em; }
 .reviewed-story li + li { margin-top: .5rem; }
 .reviewed-entry { margin: .7rem 0 1rem; font-size: .9rem; }
+
+#evidence-ready { margin-block: 1.5rem; }
+.desk-card + .desk-card { margin-top: .55rem; }
+.desk-card summary { min-height: 44px; cursor: pointer; padding: .5rem 0; overflow-wrap: anywhere; }
+.desk-card .event-dossier { margin-bottom: 0; }
