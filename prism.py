@@ -827,6 +827,8 @@ def ingest(release_only=False):
         s["failures"]=prior.get(s["id"],{}).get("failures",0)+int(not s["ok"])
         s["successRate"]=round((s["attempts"]-s["failures"])/s["attempts"],3) if s["attempts"] else None
         statuses.append(s)
+        from official_records import check as check_official_records
+        check_official_records(rows, bounded_get)
         for a in rows:
             previous=articles.get(a["url"],{})
             a["firstSeen"]=previous.get("firstSeen") or now()
@@ -845,6 +847,8 @@ def ingest(release_only=False):
         if not s: continue
         a["sourceFresh"]=bool(s["ok"])
         observed=bool(a.get("lastSeen")) and a["lastSeen"]>=s["checked"]
+        if not s["ok"] or not observed:
+            a.pop("originalCheck", None)
         if a.get("alert"):
             alert=a["alert"]
             terminal=alert.get("messageType")=="Cancel" and alert.get("state")=="inactive"
