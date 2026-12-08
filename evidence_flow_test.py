@@ -11,7 +11,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 
-def run(base):
+def run(base, require_original=False):
     with urlopen(urljoin(base, "api/events.json"), timeout=15) as rsp:
         snapshot = json.load(rsp)
     events = snapshot["events"]
@@ -26,19 +26,31 @@ def run(base):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(base, wait_until="domcontentloaded")
             page.locator("#feed article").first.wait_for(timeout=15000)
-            page.locator(".reviewed-entry a").click()
+            page.locator(".reviewed-entry a[href=\"evidence-meta-australia.html\"]").click()
             assert "1.536" in page.locator("h1").inner_text()
             assert page.locator("main a[href*='about.fb.com']").count() >= 2
             assert page.locator("main a[href*='esafety.gov.au']").count() >= 2
             assert page.locator("ol time").count() == 3
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.goto(urljoin(base, "compare.html"), wait_until="domcontentloaded")
+            page.wait_for_function("document.querySelector('#evidence-tally').textContent.includes('เรื่อง')")
+            if require_original:
+                assert page.locator(".desk-card").count() >= 1
+                assert page.locator(".desk-card[open]").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.locator("#text").fill("Meta")
             page.locator("#form").evaluate("(form) => form.requestSubmit()")
             page.locator("#snapshot-results").wait_for(timeout=15000)
-            if any(s.get("url") == "https://www.blognone.com/node/152335"
-                   for e in events for s in e.get("sources", [])):
-                assert page.locator("#snapshot-results .event-dossier").filter(has_text="1,536,000").count()
+            checked = next((s["originalCheck"] for e in events for s in e.get("sources", [])
+                            if s.get("originalCheck", {}).get("status") == "source-compared"
+                            and s["originalCheck"].get("kind") == "meta-au-account-counts"), None)
+            if checked:
+                actual_check = page.locator("#snapshot-results .original-check").filter(
+                    has_text=f'{checked["counts"]["total"]:,}')
+                assert actual_check.count()
+                assert actual_check.get_by_role("link").first.get_attribute("href") == checked["url"]
+            elif require_original:
+                raise AssertionError("No automatically verified primary record")
             if multi is not None:
                 page.goto(base, wait_until="domcontentloaded")
                 page.locator('[data-tier="all"]').click()
@@ -60,10 +72,11 @@ def run(base):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
+    parser.add_argument("--require-original", action="store_true")
     parser.add_argument("--site", default="site")
     args = parser.parse_args()
     if args.base:
-        run(args.base.rstrip("/") + "/")
+        run(args.base.rstrip("/") + "/", args.require_original)
     else:
         class Quiet(SimpleHTTPRequestHandler):
             def log_message(self, *_args):
@@ -71,7 +84,7 @@ if __name__ == "__main__":
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=args.site))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            run(f"http://127.0.0.1:{server.server_port}/")
+            run(f"http://127.0.0.1:{server.server_port}/", args.require_original)
         finally:
             server.shutdown()
             server.server_close()
