@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 import re
 
-from official_records import BANK_NOTE, MFA, UNESCO
-from original_claims import META_POST, SQLITE_RELEASE_FORMAT, SQLITE_VERSION
+from official_records import BANK_NOTE, MFA, UNESCO, YOUTUBE
+from original_claims import META_POST, SQLITE_NEWS_ID, SQLITE_RELEASE_FORMAT, SQLITE_VERSION
 from source_evidence import QUAKE_IDS, https_host, public_snapshot_valid
 
 MAX_ENTRIES = 96
@@ -19,7 +19,8 @@ SAVE_KEYS = ("sourceId", "publisher", "role", "url", "recordUrlExact", "articleI
              "magnitude", "magnitudeType", "depthKm", "latitude", "longitude", "region",
              "originAgency", "observedAt", "announcedAt", "effectiveAt", "expiresAt")
 CHECK_HOSTS = {"meta-au-account-counts": "about.fb.com", "sqlite-release-date": "www.sqlite.org",
-               "bank-bulletin": "www.sc.com", "unesco-inscription": "ich.unesco.org"}
+               "bank-bulletin": "www.sc.com", "unesco-inscription": "ich.unesco.org",
+               "youtube-music-payout": "blog.youtube"}
 SCOPES = {"warning-issued", "earthquake-observation"}
 ID = re.compile(r"[a-z0-9-]{8,48}")
 
@@ -44,6 +45,10 @@ def check_view(entry):
         return None
     result = scalar(entry, ("kind", "url", "status", "version", "asOf", "releasedOn",
                             "contextUrl", "publishedOn", "sessionNumber"))
+    if kind == "youtube-music-payout":
+        if url != YOUTUBE or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(result.get("publishedOn", ""))):
+            return None
+        return {k: result[k] for k in ("kind", "url", "status", "publishedOn")}
     if kind in ("unesco-inscription", "bank-bulletin"):
         if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(result.get("publishedOn", ""))):
             return None
@@ -60,6 +65,15 @@ def check_view(entry):
                 or url != SQLITE_RELEASE_FORMAT.format(version.replace(".", "_"))
                 or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(result.get("releasedOn", "")))):
             return None
+        statement_url = entry.get("statementUrl")
+        statement_on = entry.get("statementOn")
+        statement_match = SQLITE_NEWS_ID.fullmatch(statement_url) if isinstance(statement_url, str) else None
+        if statement_match and statement_on == statement_match[1].replace("_", "-"):
+            try:
+                if datetime.fromisoformat(statement_on) >= datetime.fromisoformat(result["releasedOn"]):
+                    result.update(statementUrl=statement_url, statementOn=statement_on)
+            except ValueError:
+                pass
     else:
         if not META_POST.fullmatch(url):
             return None

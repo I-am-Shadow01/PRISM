@@ -53,13 +53,23 @@
   function originalCheck(check, lang) {
     const th = lang !== "en";
     const panel = el("section", null, "event-dossier original-check");
-    panel.append(el("h4", th ? "ตรวจตัวเลขกับต้นทางอัตโนมัติ" : "Automatic cross-check of reported figures"));
+    panel.append(el("h4", th ? "ตรวจพาดหัวกับหลักฐานต้นทาง" : "Check the headline against primary evidence"));
     if (check.status !== "source-compared") {
       const reason = {
         ambiguous: th ? "พบรายงานต้นทางมากกว่าหนึ่งฉบับที่อาจตรงกัน จึงยังไม่จับคู่" : "Several original reports could match.",
         "source-unavailable": th ? "รอบนี้เปิดฟีดต้นทางไม่ได้" : "The primary feed could not be read on this run.",
       }[check.status] || (th ? "ยังไม่พบรายงานต้นทางที่ตรงกับข่าวนี้" : "No matching report was found.");
       panel.append(el("p", reason, "quiet"));
+      return panel;
+    }
+    if (check.kind === "youtube-music-payout") {
+      panel.querySelector("h4").textContent = th ? "YouTube ตัดรายได้ส่วนไหน?" : "Which YouTube revenue is affected?";
+      panel.append(el("p", th ? "YouTube ประกาศว่ากำลังทยอยตัดเพลงที่สร้างด้วย AI ทั้งหมดออกจากส่วนแบ่งรายได้ค่าสมาชิก"
+        : "YouTube says it is rolling out the exclusion of fully AI-generated tracks from subscription payouts."));
+      panel.append(el("p", th ? "ไม่ใช่ประกาศตัดรายได้ทุกประเภท และยังไม่ได้บอกว่าเพลงที่ใช้ AI ช่วยบางส่วนเข้าเกณฑ์นี้"
+        : "This is not a ban on all revenue and does not establish that partly AI-assisted tracks are excluded.", "quiet"));
+      const source = link(check.url, th ? "อ่านประกาศของ YouTube" : "Read YouTube’s announcement");
+      if (source && new URL(source.href).hostname === "blog.youtube") panel.append(source);
       return panel;
     }
     if (check.kind === "bank-bulletin" || check.kind === "unesco-inscription") {
@@ -87,10 +97,19 @@
       panel.querySelector("h4").textContent = th ? "ตรวจรุ่นและวันออกจากต้นทาง" : "Checked the version and date";
       panel.append(el("p", (th ? "บันทึกการออกรุ่นของ SQLite ระบุว่าเวอร์ชัน " : "SQLite’s release note lists version ") +
         check.version + (th ? " ออกวันที่ " : " as released on ") + check.releasedOn));
-      panel.append(el("p", th ? "บันทึกนี้ยืนยันวันออกเวอร์ชันเท่านั้น ไม่ได้บอกว่าใครหรืออะไรเขียนโค้ด"
-        : "This record supports the release date only. It does not establish who or what wrote the code.", "quiet"));
       const source = link(check.url, th ? "เปิดบันทึกการออกรุ่นของ SQLite" : "Open the SQLite release note");
       if (source && new URL(source.href).hostname === "www.sqlite.org") panel.append(source);
+      const statement = link(check.statementUrl, th ? "อ่านคำชี้แจงเรื่องการใช้ AI ของ SQLite" : "Read SQLite’s statement about AI use");
+      if (statement && /^https:\/\/www\.sqlite\.org\/news\.html#\d{4}_\d{2}_\d{2}$/.test(statement.href)) {
+        panel.querySelector("h4").textContent = th ? "เทียบพาดหัวกับเอกสาร SQLite สองฉบับ" : "Compare the headline with two SQLite records";
+        panel.append(el("p", th ? "SQLite ระบุว่าโค้ดจนถึงรุ่น " + check.version + " เขียนโดยมนุษย์ทั้งหมด และหลังจากนั้นเริ่มให้ AI ช่วยเสนอแพตช์"
+          : "SQLite says code through " + check.version + " was human-written and it began using agents to suggest patches afterward."));
+        panel.append(el("p", th ? "นี่เป็นคำชี้แจงจากผู้พัฒนาเอง ไม่ใช่ผลตรวจสอบโค้ดจากแหล่งอิสระ"
+          : "This is a statement from the project, not an independent audit of the code.", "quiet"), statement);
+      } else {
+        panel.append(el("p", th ? "บันทึกนี้ยืนยันวันออกเวอร์ชันเท่านั้น ไม่ได้บอกว่าใครหรืออะไรเขียนโค้ด"
+          : "This record supports the release date only. It does not establish who or what wrote the code.", "quiet"));
+      }
       return panel;
     }
     const fmt = new Intl.NumberFormat(th ? "th-TH" : "en");
@@ -101,7 +120,9 @@
     const facts = el("ul", null, "dossier-points");
     for (const [label, key] of [["Instagram", "instagram"], ["Facebook", "facebook"]]) {
       const h = check.headlineCounts[label], c = counts[key];
-      facts.append(el("li", label + ": " + title + " " + fmt.format(h) + " · " + company + " " + fmt.format(c) + unit));
+      const difference = c - h;
+      const delta = difference ? (th ? " · ต่างกัน " : " · difference: ") + fmt.format(Math.abs(difference)) + unit : "";
+      facts.append(el("li", label + ": " + title + " " + fmt.format(h) + " · " + company + " " + fmt.format(c) + unit + delta));
     }
     panel.append(facts, el("p", (th ? "ยอดสะสมที่ Meta รายงาน " : "Meta’s cumulative total: ") +
       fmt.format(counts.total) + unit + (th ? " ถึง " : " through ") + check.asOf),
@@ -117,7 +138,9 @@
     return panel;
   }
   function render(event, lang = "th") {
-    const original = event.sources?.find(s => ["meta-au-account-counts", "sqlite-release-date", "bank-bulletin", "unesco-inscription"].includes(s.originalCheck?.kind))?.originalCheck;
+    const checks = event.sources?.map(s => s.originalCheck).filter(check =>
+      ["meta-au-account-counts", "sqlite-release-date", "bank-bulletin", "unesco-inscription", "youtube-music-payout"].includes(check?.kind)) || [];
+    const original = checks.find(check => check.status === "source-compared") || checks[0];
     if (original) return originalCheck(original, lang);
     const evidence = event.evidence;
     if (!evidence || !Array.isArray(evidence.records) || !evidence.records.length) return null;

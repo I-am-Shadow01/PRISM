@@ -1,7 +1,6 @@
-import datetime as dt
 import unittest
 from unittest.mock import Mock
-from official_records import bank, culture, BANK_INDEX, MFA, UNESCO
+from official_records import bank, culture, BANK_INDEX, MFA, UNESCO, YOUTUBE, check, youtube
 
 BANK_URL = "https://www.sc.com/en/press-release/retail-online-mobile-banking-service-update/"
 NOTE = """<h1>An update on recent disruption to mobile and online banking</h1>
@@ -21,15 +20,42 @@ def fetcher(mapping):
 class TestOfficialRecords(unittest.TestCase):
     def test_bank_discovers_only_approved_press_links_and_respects_recency(self):
         f = fetcher({BANK_INDEX: LIST, BANK_URL: NOTE})
-        result = bank(dt.date(2026, 12, 7), f)
+        result = bank(f)
         self.assertEqual(result, {"url": BANK_URL, "publishedOn": "2026-12-07"})
-        self.assertIsNone(bank(dt.date(2026, 12, 20), f))
         hostile = fetcher({BANK_INDEX: LIST.replace("www.sc.com", "www.sc.com.attacker.invalid")})
-        self.assertIsNone(bank(dt.date(2026, 12, 7), hostile))
+        self.assertIsNone(bank(hostile))
         hostile.assert_called_once()
 
     def test_heritage_requires_two_documents_to_agree_about_decision(self):
         f = fetcher({UNESCO: REGISTER, MFA: STATEMENT})
-        self.assertEqual(culture(dt.date(2026, 12, 4), f)["sessionNumber"], 21)
+        self.assertEqual(culture(f)["sessionNumber"], 21)
         f = fetcher({UNESCO: REGISTER, MFA: STATEMENT.replace("21st", "20th")})
-        self.assertIsNone(culture(dt.date(2026, 12, 4), f))
+        self.assertIsNone(culture(f))
+
+    def test_old_candidate_does_not_poison_the_same_provider_for_newer_story(self):
+        rows = [{"sourceId": "blognone-headlines", "title": "Standard Chartered ปิดออนไลน์",
+                 "published": stamp} for stamp in ("2026-11-01", "2026-12-07")]
+        f = fetcher({BANK_INDEX: LIST, BANK_URL: NOTE})
+        check(rows, f)
+        self.assertEqual(f.call_count, 2)
+        self.assertEqual([r["originalCheck"]["status"] for r in rows],
+                         ["no-matching-record", "source-compared"])
+
+    def test_youtube_verifies_only_fully_ai_subscription_policy(self):
+        prefix = "<p>Waleed Diab Global Head</p><p>Dec 04, 2026</p>"
+        phrase = "currently rolling out changes to exclude tracks that are fully AI from subscription payouts"
+        body = "<h2>Subscription payouts favor human artists</h2><p>We are " + phrase + ".</p>"
+        suffix = "<h2>Discovery that puts artists first</h2>"
+        row = {"sourceId": "blognone-headlines", "title": "YouTube เตรียมยกเลิกการจ่ายเงินส่วนแบ่งให้เพลงที่สร้างจาก AI",
+               "published": "2026-12-07"}
+        future = dict(row, published="2026-12-03")
+        old = dict(row, published="2026-12-22")
+        f = fetcher({YOUTUBE: prefix + body + suffix})
+        check([old, future, row], f)
+        self.assertEqual(row["originalCheck"], {"kind": "youtube-music-payout", "status": "source-compared",
+                                                "url": YOUTUBE, "publishedOn": "2026-12-04"})
+        self.assertEqual([x["originalCheck"]["status"] for x in (old, future)], ["no-matching-record"] * 2)
+        f.assert_called_once()
+        for invalid in (body.replace("subscription payouts.", "advertising revenue."),
+                        "<p>A partner said: " + phrase + "</p>"):
+            self.assertIsNone(youtube(fetcher({YOUTUBE: prefix + invalid + suffix})))

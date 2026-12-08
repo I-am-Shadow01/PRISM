@@ -9,6 +9,7 @@ BANK_INDEX = "https://www.sc.com/en/media/press-releases/"
 BANK_NOTE = re.compile(r"https://www\.sc\.com/en/press-release/[a-z0-9-]{8,100}/\Z")
 UNESCO = "https://ich.unesco.org/en/RL/chud-thai-knowledge-craftsmanship-and-practices-of-the-thai-national-costume-02321"
 MFA = "https://www.mfa.go.th/en/content/unescochudthai-eng?cate=5d5bcb4e15e39c306000683c"
+YOUTUBE = "https://blog.youtube/news-and-events/youtube-ai-music-artist-protections/"
 RELEASE_WINDOW = dt.timedelta(days=4)
 HEADERS = {"User-Agent": "PRISM Source Audit", "Accept": "text/html"}
 
@@ -56,7 +57,7 @@ def date_value(day, month, year):
     return dt.date(int(year), SHORT_MONTHS[month.lower()[:3]], int(day))
 
 
-def bank(date, fetch):
+def bank(fetch):
     title = "update on recent disruption to mobile and online banking"
     links = {urljoin(BANK_INDEX, url) for url, label in read(fetch, BANK_INDEX).hrefs if title in label}
     links = {url for url in links if BANK_NOTE.fullmatch(url)}
@@ -72,12 +73,10 @@ def bank(date, fetch):
     )):
         return None
     issued = date_value(*header.groups())
-    if abs(date - issued) > RELEASE_WINDOW:
-        return None
     return {"url": link, "publishedOn": issued.isoformat()}
 
 
-def culture(date, fetch):
+def culture(fetch):
     primary = words(read(fetch, UNESCO)).casefold()
     registered = re.search(r"inscribed in (\d{4})\s*\(\s*(\d+\.com)\s*\)\s*on the representative list",
                            primary)
@@ -92,9 +91,24 @@ def culture(date, fetch):
         return None
     session_number, day, month, decision_year = decision.groups()
     issued = date_value(day, month, decision_year)
-    if year != decision_year or session != session_number + ".com" or abs(date - issued) > RELEASE_WINDOW:
+    if year != decision_year or session != session_number + ".com":
         return None
     return {"url": UNESCO, "contextUrl": MFA, "publishedOn": issued.isoformat(), "sessionNumber": int(session_number)}
+
+
+def youtube(fetch):
+    text = words(read(fetch, YOUTUBE)).casefold()
+    # Match the policy in YouTube's own section, not a testimonial elsewhere.
+    date = re.search(r"waleed diab.{0,140}?\b([a-z]{3}) (\d{1,2}), (\d{4})\b", text)
+    policy = re.search(r"subscription payouts favor human artists(?P<section>.{1,850}?)"
+                       r"discovery that puts artists first", text)
+    if not date or not policy or not re.search(
+        r"currently rolling out changes to exclude tracks that are fully ai from subscription payouts\b",
+        policy["section"],
+    ):
+        return None
+    month, day, year = date.groups()
+    return {"url": YOUTUBE, "publishedOn": date_value(day, month, year).isoformat()}
 
 
 def check(rows, fetch):
@@ -104,6 +118,8 @@ def check(rows, fetch):
         title = normalized(row["title"]).casefold()
         if sid == "blognone-headlines" and all(t in title for t in ("standard chartered", "ปิด", "ออนไลน์")):
             kind, provider = "bank-bulletin", bank
+        elif sid == "blognone-headlines" and all(t in title for t in ("youtube", "จ่าย", "เพลง", "ai")):
+            kind, provider = "youtube-music-payout", youtube
         elif sid == "wiki-th-timeline" and all(t in title for t in ("ยูเนสโก", "ขึ้นทะเบียน", "ชุดไทย")):
             kind, provider = "unesco-inscription", culture
         else:
@@ -112,11 +128,15 @@ def check(rows, fetch):
         # At most one candidate lookup per provider per refresh; do not crawl arbitrary article URLs.
         if kind not in hits:
             try:
-                hits[kind] = provider(day, fetch), False
+                hits[kind] = provider(fetch), False
             except (OSError, ValueError, KeyError, StopIteration):
                 hits[kind] = None, True
         record, failed = hits[kind]
-        if record and abs(day - dt.date.fromisoformat(record["publishedOn"])) <= RELEASE_WINDOW:
+        age = day - dt.date.fromisoformat(record["publishedOn"]) if record else None
+        # A policy announcement may not corroborate an older headline.
+        eligible = age is not None and (dt.timedelta(0) <= age <= RELEASE_WINDOW
+                    if kind == "youtube-music-payout" else abs(age) <= RELEASE_WINDOW)
+        if eligible:
             row["originalCheck"] = {"kind": kind, "status": "source-compared", **record}
         else:
             row["originalCheck"] = {"kind": kind, "status": "source-unavailable" if failed else "no-matching-record"}

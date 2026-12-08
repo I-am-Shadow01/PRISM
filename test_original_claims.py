@@ -87,11 +87,46 @@ class OriginalClaimsTests(unittest.TestCase):
         url = "https://www.sqlite.org/releaselog/3_54_1.html"
         fetch = Mock(return_value=(page, {}))
         o.check([row], fetch)
-        fetch.assert_called_once()
-        self.assertEqual(fetch.call_args.args[0], url)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], [url, o.SQLITE_NEWS])
         self.assertEqual(row["originalCheck"], {"kind": "sqlite-release-date",
             "status": "source-compared", "version": "3.54.1",
             "releasedOn": "2026-10-16", "url": url})
         unverifiable = news(headline=title.replace("3.54.1", "3.54.7"))
         o.check([unverifiable], fetch)
         self.assertEqual(unverifiable["originalCheck"]["status"], "no-matching-record")
+
+    def test_sqlite_matches_the_dated_versioned_project_statement_and_caches_it(self):
+        title = "ผู้สร้าง SQLite ระบุ 3.54.1 เป็นรุ่นสุดท้ายที่เขียนโดยมนุษย์ทั้งหมด"
+        announcement = b"""<h3>2026-12-08 - Version 3.56.0</h3><p>Another release</p>
+<h3>2026-12-07 - <a>Version 3.55.0</a></h3>
+<p>Up until the prior release (3.54.1), all SQLite code was
+carefully hand-crafted by humans. That has had to change.</p>
+<h3>2026-10-16 - Version 3.54.1</h3><p>Earlier release</p>"""
+        release = b"<h2>SQLite Release 3.54.1 On 2026-10-16</h2>"
+        fetch = Mock(side_effect=lambda url, *_a, **_kw:
+                     (announcement if url == o.SQLITE_NEWS else release, {}))
+        rows = [news(headline=title), news(headline=title),
+                news(stamp="2026-12-06T19:00:00+00:00", headline=title),
+                news(headline=title.replace("3.54.1", "3.54.2"))]
+        o.check(rows, fetch)
+        self.assertEqual(sum(c.args[0] == o.SQLITE_NEWS for c in fetch.call_args_list), 1)
+        for row in rows[:2]:
+            self.assertEqual(row["originalCheck"]["statementOn"], "2026-12-07")
+            self.assertEqual(row["originalCheck"]["statementUrl"], o.SQLITE_NEWS + "#2026_12_07")
+        for row in rows[2:]:
+            self.assertNotIn("statementUrl", row["originalCheck"])
+        sentence = announcement.split(b"<p>Up until", 1)[1].split(b"</p>", 1)[0]
+        self.assertIsNone(o.sqlite_project_statement(announcement + b"<p>Up until" + sentence + b"</p>"))
+        self.assertIsNone(o.sqlite_project_statement(announcement.replace(b"<p>Up until", b"<script>Up until")
+                                                   .replace(b"change.</p>", b"change.</script>")))
+
+    def test_sqlite_archive_keeps_only_the_expected_dated_citation(self):
+        from evidence_ledger import check_view
+        base = {"kind": "sqlite-release-date", "status": "source-compared",
+                "url": "https://www.sqlite.org/releaselog/3_54_1.html",
+                "version": "3.54.1", "releasedOn": "2026-10-16"}
+        citation = o.SQLITE_NEWS + "#2026_12_07"
+        shape = dict(base, statementUrl=citation, statementOn="2026-12-07", statementText="not exported")
+        self.assertEqual(check_view(shape), dict(base, statementUrl=citation, statementOn="2026-12-07"))
+        self.assertEqual(check_view(dict(shape, statementOn="2026-12-06")), base)
+        self.assertEqual(check_view(dict(shape, statementUrl="https://example.org/#2026_12_07")), base)

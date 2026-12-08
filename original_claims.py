@@ -190,6 +190,39 @@ SQLITE_RELEASE_FORMAT = "https://www.sqlite.org/releaselog/{}.html"
 SQLITE_VERSION = re.compile(r"(?<![0-9.])(?:[1-9][0-9]?)(?:\.[0-9]{1,2}){2}(?![0-9.])")
 
 
+SQLITE_NEWS = "https://www.sqlite.org/news.html"
+SQLITE_NEWS_LIMIT = 800_000
+SQLITE_NEWS_ID = re.compile(r"https://www\.sqlite\.org/news\.html#(\d{4}_\d\d_\d\d)\Z")
+SQLITE_HUMAN_CLAIM = (
+    r"Up until the prior release \((?P<version>[0-9.]+)\), all SQLite code was "
+    r"carefully hand-crafted by humans\. That has had to change\."
+)
+
+
+def sqlite_project_statement(raw):
+    """Return a dated first-party statement, not an audit of authorship."""
+    if len(raw) > SQLITE_NEWS_LIMIT:
+        return None
+    html = ReportHTML()
+    html.feed(raw.decode("utf-8"))
+    text = normalized("".join(html.text))
+    # Segment on release headings so we attribute the statement to the entry
+    # that contains it, rather than to the date of a newer entry above it.
+    sections = re.split(r"(\d{4}-\d\d-\d\d)\s+-\s+Version\s+[0-9.]+", text)
+    found = []
+    for day, section in zip(sections[1::2], sections[2::2]):
+        statements = list(re.finditer(SQLITE_HUMAN_CLAIM, section, re.I))
+        for match in statements:
+            try:
+                published = dt.date.fromisoformat(day)
+            except ValueError:
+                return None
+            version = match["version"]
+            if SQLITE_VERSION.fullmatch(version):
+                found.append((published, version))
+    return found[0] if len(found) == 1 else None
+
+
 def check_sqlite(rows, fetch):
     candidates = []
     for row in rows:
@@ -197,9 +230,11 @@ def check_sqlite(rows, fetch):
             continue
         title = normalized(row.get("title", ""))
         versions = set(SQLITE_VERSION.findall(title))
-        if (re.search(r"\bSQLite\b", title, re.I) and "เวอร์ชัน" in title and len(versions) == 1):
+        if (re.search(r"\bSQLite\b", title, re.I) and any(word in title for word in ("เวอร์ชัน", "รุ่น")) and len(versions) == 1):
             candidates.append((row, next(iter(versions))))
     queried = {}
+    statement = None
+    looked_up_statement = False
     for row, version in candidates:
         url = SQLITE_RELEASE_FORMAT.format(version.replace(".", "_"))
         if version not in queried and len(queried) < 2:
@@ -220,6 +255,22 @@ def check_sqlite(rows, fetch):
         current = {"kind": "sqlite-release-date", "status": status}
         if date:
             current.update(releasedOn=date.isoformat(), version=version, url=url)
+            title = normalized(row.get("title", ""))
+            if "สุดท้าย" in title and "มนุษย์" in title and "เขียน" in title:
+                if not looked_up_statement:
+                    looked_up_statement = True
+                    try:
+                        raw, _ = fetch(SQLITE_NEWS, {"User-Agent": "PRISM Source Audit", "Accept": "text/html"},
+                                       timeout=6, limit=SQLITE_NEWS_LIMIT, attempts=1)
+                        statement = sqlite_project_statement(raw)
+                    except (OSError, ValueError):
+                        pass
+                if statement:
+                    published, reported_version = statement
+                    article_date = dt.datetime.fromisoformat(row["published"]).date()
+                    if reported_version == version and date <= published <= article_date:
+                        current.update(statementOn=published.isoformat(),
+                                       statementUrl=SQLITE_NEWS + "#" + published.strftime("%Y_%m_%d"))
         row["originalCheck"] = current
 
 

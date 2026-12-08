@@ -36,7 +36,14 @@ The online smoke test can require an actual computed check in the current
 snapshot: python evidence_flow_test.py --base SITE --require-original.
 
 The SQLite adapter checks version/date against the official versioned release note.
-It deliberately does not infer software authorship from a release record.
+For a headline about the last human-written version it additionally checks the
+dated SQLite project announcement. It only shows that statement if the version
+matches and the announcement date lies between release and headline dates.
+The statement is attributed to SQLite and not treated as an independent code
+audit. If it is unavailable or ambiguous, only the release date is shown.
+The YouTube adapter checks the announcement in the original policy section. It
+reports exclusion of fully AI tracks from subscription payouts during a rollout,
+not a ban on all monetization or on partly AI-assisted tracks.
 The comparison desk starts from these scoped checks and reports the full
 snapshot denominator, including stories for which there is no checked record.
 
