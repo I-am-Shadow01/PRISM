@@ -37,6 +37,19 @@ def run(base, require_original=False, require_history=False):
             if require_original:
                 assert page.locator(".desk-card").count() >= 1
                 assert page.locator(".desk-card[open]").count() == 1
+            for kind, title, citation, expected in (
+                ("youtube-music-payout", "YouTube", "url", "ค่าสมาชิก"),
+                ("sqlite-release-date", "SQLite", "statementUrl", "ไม่ใช่ผลตรวจสอบโค้ดจากแหล่งอิสระ"),
+            ):
+                checked_case = next((src["originalCheck"] for evt in events for src in evt.get("sources", [])
+                    if src.get("originalCheck", {}).get("kind") == kind
+                    and src["originalCheck"].get("status") == "source-compared"
+                    and src["originalCheck"].get(citation)), None)
+                if checked_case:
+                    card = page.locator(".desk-card").filter(has_text=title).first
+                    assert card.locator(".original-check").get_by_text(expected, exact=False).count() == 1
+                    assert checked_case[citation] in card.locator(".original-check a").evaluate_all(
+                        "(links) => links.map(a => a.href)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             if require_history:
                 link = page.locator(".desk-card[open] a[href*='case=']")
