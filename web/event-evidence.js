@@ -50,20 +50,44 @@
       return a;
     } catch { return null; }
   }
-  function render(event, lang = "th") {
-    // Editorial check applies only to the exact original article, not a similar headline.
-    if (event.sources?.some(s => s.sourceId === "blognone-headlines" && s.url === "https://www.blognone.com/node/152335")) {
-      const thai = lang !== "en";
-      const panel = el("section", null, "event-dossier");
-      const a = el("a", thai ? "อ่านหลักฐานและไทม์ไลน์" : "Read the sourced timeline (Thai)");
-      a.href = "evidence-meta-australia.html";
-      panel.append(el("h4", thai ? "เช็กกับต้นทางแล้ว • กรณีศึกษา" : "Checked against sources · case study"),
-        el("p", thai
-          ? "1,536,000 คือบัญชีที่ Meta รายงานว่าถูกจำกัดการเข้าถึง ไม่ใช่จำนวนเด็ก ส่วนคำอธิบายจากหน่วยงานรัฐยืนยันขอบเขตกฎ ไม่ใช่ยอดนี้"
-          : "Meta reported restricting 1,536,000 accounts, not 1,536,000 children. The regulator’s material explains the rules, not that total."),
-        a);
+  function originalCheck(check, lang) {
+    const th = lang !== "en";
+    const panel = el("section", null, "event-dossier original-check");
+    panel.append(el("h4", th ? "ตรวจตัวเลขกับต้นทางอัตโนมัติ" : "Automatic cross-check of reported figures"));
+    if (check.status !== "source-compared") {
+      const reason = {
+        ambiguous: th ? "พบรายงานต้นทางมากกว่าหนึ่งฉบับที่อาจตรงกัน จึงยังไม่จับคู่" : "Several original reports could match.",
+        "source-unavailable": th ? "รอบนี้เปิดฟีดต้นทางไม่ได้" : "The primary feed could not be read on this run.",
+      }[check.status] || (th ? "ยังไม่พบรายงานต้นทางที่ตรงกับข่าวนี้" : "No matching report was found.");
+      panel.append(el("p", reason, "quiet"));
       return panel;
     }
+    const fmt = new Intl.NumberFormat(th ? "th-TH" : "en");
+    const counts = check.counts;
+    const title = th ? "จากพาดหัว" : "From the headline";
+    const company = th ? "จากรายงานของ Meta" : "From Meta’s own report";
+    const unit = th ? " บัญชี" : " accounts";
+    const facts = el("ul", null, "dossier-points");
+    for (const [label, key] of [["Instagram", "instagram"], ["Facebook", "facebook"]]) {
+      const h = check.headlineCounts[label], c = counts[key];
+      facts.append(el("li", label + ": " + title + " " + fmt.format(h) + " · " + company + " " + fmt.format(c) + unit));
+    }
+    panel.append(facts, el("p", (th ? "ยอดสะสมที่ Meta รายงาน " : "Meta’s cumulative total: ") +
+      fmt.format(counts.total) + unit + (th ? " ถึง " : " through ") + check.asOf),
+      el("p", th ? "ตัวเลขคือบัญชีที่ Meta รายงานว่าได้จำกัดการเข้าถึง ไม่ใช่จำนวนคน และไม่ใช่ตัวเลขยืนยันจากแหล่งอิสระ"
+        : "These figures count accounts Meta says it restricted, not people. They are not independently verified.", "quiet"));
+    const source = link(check.url, th ? "เปิดรายงานตัวเลขของ Meta" : "Open Meta’s primary report");
+    if (source && new URL(source.href).hostname === "about.fb.com") panel.append(source);
+    const context = el("p");
+    const regulator = link("https://www.esafety.gov.au/about-us/industry-regulation/social-media-age-restrictions/faqs",
+      th ? "อ่านขอบเขตกฎจากหน่วยงานออสเตรเลีย" : "Read the scope of the rule from the Australian regulator");
+    if (regulator) context.append(regulator);
+    panel.append(context);
+    return panel;
+  }
+  function render(event, lang = "th") {
+    const original = event.sources?.find(s => s.originalCheck?.kind === "meta-au-account-counts")?.originalCheck;
+    if (original) return originalCheck(original, lang);
     const evidence = event.evidence;
     if (!evidence || !Array.isArray(evidence.records) || !evidence.records.length) return null;
     const tr = languages[lang] || languages.th;

@@ -64,6 +64,8 @@ def fetch(source):
                                 "Accept": "application/rss+xml, application/xml"},
                           timeout=8, limit=LIMIT, attempts=1)
         rows = parse(raw, dt.datetime.fromisoformat(status["checked"]), source)
+        from original_claims import check
+        check(rows, bounded_get)
         status.update(ok=True, count=len(rows), lastSuccess=now(),
                       lastPublished=max((r["published"] for r in rows), default=None),
                       missingDates=0, empty=not rows)
