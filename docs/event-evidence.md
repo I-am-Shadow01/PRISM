@@ -53,3 +53,25 @@ not as quick wins. Count unsupported cases in coverage. PRISM should be at
 least 30% faster at comparable or better evidence accuracy before claiming
 a win on these tasks; do not generalize to arbitrary searches or image checks.
 No human benchmark results yet.
+
+## Scheduled verification and history
+Each scheduled refresh runs the claim adapters against fresh upstream inputs,
+builds a coverage tally, and reads the previous release ledger from the last
+published GitHub Pages commit. The next snapshot, desk and archive go live
+together; the workflow does not need a conversation, operator prompt, keys for
+the evidence sources, or the owner's computer. Vercel mirrors the same
+artifacts using its existing deploy credential. The cron is every 30 minutes;
+GitHub can delay a scheduled run.
+
+The archive keeps up to 96 supported evidence entries, up to four earlier
+changed versions for each, for up to 30 days after the last observation. It
+keeps a stable link for an archived check inside that window. A repeated exact
+result updates the last-seen time, not the revision list. A failed attempt
+leaves the old proof visible only as historical evidence. Revocation of the
+source approval removes its archived proof. Failed history loads prevent
+publication rather than silently discarding prior evidence. No full report
+text appears in the archive.
+
+This is fully scheduled for eligible claims, not an unrestricted verifier.
+Every event is included in the coverage denominator. No adapter, ambiguous
+match, or source failure does not mean false.
