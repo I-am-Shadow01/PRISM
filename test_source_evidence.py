@@ -255,6 +255,21 @@ class PublishingTests(unittest.TestCase):
 
 
 class RelatedParityTests(unittest.TestCase):
+    def test_top_brief_does_not_link_distinct_outages_on_semantic_score_alone(self):
+        titles = [
+            "Woolworths เครือค้าปลีกรายใหญ่ในออสเตรเลียต้องปิดระบบออนไลน์ทั้งหมด",
+            "Standard Chartered ยอมรับว่าปิดระบบออนไลน์หลายประเทศสองวันเพราะถูกโจมตีไซเบอร์",
+            "Woolworths ต้องปิดระบบออนไลน์ในออสเตรเลียหลังพบการเข้าถึงโดยไม่ได้รับอนุญาต",
+        ]
+        lexical = [prism.grams(title) for title in titles]
+        matrix = np.array([[1,.878,.89],[.878,1,.88],[.89,.88,1]], dtype=np.float32)
+        groups = engine._related_groups(matrix, [0,1,2],
+            lambda i, j: engine._news_link_overlap(lexical[i], lexical[j]), 3)
+        self.assertNotIn(1, groups[0])
+        self.assertNotIn(0, groups[1])
+        self.assertIn(2, groups[0])
+        self.assertIn(0, groups[2])
+
     def test_candidate_scan_matches_exhaustive_index(self):
         rng = np.random.default_rng(123)
         for count in range(1, 35):

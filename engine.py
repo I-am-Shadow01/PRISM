@@ -11,6 +11,7 @@ MODEL = "multilingual-e5-small-q8:" + REV
 NOISE_MARGIN = .035
 MERGE_THRESHOLD = .92
 RELATED_THRESHOLD = .87
+RELATED_LEXICAL_MIN = .35
 CATEGORIES = {
     "การเมืองและนโยบาย":"การเลือกตั้ง รัฐสภา นโยบายสาธารณะ การบริหารประเทศ",
     "กฎหมายและสิทธิ":"กฎหมาย ศาล สิทธิมนุษยชน สิทธิประชาชน การตรวจสอบทุจริต",
@@ -96,6 +97,13 @@ def recent(published,now,hours=72):
         return -3600<=age<=hours*3600
     except (TypeError,ValueError):
         return False
+
+def _news_link_overlap(left, right):
+    # Topic similarity alone produced cross-links between unrelated outages.
+    # Require a conservative wording signal as well; this still is not proof
+    # that the two cards are about the same event or corroborate each other.
+    return cosine(left, right) >= RELATED_LEXICAL_MIN
+
 
 def _related_groups(semantic, membership, compatible, count):
     """Keep the same qualifying maxima; avoid scanning event pairs in Python."""
@@ -239,7 +247,16 @@ def build(articles):
     for group_idx, group in enumerate(groups):
         for i in group:
             membership[i] = group_idx
-    related = _related_groups(semantic, membership, compatible, len(groups))
+    def related_compatible(i, j):
+        if not merge_compatible(i, j):
+            return False
+        # Structured notices and observations already use their own match
+        # evidence, not the wording of generated headlines.
+        if rows[i].get("alert") or observations[i] is not None:
+            return True
+        return _news_link_overlap(lexical[i], lexical[j])
+
+    related = _related_groups(semantic, membership, related_compatible, len(groups))
     for i, candidates in enumerate(related):
         events[i]["related"]=[{"id":events[j]["id"],"title":events[j]["title"],"similarity":round(s,3)}
                               for j,s in sorted(candidates.items(), key=lambda pair: (pair[1], pair[0]), reverse=True)[:3]]
