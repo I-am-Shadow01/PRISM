@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from official_records import BANK_NOTE, MFA, UNESCO
 from original_claims import META_POST, SQLITE_RELEASE_FORMAT, SQLITE_VERSION
 from source_evidence import QUAKE_IDS, https_host, public_snapshot_valid
 
@@ -17,7 +18,8 @@ KEEP_DAYS = 30
 SAVE_KEYS = ("sourceId", "publisher", "role", "url", "recordUrlExact", "articleId",
              "magnitude", "magnitudeType", "depthKm", "latitude", "longitude", "region",
              "originAgency", "observedAt", "announcedAt", "effectiveAt", "expiresAt")
-CHECK_HOSTS = {"meta-au-account-counts": "about.fb.com", "sqlite-release-date": "www.sqlite.org"}
+CHECK_HOSTS = {"meta-au-account-counts": "about.fb.com", "sqlite-release-date": "www.sqlite.org",
+               "bank-bulletin": "www.sc.com", "unesco-inscription": "ich.unesco.org"}
 SCOPES = {"warning-issued", "earthquake-observation"}
 ID = re.compile(r"[a-z0-9-]{8,48}")
 
@@ -40,7 +42,18 @@ def check_view(entry):
     kind, url = entry.get("kind"), entry.get("url")
     if kind not in CHECK_HOSTS or https_host(url) != CHECK_HOSTS[kind]:
         return None
-    result = scalar(entry, ("kind", "url", "status", "version", "asOf", "releasedOn"))
+    result = scalar(entry, ("kind", "url", "status", "version", "asOf", "releasedOn",
+                            "contextUrl", "publishedOn", "sessionNumber"))
+    if kind in ("unesco-inscription", "bank-bulletin"):
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(result.get("publishedOn", ""))):
+            return None
+        if kind == "bank-bulletin" and not BANK_NOTE.fullmatch(url):
+            return None
+        if kind == "unesco-inscription" and (url != UNESCO or result.get("contextUrl") != MFA
+                or type(result.get("sessionNumber")) is not int or not 1 <= result["sessionNumber"] <= 100):
+            return None
+        return {k: result[k] for k in result if k in (
+            "kind", "url", "status", "contextUrl", "publishedOn", "sessionNumber")}
     if kind == "sqlite-release-date":
         version = entry.get("version", "")
         if (not isinstance(version, str) or not SQLITE_VERSION.fullmatch(version)
@@ -70,13 +83,18 @@ def project(event, approved):
         return {}
     rows = {}
     for source in event.get("sources", []):
-        if source.get("sourceId") != "blognone-headlines" or source["sourceId"] not in approved:
+        source_id = source.get("sourceId")
+        if source_id not in approved:
             continue
         sid = source.get("id")
         url = source.get("url")
         check = check_view(source.get("originalCheck"))
-        if (check and isinstance(sid, str) and re.fullmatch(r"[0-9a-f]{20}", sid)
-                and isinstance(url, str) and re.fullmatch(r"https://www\.blognone\.com/node/[0-9]{1,12}", url)):
+        permitted_origin = isinstance(url, str) and (
+            source_id == "blognone-headlines" and re.fullmatch(r"https://www\.blognone\.com/node/[0-9]{1,12}", url)
+            or source_id == "wiki-th-timeline" and re.fullmatch(
+                r"https://th\.wikipedia\.org/w/index\.php\?oldid=\d+#cite_ref-[A-Za-z0-9_.%-]{1,100}", url)
+        )
+        if check and permitted_origin and isinstance(sid, str) and re.fullmatch(r"[0-9a-f]{20}", sid):
             rows["claim-" + sid] = {"title": source.get("title", title), "sources": [{
                 "id": sid, "sourceId": source["sourceId"], "title": source.get("title", title),
                 "url": url, "originalCheck": check}]}

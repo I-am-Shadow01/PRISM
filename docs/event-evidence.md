@@ -75,3 +75,21 @@ text appears in the archive.
 This is fully scheduled for eligible claims, not an unrestricted verifier.
 Every event is included in the coverage denominator. No adapter, ambiguous
 match, or source failure does not mean false.
+
+## Run the comparative pilot
+Use the public test page, evidence-test.html. Run four consenting adult target
+readers, one per assignment group 1–4 (or multiples of all four). Each uses
+each method once; the rotated groups balance which tool gets each story and
+which story/tool is first. Use familiar devices with all four methods available
+before starting. For Lens, use a screenshot of the headline / Circle to
+Search; for ChatGPT and Gemini enable web search and give them the same task.
+Avoid coaching or re-running after seeing the references.
+
+Only an accepted answer with a correct direct primary URL within 90 seconds
+is complete. A wrong, late, or unsourced result is scored at 90 seconds. The
+local JSON export contains outcomes and duration, not URL or query text.
+Run python score_evidence_test.py with the volunteered JSON files. The pilot
+gate requires balanced groups, no fewer correct sourced answers than each
+baseline, and a median at least 30% lower than each baseline. Even a passing
+four-person pilot is not general proof and must be repeated on new stories.
+No volunteer results are bundled or simulated as field evidence.

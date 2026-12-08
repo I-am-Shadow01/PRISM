@@ -62,6 +62,27 @@
       panel.append(el("p", reason, "quiet"));
       return panel;
     }
+    if (check.kind === "bank-bulletin" || check.kind === "unesco-inscription") {
+      const bank = check.kind === "bank-bulletin";
+      panel.querySelector("h4").textContent = th ? "เอกสารต้นทางยืนยันได้แค่ไหน" : "What the primary document supports";
+      const what = bank
+        ? (th ? "ธนาคารแจ้งว่าพบกิจกรรมผิดปกติ ระงับบริการออนไลน์และมือถือชั่วคราวในหลายตลาด และกำลังทยอยกู้บริการ"
+          : "The bank says it detected unusual activity, temporarily suspended online and mobile banking in multiple markets, and is restoring services.")
+        : (th ? "ทะเบียน UNESCO และกระทรวงการต่างประเทศไทยระบุตรงกันว่า ชุดไทยขึ้นบัญชีมรดกวัฒนธรรมที่จับต้องไม่ได้ ในการประชุมครั้งที่ " + check.sessionNumber
+          : "UNESCO and Thailand’s Foreign Ministry record Chud Thai’s inscription in the intangible cultural heritage list at session " + check.sessionNumber);
+      const limit = bank
+        ? (th ? "ประกาศนี้ไม่ได้ระบุว่าสาเหตุคือการโจมตี ไม่ยืนยันระยะเวลาสองวัน และไม่ยืนยันว่าข้อมูลลูกค้ารั่ว"
+          : "The statement does not establish an attack, a two-day duration, or a customer data breach.")
+        : (th ? "เป็นการขึ้นบัญชีมรดกวัฒนธรรมที่จับต้องไม่ได้ ไม่ใช่การขึ้นทะเบียนสถานที่เป็นมรดกโลก"
+          : "This is an intangible cultural heritage inscription, not a World Heritage site listing.");
+      panel.append(el("p", what), el("p", (th ? "วันที่ในเอกสาร " : "Document date ") + check.publishedOn),
+        el("p", limit, "quiet"));
+      const original = link(check.url, bank ? (th ? "เปิดประกาศธนาคาร" : "Open the bank statement") : "UNESCO");
+      if (original) panel.append(original);
+      const context = link(check.contextUrl, th ? "กระทรวงการต่างประเทศไทย" : "Thai Ministry of Foreign Affairs");
+      if (context) { const refs = el("p"); refs.append(context); panel.append(refs); }
+      return panel;
+    }
     if (check.kind === "sqlite-release-date") {
       panel.querySelector("h4").textContent = th ? "ตรวจรุ่นและวันออกจากต้นทาง" : "Checked the version and date";
       panel.append(el("p", (th ? "บันทึกการออกรุ่นของ SQLite ระบุว่าเวอร์ชัน " : "SQLite’s release note lists version ") +
@@ -96,7 +117,7 @@
     return panel;
   }
   function render(event, lang = "th") {
-    const original = event.sources?.find(s => ["meta-au-account-counts", "sqlite-release-date"].includes(s.originalCheck?.kind))?.originalCheck;
+    const original = event.sources?.find(s => ["meta-au-account-counts", "sqlite-release-date", "bank-bulletin", "unesco-inscription"].includes(s.originalCheck?.kind))?.originalCheck;
     if (original) return originalCheck(original, lang);
     const evidence = event.evidence;
     if (!evidence || !Array.isArray(evidence.records) || !evidence.records.length) return null;

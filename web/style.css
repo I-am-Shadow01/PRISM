@@ -884,3 +884,6 @@ body.has-ticker .colophon { padding-bottom: 3.6rem; }
 .desk-card + .desk-card { margin-top: .55rem; }
 .desk-card summary { min-height: 44px; cursor: pointer; padding: .5rem 0; overflow-wrap: anywhere; }
 .desk-card .event-dossier { margin-bottom: 0; }
+
+#round label, #round select, #round input { display:block; width:100%; margin-block:.45rem; }
+#round select, #round input, #round button, #start button, #done button { min-height:44px; }
