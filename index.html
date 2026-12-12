@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th" data-i18n-page>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM · ฉบับอ่านสั้น</title>
+<meta name="description" content="พาดหัวข่าวไทยจัดเข้าเล่มตามเวลาที่คุณมี อ่านจบตามงบ พร้อมบอกว่าต้นทางยืนยันอะไรได้แค่ไหน">
+<meta name="theme-color" content="#f3eee1">
+<link rel="preload" href="fonts/noto-sans-thai-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-serif-thai-thai-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="prefs.js"></script>
+<script src="static-config.js"></script>
+<script src="dict.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="event-evidence.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">ข้ามไปยังเนื้อหา</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="./" aria-label="PRISM — หน้าแรก">PRISM</a>
+    <span class="masthead-kicker" data-i18n="mast.kicker">ฉบับอ่านสั้น</span>
+    <span class="masthead-rule" aria-hidden="true"></span>
+    <span class="masthead-tagline" data-i18n="mast.tagline">ข่าวไทยที่คัดแล้ว อ่านจบตามเวลาที่มี</span>
+    <span class="proto" data-i18n="proto">ต้นแบบวิจัย</span>
+    <div class="prefs" role="group" aria-label="ธีมสีและภาษา" data-i18n-attr="aria-label:prefs.group">
+      <div class="seg" role="group" aria-label="ธีมสี" data-i18n-attr="aria-label:prefs.theme">
+        <button type="button" data-mode-set="system" aria-pressed="true" class="active" aria-label="ตามระบบ" title="ตามระบบ" data-i18n-attr="aria-label:theme.system,title:theme.system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></button>
+        <button type="button" data-mode-set="light" aria-pressed="false" aria-label="สว่าง" title="สว่าง" data-i18n-attr="aria-label:theme.light,title:theme.light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+        <button type="button" data-mode-set="dark" aria-pressed="false" aria-label="มืด" title="มืด" data-i18n-attr="aria-label:theme.dark,title:theme.dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+      <button type="button" id="lang" class="lang" lang="en">English</button>
+    </div>
+  </div>
+</header>
+
+<div class="status">
+  <p class="status-line" id="fresh" role="status" data-i18n="loading">กำลังโหลดข้อมูล…</p>
+  <p class="status-note" id="static-note" hidden></p>
+</div>
+
+<main class="page" id="main">
+
+  <header class="intro">
+    <p class="dateline"><span id="dateline-day" data-i18n="dateline.today">ข้อมูลชุดนี้</span><span class="dateline-sep" aria-hidden="true">/</span><span id="dateline-count">—</span></p>
+    <h1><span data-i18n="h1a">ข่าววันนี้</span><em data-i18n="h1b">จบในเวลาที่คุณมี</em></h1>
+    <p class="dek" data-i18n="lead">เลือกเวลา แล้วอ่านเรื่องที่ระบบจัดอันดับให้จนจบ ทุกเรื่องบอกว่าใครคือต้นทาง และต้นทางยืนยันอะไรได้แค่ไหน</p>
+  </header>
+
+  <section class="edition" aria-labelledby="budget-title">
+    <div class="edition-head">
+      <h2 class="kicker" id="budget-title" data-i18n="budget.title">วันนี้มีเวลาอ่าน</h2>
+      <span class="edition-hint" data-i18n="budget.hint">เวลาสำหรับอ่านการ์ดในหน้านี้ ไม่นับเวลาอ่านบทความต้นฉบับ</span>
+    </div>
+    <div class="budget-options" role="group" aria-label="เวลาอ่าน" data-i18n-attr="aria-label:budget.group">
+      <button type="button" data-min="3" class="active"><span class="opt-num">3</span><span class="opt-unit" data-i18n="min.unit">นาที</span></button>
+      <button type="button" data-min="5"><span class="opt-num">5</span><span class="opt-unit" data-i18n="min.unit">นาที</span></button>
+      <button type="button" data-min="10"><span class="opt-num">10</span><span class="opt-unit" data-i18n="min.unit">นาที</span></button>
+      <button type="button" data-min="15"><span class="opt-num">15</span><span class="opt-unit" data-i18n="min.unit">นาที</span></button>
+    </div>
+    <p class="budget-summary" id="budget-summary" role="status" data-i18n="budget.loading">กำลังเลือกเรื่องให้…</p>
+    <button type="button" class="start-brief" id="start-brief" hidden></button>
+  </section>
+
+  <p class="reviewed-entry"><a href="compare.html#evidence-ready" data-i18n="evidence.desk">ดูข้อที่ PRISM ตรวจจากต้นทางได้รอบนี้</a> · <a href="evidence-meta-australia.html" data-i18n="evidence.case">ตัวอย่างอ่านข่าวแบบเช็กต้นทาง: 1.536 ล้านบัญชี ไม่ใช่ 1.536 ล้านคน</a></p>
+
+  <section class="controls" aria-label="โหมดอ่านและตัวกรอง" data-i18n-attr="aria-label:rail.label">
+    <h2 class="kicker controls-kicker" data-i18n="modes.title">โหมดอ่าน</h2>
+    <div class="mode-list" role="group" aria-label="โหมดอ่าน" data-i18n-attr="aria-label:nav.label">
+      <button type="button" data-tier="brief" class="active"><span data-i18n="tab.brief">สรุปตามเวลา</span><small data-i18n="tab.brief.note">อ่านจบในงบ</small></button>
+      <button type="button" data-tier="delta"><span data-i18n="tab.delta">เปลี่ยนแปลง</span><small data-i18n="tab.delta.note">มีอะไรใหม่</small></button>
+      <button type="button" data-tier="all"><span data-i18n="tab.all">ทั้งหมด</span><small data-i18n="tab.all.note">ทุกเรื่องในระบบ</small></button>
+    </div>
+    <div class="controls-tools">
+      <label class="search-label" for="search">
+        <span class="sr-only" data-i18n="search">ค้นหา</span>
+        <input id="search" type="search" placeholder="ค้นหาเรื่อง แหล่งข่าว หรือประเด็น" data-i18n-attr="placeholder:search.ph" aria-label="ค้นหาเรื่อง แหล่งข่าว หรือประเด็น" data-i18n-attr="aria-label:search.ph">
+      </label>
+      <details class="filter-details" id="filter-details">
+        <summary data-i18n="filters.title">กรอง</summary>
+        <div class="filter-body">
+          <div class="tier-options" role="group" aria-label="ระดับข่าว" data-i18n-attr="aria-label:filters.group">
+            <button type="button" data-tier="A" data-i18n="tab.A">มีประโยชน์</button>
+            <button type="button" data-tier="B" data-i18n="tab.B">ข่าวทั่วไป</button>
+            <button type="button" data-tier="C" data-i18n="tab.C">ลดความสำคัญ</button>
+          </div>
+          <label class="field" for="category"><span data-i18n="category">หมวดข่าว</span>
+            <select id="category"><option value="" data-i18n="category.all">ทุกหมวด</option></select>
+          </label>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="brief-head" aria-labelledby="section-title">
+    <div class="brief-title">
+      <h2 id="section-title" data-i18n="mode.brief">สรุปตามเวลา</h2>
+      <p class="brief-sub"><span id="reading-cost"></span><span id="read-progress" class="read-progress" hidden></span></p>
+    </div>
+    <div class="meter" id="meter">
+      <div class="meter-top"><span class="meter-label" data-i18n="meter.budget">งบ</span><span class="meter-cap" id="meter-budget">5:00</span><span class="meter-label meter-alloc" data-i18n="meter.alloc">จัดสรร</span><span class="meter-used" id="meter-used">0:00</span></div>
+      <div class="meter-track" id="meter-track"><span id="meter-rest" class="meter-rest"></span><span id="meter-fill" class="meter-fill"></span></div>
+      <div class="meter-bottom"><span id="meter-left">เหลือ 5:00</span><span id="meter-count">—</span></div>
+    </div>
+  </section>
+
+  <section id="feed" aria-busy="true" class="feed"></section>
+
+  <details class="source-panel" id="sources-panel">
+    <summary><span data-i18n="sources.summary">สถานะแหล่งข้อมูลรอบนี้และสัญญาอนุญาต</span></summary>
+    <p class="source-intro" data-i18n="sources.intro">แต่ละแถวคือฟีดที่ระบบดึงจริงในรอบล่าสุด “เชื่อมต่อได้” ไม่ได้แปลว่าเนื้อหาผ่านการตรวจสอบ และหลายลิงก์จากสำนักเดียวกันไม่นับเป็นหลักฐานอิสระ</p>
+    <div id="sources" class="source-list"></div>
+  </details>
+
+  <footer class="colophon">
+    <p class="colophon-brand">PRISM <span data-i18n="mast.tagline">ข่าวไทยที่คัดแล้ว อ่านจบตามเวลาที่มี</span></p>
+    <p data-i18n="footer.colophon">ต้นแบบวิจัย · จัดกลุ่มและจำแนกจากพาดหัว ไม่ได้ตรวจสอบเนื้อหา · เผยแพร่เฉพาะข้อมูลจากแหล่งที่มีสิทธิ์ชัดเจน</p>
+    <p class="colophon-links"><a href="factcheck.html" data-i18n="footer.sourceCheck">ตรวจที่มาข่าว</a><a href="compare.html" data-i18n="footer.compareReports">เทียบรายงาน</a><a href="study.html" data-i18n="footer.study">ทดลองใช้งานและวัดผล</a><a href="research-study.html" data-i18n="footer.research">การศึกษาความเข้าใจข่าว</a></p>
+  </footer>
+</main>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
