@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทดสอบหาต้นทางข่าว | PRISM</title><link rel="stylesheet" href="style.css">
+<script src="evidence-test.js" defer></script></head>
+<body><main class="reviewed-story">
+<a href="./">PRISM</a>
+<h1>หาคำตอบที่ตรวจย้อนกลับได้</h1>
+<p>ทดสอบ 4 รอบบนมือถือ รอบละไม่เกิน 90 วินาที เปลี่ยนเครื่องมือตามที่ระบุ ใช้เฉพาะเครื่องมือนั้น และไม่ย้อนทำซ้ำหลังเห็นคำตอบ</p>
+<p>ไม่ต้องใส่ชื่อ ผลเก็บในเบราว์เซอร์และดาวน์โหลดได้ ข้อมูลไม่ถูกส่งให้ PRISM</p>
+<section id="start" class="event-dossier">
+<fieldset><legend>ลำดับที่ผู้ทดสอบได้รับ (1–4)</legend>
+<label><input type="radio" name="assignment" id="assignment-0" value="0" checked> 1</label>
+<label><input type="radio" name="assignment" id="assignment-1" value="1"> 2</label>
+<label><input type="radio" name="assignment" id="assignment-2" value="2"> 3</label>
+<label><input type="radio" name="assignment" id="assignment-3" value="3"> 4</label>
+</fieldset>
+<button type="button" id="prepare">เริ่มชุดทดสอบ</button>
+</section>
+<section id="round" class="event-dossier" hidden>
+<h2 id="prompt"></h2><p id="headline"></p>
+<a id="launch" href="#"><span id="label"></span></a>
+<p id="timer-note" role="status"></p>
+<form id="answer" hidden>
+<label for="choice">คำตอบ</label><select id="choice" required></select>
+<label for="proof">ลิงก์หน้าต้นทางที่รองรับคำตอบ (ไม่มีให้เว้นว่าง)</label>
+<input id="proof" type="url" autocomplete="off" spellcheck="false">
+<button>บันทึกคำตอบ</button>
+</form>
+<button type="button" id="next" hidden>รอบถัดไป</button>
+</section>
+<section id="done" class="event-dossier" hidden>
+<h2>จบชุดทดสอบ</h2>
+<p id="result"></p>
+<p>หากยินยอม ให้ดาวน์โหลดผลส่งผู้จัดทดสอบด้วยตัวเอง เครื่องมือไม่ส่งให้อัตโนมัติ</p>
+<button type="button" id="save">ดาวน์โหลดผล JSON</button>
+</section>
+</main></body></html>
