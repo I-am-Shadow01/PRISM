@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th" data-i18n-page>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM · ทดลองใช้งาน</title>
+<meta name="theme-color" content="#f3eee1">
+<link rel="preload" href="fonts/noto-sans-thai-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-serif-thai-thai-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="prefs.js"></script>
+<script src="static-config.js"></script>
+</head>
+<body class="study-page">
+<a class="skip" href="#study">ข้ามไปยังแบบทดลอง</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="./" aria-label="PRISM — หน้าแรก">PRISM</a>
+    <span class="masthead-kicker">การทดลอง</span>
+    <span class="masthead-rule" aria-hidden="true"></span>
+    <span class="masthead-tagline">แบบทดลองเปรียบเทียบการอ่าน ไม่ใช่การวัดความเข้าใจทั้งหมด</span>
+    <a class="mast-return" href="./">กลับฉบับ</a>
+  </div>
+</header>
+
+<main class="page study">
+  <header class="study-intro">
+    <p class="dateline">การศึกษาขนาดเล็ก · ไม่เก็บข้อมูลบนเซิร์ฟเวอร์</p>
+    <h1>อ่านข่าวแล้วค้นหาคำตอบ</h1>
+    <p class="dek">ทดลองสั้น ๆ เพื่อวัดความเร็วและความแม่นยำในการหาต้นทางของข่าวจากพาดหัว ไม่ใช่การวัดความเข้าใจทั้งหมด</p>
+  </header>
+
+  <section id="study" class="study-panel" aria-labelledby="study-title">
+    <h2 id="study-title" class="visually-plain">เริ่มการทดลอง</h2>
+    <p>ใช้เวลาประมาณ 3–8 นาที ทำสองรอบโดยสลับวิธีแสดงผล ไม่มีการส่งข้อมูลไปที่เซิร์ฟเวอร์ ไม่เก็บชื่อหรืออีเมล ถอนตัวได้ตลอด ผู้เยาว์ควรได้รับความยินยอมที่เหมาะสมก่อนร่วมการศึกษา ผลจะถูกบันทึกเมื่อคุณเลือกส่งออกไฟล์เท่านั้น</p>
+    <label class="check"><input type="checkbox" id="consent"> ยินยอมเข้าร่วมโดยสมัครใจ</label>
+    <p><button id="start" class="btn-primary" disabled>เริ่มทดลอง</button></p>
+  </section>
+
+  <footer class="study-foot">
+    <a href="./">กลับหน้าแรก</a>
+    <span class="quiet">PRISM · ฉบับอ่านสั้น</span>
+  </footer>
+</main>
+<script defer src="study.js"></script>
+</body>
+</html>

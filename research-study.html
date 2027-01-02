@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM · การศึกษาความเข้าใจข่าว</title>
+<meta name="theme-color" content="#f3eee1">
+<link rel="preload" href="fonts/noto-sans-thai-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-serif-thai-thai-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="prefs.js"></script>
+<script defer src="research-study.js"></script>
+</head>
+<body class="study-page">
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="./" aria-label="PRISM — หน้าแรก">PRISM</a>
+    <span class="masthead-kicker">การศึกษาผู้ใช้</span>
+    <span class="masthead-rule" aria-hidden="true"></span>
+    <span class="masthead-tagline">ชุดทดลองที่ผู้จัดเตรียมไว้ · ไม่ส่งข้อมูลไปที่เซิร์ฟเวอร์</span>
+    <a class="mast-return" href="./">กลับฉบับ</a>
+  </div>
+</header>
+<main class="page study">
+  <header class="study-intro">
+    <p class="dateline">การศึกษาผู้ใช้ · ผู้จัดกำหนดลำดับ</p>
+    <h1>อ่านข่าวและประเมินหลักฐาน</h1>
+    <p class="dek">อ่านสองรอบ รอบละ 3 นาที แล้วตอบคำถามโดยไม่ย้อนดูข่าว การเข้าร่วมเป็นความสมัครใจ ถอนตัวได้ก่อนส่งออก</p>
+  </header>
+  <section id="study" class="study-panel">
+    <p>ทดลองอ่านข่าวสองรอบ รอบละ 3 นาที แล้วตอบคำถามโดยไม่ย้อนดูข่าว การเข้าร่วมเป็นความสมัครใจ ถอนตัวได้ก่อนส่งออก ไม่เก็บชื่อ อีเมล หรือคำตอบไปยังเซิร์ฟเวอร์ ผู้เยาว์ต้องได้รับความยินยอมที่เหมาะสมก่อนเข้าร่วม</p>
+    <p>ผู้จัดเตรียมไฟล์ชุดข่าวที่ตรวจสอบแล้วและกำหนดลำดับการทดลองให้ กรุณาไม่เปิดเว็บไซต์อื่นระหว่างรอบ</p>
+    <form id="setup" class="study-form">
+      <label>ไฟล์ชุดทดลอง JSON <input id="packet" type="file" accept=".json,application/json" required></label>
+      <label>ลำดับที่ผู้จัดกำหนด
+        <select id="sequence" required>
+          <option value="">เลือก</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <label class="check"><span><input id="consent" type="checkbox" required> ยินยอมเข้าร่วมโดยสมัครใจ</span></label>
+      <button type="submit" class="btn-primary">เริ่มทดลอง</button>
+    </form>
+    <p id="status" role="alert"></p>
+  </section>
+  <footer class="study-foot">
+    <a href="./">กลับหน้าแรก</a>
+    <span class="quiet">PRISM · ฉบับอ่านสั้น</span>
+  </footer>
+</main>
+</body>
+</html>
